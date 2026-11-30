@@ -640,7 +640,7 @@ const EN_TO_ZH = {
   "Combine a Policy-learning Actor with a value-estimating Critic. The Critic supplies learning signals such as TD Error and Advantage to guide policy updates.": "将负责学习 Policy 的 Actor 与负责估计 Value 的 Critic 结合。Critic 提供 TD Error 和 Advantage 等学习信号，引导 Policy 更新。",
   "Extend policy learning to continuous action spaces. Deterministic Policy Gradient leads to DDPG and TD3, with target networks, twin critics and delayed policy updates.": "将 Policy Learning 扩展到连续动作空间。Deterministic Policy Gradient 进一步发展为 DDPG 和 TD3，并引入 Target Network、Twin Critics 和延迟 Policy 更新。",
   "Constrain each policy update with a KL-divergence trust region. The method uses a surrogate objective, natural-gradient direction, conjugate gradient and line search.": "通过 KL-Divergence Trust Region 约束每次 Policy 更新，并结合 Surrogate Objective、Natural Gradient、Conjugate Gradient 和 Line Search。",
-  "Control policy updates through a clipped surrogate objective. GAE estimates Advantage, while the probability ratio compares the current Policy with the old Policy.": "通过 Clipped Surrogate Objective 控制 Policy 更新幅度。GAE 用于估计 Advantage，Probability Ratio 则比较当前 Policy 与 Old Policy。",
+  "Build on the conservative policy-update idea behind TRPO with a clipped surrogate objective. PPO replaces TRPO's explicit KL-constrained, second-order update with a simpler first-order clipped objective that is easier to use in practice. GAE estimates Advantage, while the probability ratio compares the current Policy with the old Policy.": "PPO 延续了 TRPO 限制 Policy Update 幅度的思想，并采用 Clipped Surrogate Objective。它用更简单的一阶 Clipped Objective，替代 TRPO 显式 KL 约束下的二阶优化过程，因此更便于工程实践。GAE 用于估计 Advantage，Probability Ratio 则比较当前 Policy 与 Old Policy。",
   "Optimize expected return together with policy entropy. A stochastic Actor, twin Q-functions, target networks and automatic temperature adjustment make SAC an off-policy maximum-entropy method.": "同时优化期望 Return 与 Policy Entropy。SAC 通过 Stochastic Actor、Twin Q-Functions、Target Networks 和自动 Temperature 调节实现 Off-policy Maximum-Entropy Learning。",
   "YOUR LEARNING ROADMAP · CHAPTERS 00–11": "学习路线 · 章节 00–11",
   "Learning Path": "学习路径",
@@ -676,6 +676,7 @@ const EN_TO_ZH = {
   "SOFT ACTOR-CRITIC · P. 162–173": "Soft Actor-Critic · P. 162–173",
   "Balance expected return and entropy with a stochastic Actor and twin Q-functions.": "通过 Stochastic Actor 与 Twin Q-Functions 平衡 Expected Return 和 Entropy。"
 ,
+  "PRACTICAL CLIPPED UPDATE": "更实用的 Clipped Policy Update",
   "RL INSIGHT LAB · CONNECTED KNOWLEDGE MAP": "RL INSIGHT LAB · 强化学习知识地图",
   "Follow the branches to see how the main ideas and algorithm families connect. Select any star to expand its notes beside the node.": "沿着分支查看核心思想与算法家族之间的联系。点击任意星星，在节点旁展开对应笔记。",
   "REINFORCEMENT LEARNING · CONCEPTUAL CONNECTIONS": "强化学习 · 概念关联",
