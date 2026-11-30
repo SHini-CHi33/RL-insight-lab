@@ -134,23 +134,23 @@ addPanel("gae",
 // 08 · PPO clipped surrogate objective.
 addPanel("ppo-clip",
   '<div class="lab-method-toolbar ppo-controls">' +
-    '<div class="lab-method-control"><label for="ppoRatio">Probability Ratio \\(r_t(\\theta)\\) <output id="ppoRatioOut">1.35</output></label><input id="ppoRatio" type="range" min="0.5" max="2" step="0.01" value="1.35"></div>' +
-    '<div class="lab-method-control"><label for="ppoAdv">Advantage \\(\\hat A_t\\) <output id="ppoAdvOut">1.00</output></label><input id="ppoAdv" type="range" min="-3" max="3" step="0.1" value="1"></div>' +
-    '<div class="lab-method-control"><label for="ppoEps">Clip Range \\(\\epsilon\\) <output id="ppoEpsOut">0.20</output></label><input id="ppoEps" type="range" min="0.05" max="0.5" step="0.01" value="0.2"></div></div>' +
+    '<div class="lab-method-control"><label for="ppoRatio"><span>Probability Ratio</span> \\(r_t(\\theta)\\) <output id="ppoRatioOut">1.35</output></label><input id="ppoRatio" type="range" min="0.5" max="2" step="0.01" value="1.35"></div>' +
+    '<div class="lab-method-control"><label for="ppoAdv"><span>Advantage</span> \\(\\hat A_t\\) <output id="ppoAdvOut">1.00</output></label><input id="ppoAdv" type="range" min="-3" max="3" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="ppoEps"><span>Clip Range</span> \\(\\epsilon\\) <output id="ppoEpsOut">0.20</output></label><input id="ppoEps" type="range" min="0.05" max="0.5" step="0.01" value="0.2"></div></div>' +
   '<div class="ppo-math-block"><span class="ppo-math-kicker">CLIPPED SURROGATE OBJECTIVE</span>' +
     '<div class="ppo-math-display">\\(L^{\\mathrm{CLIP}}(\\theta)=\\mathbb{E}_t\\left[\\min\\left(r_t(\\theta)\\hat A_t,\\;\\operatorname{clip}\\left(r_t(\\theta),1-\\epsilon,1+\\epsilon\\right)\\hat A_t\\right)\\right]\\)</div>' +
     '<div class="ppo-math-secondary">\\(r_t(\\theta)=\\dfrac{\\pi_\\theta(a_t\\mid s_t)}{\\pi_{\\theta_{\\mathrm{old}}}(a_t\\mid s_t)}\\)</div></div>' +
   '<div class="ppo-chart-intro"><strong>How does clipping change the objective?</strong><p>The same ratio produces different one-sided plateaus depending on the sign of Advantage.</p></div>' +
   '<div class="ppo-chart-grid">' +
-    '<article class="ppo-chart-card is-selected" id="ppoPositiveCard"><div class="ppo-chart-heading"><strong>Positive Advantage · \\(\\hat A_t>0\\)</strong><small>Increasing this action probability is beneficial.</small></div><div id="ppoPositiveChart" class="ppo-chart-host"></div></article>' +
-    '<article class="ppo-chart-card" id="ppoNegativeCard"><div class="ppo-chart-heading"><strong>Negative Advantage · \\(\\hat A_t<0\\)</strong><small>Decreasing this action probability is beneficial.</small></div><div id="ppoNegativeChart" class="ppo-chart-host"></div></article>' +
+    '<article class="ppo-chart-card is-selected" id="ppoPositiveCard"><div class="ppo-chart-heading"><strong><span>Positive Advantage ·</span> \\(\\hat A_t>0\\)</strong><small>Increasing this action probability is beneficial.</small></div><div id="ppoPositiveChart" class="ppo-chart-host"></div></article>' +
+    '<article class="ppo-chart-card" id="ppoNegativeCard"><div class="ppo-chart-heading"><strong><span>Negative Advantage ·</span> \\(\\hat A_t<0\\)</strong><small>Decreasing this action probability is beneficial.</small></div><div id="ppoNegativeChart" class="ppo-chart-host"></div></article>' +
   '</div>' +
   '<div class="ppo-curve-legend"><span><i class="ppo-legend-raw"></i>Unclipped term</span><span><i class="ppo-legend-objective"></i>Clipped objective \\(\\min(\\text{raw},\\text{clipped})\\)</span><span><i class="ppo-legend-cursor"></i>Current ratio</span></div>' +
   '<div class="lab-comparison-grid ppo-result-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">UNCLIPPED SURROGATE</span><h3 id="ppoRaw">\\(r_t\\hat A_t\\) = 1.350</h3><p>Raw probability-ratio term.</p></article>' +
     '<article class="lab-compare-card"><span class="lab-compare-kicker">CLIPPED SURROGATE TERM</span><h3 id="ppoClipped">1.200</h3><p id="ppoRange">Clip interval [0.80, 1.20]</p></article></div>' +
   '<div class="lab-ppo-objective"><span>CLIPPED OBJECTIVE · MAXIMIZATION FORM</span><strong id="ppoObjective">L<sup>CLIP</sup> = 1.200</strong><small id="ppoLoss">Actor loss for minimization = −1.200</small></div>' +
   '<div class="lab-equation-note" id="ppoExplain">The objective is the minimum of the raw and clipped surrogate terms.</div>' +
-  '<div class="ppo-conservative-note"><h3>CONSERVATIVE UPDATE · 保守更新</h3><p>PPO-Clip limits the improvement credited to an overly large probability increase when \\(\\hat A_t>0\\), and limits the gain from an overly large probability decrease when \\(\\hat A_t<0\\).</p><p><strong>Important:</strong> clipping limits the surrogate objective; it does not hard-project every probability ratio into the interval and does not guarantee a small KL-Divergence.</p></div>' +
+  '<div class="ppo-conservative-note"><h3>CONSERVATIVE UPDATE</h3><p><span>PPO-Clip limits the improvement credited to an overly large probability increase when</span> \\(\\hat A_t>0\\)<span>, and limits the gain from an overly large probability decrease when</span> \\(\\hat A_t<0\\)<span>.</span></p><p><strong>Important:</strong> clipping limits the surrogate objective; it does not hard-project every probability ratio into the interval and does not guarantee a small KL-Divergence.</p></div>' +
   '<p class="lab-footnote">The shaded band is the ratio interval \\([1-\\epsilon,1+\\epsilon]\\). The dashed curve is the raw term; the solid curve is the actual minimum in the PPO objective. This is an objective-level safeguard, not a hard constraint on every ratio.</p>'
 );
 
