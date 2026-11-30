@@ -103,7 +103,7 @@ const CHAPTERS = {
     title: "Policy Optimization: TRPO → PPO",
     category: "PART IX · POLICY OPTIMIZATION",
     description: "From TRPO's KL-constrained Trust Region, Natural Gradient and Line Search to PPO's GAE, Importance Sampling, clipped objective, Actor-Critic loss and entropy regularization.",
-    pages: "PPO ORIGINAL NOTES · PAGES 137–151 | TRPO SUPPLEMENT · PAGES 152–161",
+    pages: "TRPO SUPPLEMENT · PAGES 152–161 | PPO ORIGINAL NOTES · PAGES 137–151",
     url: "./pages/trpo.html",
   },
   sac: {
