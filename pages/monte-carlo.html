@@ -54,6 +54,12 @@
           <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 41–46</span><span>THEORY · MECHANISM · INSIGHT</span></div>
           <div class="article-accent-line"></div>
         </header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./dynamic-programming.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Dynamic Programming · 动态规划</strong></a>
+  <div class="chapter-switcher-index"><strong>04 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./optimization.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Optimization Foundations · 优化基础</strong></a>
+</nav>
+
         <section class="article-section" id="motivation">
           <div class="section-index">01 / MOTIVATION</div>
           <h2>没有 Model，也可以通过 Experience 学习</h2>
@@ -113,20 +119,25 @@
         </section>
         <section class="article-section" id="self-check">
           <div class="section-index">07 / SELF CHECK</div>
-          <h2>Check your understanding</h2>
+          <h2>检验本节理解</h2>
           <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>MC 的 Value Target 来自哪里？</h3><button class="answer-toggle" data-answer="answer-mc-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-mc-1" hidden>来自从当前访问时刻直到 Episode 结束的实际 Discounted Return，而不是一步 TD Target。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>First-Visit 与 Every-Visit 的差别是什么？</h3><button class="answer-toggle" data-answer="answer-mc-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-mc-2" hidden>First-Visit 每个 Episode 只统计该 State-Action Pair 第一次访问；Every-Visit 统计该 Episode 中每一次访问。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>Exploring Starts 解决什么问题？</h3><button class="answer-toggle" data-answer="answer-mc-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-mc-3" hidden>它试图保证每个相关 State-Action Pair 都有机会被采样，避免某些动作因初始状态或策略限制而永远没有数据。</div></div>
         </section>
         <section class="next-chapter">
-          <div><span>NEXT CHAPTER</span><h2>Temporal-Difference Learning</h2><p>Continue the mathematical progression of reinforcement learning.</p></div>
-          <a class="next-placeholder" href="./td-learning.html">Continue ↗</a>
+          <div><span>NEXT CHAPTER</span><h2>Optimization Foundations</h2><p>Continue the mathematical progression of reinforcement learning.</p></div>
+          <a class="next-placeholder" href="./optimization.html">Continue ↗</a>
         </section>
-        <footer class="article-source">
+        
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./dynamic-programming.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Dynamic Programming · 动态规划</strong></a>
+  <div class="chapter-switcher-index"><strong>04 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./optimization.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Optimization Foundations · 优化基础</strong></a>
+</nav>
+<footer class="article-source">
           <span>ORIGINAL NOTEBOOK · PERSONAL EXPLANATION</span>
           <strong>Monte Carlo Methods</strong>
           <p>This chapter follows the handwritten derivations and examples on P. 41–46. Explanatory bridges and implementation-oriented interpretations have been added to make the assumptions and algorithmic consequences explicit.</p>
-          <div class="chapter-nav-prev"><span>PREVIOUS</span><a href="./dynamic-programming.html">← Dynamic Programming</a></div>
           <a href="../index.html#notes">← Back to Learning Notes</a>
         </footer>
       </article>
