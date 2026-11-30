@@ -13,12 +13,14 @@ const CHAPTERS = {
     category: "PART I · FOUNDATIONS & VALUE FUNCTIONS",
     description: "Agent, Environment, State, Action, Reward, Trajectory, Return, Episode and the Markov Decision Process.",
     pages: "ORIGINAL NOTES · PAGES 1–10",
+    url: "./pages/foundations.html",
   },
   mdp: {
     title: "Markov Decision Process",
     category: "PART I · FOUNDATIONS & VALUE FUNCTIONS",
     description: "State Space, Action Space, Reward, transition probability and the Markov property.",
     pages: "ORIGINAL NOTES · PAGES 1–10",
+    url: "./pages/foundations.html",
   },
   bellman: {
     title: "Bellman Equations",
@@ -38,12 +40,14 @@ const CHAPTERS = {
     category: "PART II · MODEL-BASED PLANNING",
     description: "Policy Evaluation, Policy Improvement, Policy Iteration, Value Iteration and Generalized Policy Iteration.",
     pages: "ORIGINAL NOTES · PAGES 31–40",
+    url: "./pages/dynamic-programming.html",
   },
   "monte-carlo": {
     title: "Monte Carlo Methods",
     category: "PART III · MODEL-FREE LEARNING",
     description: "MC Basic, Exploring Starts, First Visit, Every Visit and epsilon-greedy policy improvement.",
     pages: "ORIGINAL NOTES · PAGES 41–46",
+    url: "./pages/monte-carlo.html",
   },
   optimization: {
     title: "Optimization Foundations",
@@ -56,6 +60,7 @@ const CHAPTERS = {
     category: "PART III · MODEL-FREE LEARNING",
     description: "TD Target, TD Error, Bootstrapping, SARSA, Q-Learning, Expected SARSA and on-policy / off-policy learning.",
     pages: "ORIGINAL NOTES · PAGES 58–80",
+    url: "./pages/td-learning.html",
   },
   "function-approximation": {
     title: "Function Approximation",
@@ -124,6 +129,11 @@ const LAB_META = {
     title: "Return & Discount Explorer",
     subtitle: "Explore how the discount factor changes the contribution of future rewards.",
   },
+  gridworld: { title: "GridWorld · Value Iteration & Policy Iteration", subtitle: "Compare Bellman backups with alternating Policy Evaluation and Improvement." },
+  mctd: { title: "Monte Carlo vs Temporal Difference", subtitle: "Compare a complete sampled Return with a one-step bootstrapped TD Target." },
+  "sarsa-q": { title: "SARSA vs Q-Learning", subtitle: "Change the selected next action and compare On-policy and Off-policy TD targets." },
+  gae: { title: "Generalized Advantage Estimation", subtitle: "Adjust λ and inspect how weighted TD residuals form Advantage." },
+  "ppo-clip": { title: "PPO-Clip Playground", subtitle: "Inspect raw and clipped surrogate terms for positive and negative Advantage." },
 }
 
 // --------------------------------------------------
