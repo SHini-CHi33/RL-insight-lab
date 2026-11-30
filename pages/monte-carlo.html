@@ -58,10 +58,10 @@
           <div class="section-index">01 / MOTIVATION</div>
           <h2>没有 Model，也可以通过 Experience 学习</h2>
           
-      <p>Dynamic Programming 依赖已知的 $p(s'\\mid s,a)$ 与 Reward Model；但很多真实环境无法直接提供完整转移模型。Monte Carlo（MC）换了一个思路：让 Agent 与环境交互，收集完整 Episode，再用实际采样到的 Return 估计 Value。</p>
-      <div class="equation-card equation-primary">$$Q^\\pi(s,a)=\\mathbb E_\\pi[G_t\\mid S_t=s,A_t=a]$$</div>
-      <p>对同一个 State-Action Pair 收集 $N$ 次 Return 样本 $G^{(1)},\\ldots,G^{(N)}$，用样本均值近似期望：</p>
-      <div class="equation-card">$$\\hat Q_N(s,a)=\\frac1N\\sum_{i=1}^N G^{(i)}(s,a)$$</div>
+      <p>Dynamic Programming 依赖已知的 $p(s'\mid s,a)$ 与 Reward Model；但很多真实环境无法直接提供完整转移模型。Monte Carlo（MC）换了一个思路：让 Agent 与环境交互，收集完整 Episode，再用实际采样到的 Return 估计 Value。</p>
+      <div class="equation-card equation-primary">$$Q^\pi(s,a)=\mathbb E_\pi[G_t\mid S_t=s,A_t=a]$$</div>
+      <p>对同一个 State-Action Pair 收集 $N$ 次 Return 样本 $G^{(1)},\ldots,G^{(N)}$，用样本均值近似期望：</p>
+      <div class="equation-card">$$\hat Q_N(s,a)=\frac1N\sum_{i=1}^N G^{(i)}(s,a)$$</div>
       <p>样本越丰富，估计通常越稳定；但每次估计依赖完整轨迹，所以 MC 通常要等 Episode 结束才能更新。</p>
         </section>
 
@@ -70,7 +70,7 @@
           <h2>每个 State-Action Pair 都用实际 Return 来估计</h2>
           
       <p>对于一次采样，Return 是从访问该 State-Action Pair 的时刻开始，沿当前 Episode 累加的折扣奖励：</p>
-      <div class="equation-card">$$G_t=R_{t+1}+\\gamma R_{t+2}+\\cdots+\\gamma^{T-t-1}R_T$$</div>
+      <div class="equation-card">$$G_t=R_{t+1}+\gamma R_{t+2}+\cdots+\gamma^{T-t-1}R_T$$</div>
       <p>MC 的关键是把 $G_t$ 当作一个完整样本 Target，而不是用当前 Value Estimate 替换后续 Return。这样做的优点是，在策略固定且采样分布正确时，Return 是对应期望的 Monte Carlo 样本；缺点是不同轨迹可能产生很不一样的 Return，估计方差较高。</p>
         </section>
 
@@ -97,10 +97,10 @@
           <h2>ε-Greedy：在利用与探索之间留出空间</h2>
           
       <p>给定当前 Q 估计，先定义 greedy action：</p>
-      <div class="equation-card">$$a^*\\in\\arg\\max_a Q(s,a)$$</div>
-      <p>ε-greedy Policy 将大部分概率分给 greedy action，同时给其他动作保留探索概率。若每个状态有 $|\\mathcal A(s)|$ 个动作，单个 greedy action 的概率常写为：</p>
-      <div class="equation-card equation-primary">$$\\pi(a^*\\mid s)=1-\\epsilon+\\frac{\\epsilon}{|\\mathcal A(s)|}$$</div>
-      <p>每个非 greedy action 的概率为 $\\epsilon/|\\mathcal A(s)|$。当 $\\epsilon=0$ 时退化为 greedy Policy；当 ε 增大时，探索概率增加。</p>
+      <div class="equation-card">$$a^*\in\arg\max_a Q(s,a)$$</div>
+      <p>ε-greedy Policy 将大部分概率分给 greedy action，同时给其他动作保留探索概率。若每个状态有 $|\mathcal A(s)|$ 个动作，单个 greedy action 的概率常写为：</p>
+      <div class="equation-card equation-primary">$$\pi(a^*\mid s)=1-\epsilon+\frac{\epsilon}{|\mathcal A(s)|}$$</div>
+      <p>每个非 greedy action 的概率为 $\epsilon/|\mathcal A(s)|$。当 $\epsilon=0$ 时退化为 greedy Policy；当 ε 增大时，探索概率增加。</p>
       <p>若有多个动作并列最大，需要事先定义 tie-breaking 规则，或者将探索质量在所有 greedy action 之间合理分配。</p>
         </section>
 
