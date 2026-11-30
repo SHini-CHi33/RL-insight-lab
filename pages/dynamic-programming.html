@@ -56,6 +56,12 @@
           <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 31–40</span><span>THEORY · MECHANISM · INSIGHT</span></div>
           <div class="article-accent-line"></div>
         </header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./bellman.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Bellman Equations · Bellman 方程</strong></a>
+  <div class="chapter-switcher-index"><strong>03 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./monte-carlo.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Monte Carlo Methods · 蒙特卡洛方法</strong></a>
+</nav>
+
         <section class="article-section" id="motivation">
           <div class="section-index">01 / MOTIVATION</div>
           <h2>Bellman Equation 告诉我们如何评估，DP 进一步告诉我们如何优化</h2>
@@ -73,7 +79,7 @@
       <div class="equation-card equation-primary">$$V^\pi(s)=\sum_a\pi(a\mid s)\sum_{s'}p(s'\mid s,a)\left[r(s,a,s')+\gamma V^\pi(s')\right]$$</div>
       <p>因为右侧仍包含未知的 $V^\pi$，所以可以从一个初始值 $V_0$ 出发，反复做同步更新：</p>
       <div class="equation-card">$$V_{k+1}=T^\pi V_k$$</div>
-      <p>在有限 MDP、$\gamma<1$ 等标准条件下，反复应用这个收缩算子会收敛到唯一固定点 $V^\pi$。你的笔记用一个小 GridWorld 手工计算不同 State 的 Value，正是在做这件事。</p>
+      <p>在有限 MDP、$\gamma<1$ 等标准条件下，反复应用这个收缩算子会收敛到唯一固定点 $V^\pi$。我在笔记中用一个小 GridWorld 手工计算不同 State 的 Value，正是在做这件事。</p>
         </section>
 
         <section class="article-section" id="qvalues">
@@ -105,7 +111,7 @@
       <p>Policy Iteration 交替执行两个步骤：</p>
       <div class="equation-card equation-primary">$$\underbrace{\pi_k\xrightarrow{\mathrm{Policy\ Evaluation}}V^{\pi_k}}_{\mathrm{PE}}\xrightarrow{\mathrm{Policy\ Improvement}}\pi_{k+1}$$</div>
       <ol><li>Policy Evaluation：固定 $\pi_k$，计算或近似求出 $V^{\pi_k}$。</li><li>Policy Improvement：根据 $V^{\pi_k}$ 推导 $Q^{\pi_k}$，再进行 greedy policy update。</li><li>如果 Policy 不再变化，则停止；否则继续下一轮。</li></ol>
-      <p>在笔记的 GridWorld 演算中，你先从一个初始 Policy 出发，算出各个 State 的 Value，再逐个 State 比较 Action，得到新的箭头方向。这正是 PE → PI 的过程。</p>
+      <p>在我的 GridWorld 演算中，我先从一个初始 Policy 出发，算出各个 State 的 Value，再逐个 State 比较 Action，得到新的箭头方向。这正是 PE → PI 的过程。</p>
         </section>
 
         <section class="article-section" id="value-iteration">
@@ -140,7 +146,7 @@
         </section>
         <section class="article-section" id="self-check">
           <div class="section-index">09 / SELF CHECK</div>
-          <h2>Check your understanding</h2>
+          <h2>检验本节理解</h2>
           <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Policy Evaluation 与 Policy Improvement 的输入和输出分别是什么？</h3><button class="answer-toggle" data-answer="answer-dp-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-dp-1" hidden>Policy Evaluation 固定 π，输出 V^π；Policy Improvement 利用当前 Value 得到 Q^π，再输出不劣于旧策略的 greedy Policy π'。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>Value Iteration 与 Policy Iteration 的最大结构区别是什么？</h3><button class="answer-toggle" data-answer="answer-dp-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-dp-2" hidden>Policy Iteration 先评估固定 Policy，再做策略改进；Value Iteration 每轮直接做 Bellman Optimality Backup，把对动作的 max 合并进 Value Update。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>最优 Policy 一定唯一吗？</h3><button class="answer-toggle" data-answer="answer-dp-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-dp-3" hidden>不一定。如果同一 State 下多个 Action 的 Q* 并列最大，它们都可以构成最优选择。标准折扣有限 MDP 下最优 Value Function 唯一，但最优 Policy 可能有多个。</div></div>
@@ -149,11 +155,16 @@
           <div><span>NEXT CHAPTER</span><h2>Monte Carlo Methods</h2><p>Continue the mathematical progression of reinforcement learning.</p></div>
           <a class="next-placeholder" href="./monte-carlo.html">Continue ↗</a>
         </section>
-        <footer class="article-source">
+        
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./bellman.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Bellman Equations · Bellman 方程</strong></a>
+  <div class="chapter-switcher-index"><strong>03 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./monte-carlo.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Monte Carlo Methods · 蒙特卡洛方法</strong></a>
+</nav>
+<footer class="article-source">
           <span>ORIGINAL NOTEBOOK · PERSONAL EXPLANATION</span>
           <strong>Dynamic Programming</strong>
           <p>This chapter follows the handwritten derivations and examples on P. 31–40. Explanatory bridges and implementation-oriented interpretations have been added to make the assumptions and algorithmic consequences explicit.</p>
-          <div class="chapter-nav-prev"><span>PREVIOUS</span><a href="./bellman.html">← Bellman Equations</a></div>
           <a href="../index.html#notes">← Back to Learning Notes</a>
         </footer>
       </article>
