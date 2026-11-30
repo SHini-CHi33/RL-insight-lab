@@ -2,6 +2,12 @@ const LANGUAGE_KEY = "rl-insight-lab-language";
 
 const EN_TO_ZH = {
   "RL Insight Lab | Reinforcement Learning Notebook": "RL Insight Lab | 强化学习学习笔记",
+  "MATHEMATICAL FOUNDATIONS": "数学基础",
+  "VALUE FUNCTIONS": "价值函数",
+  "PDF · Pages 11–24": "PDF · 第 11–24 页",
+  "Foundations & Value Functions": "基础知识与 Value Function",
+  "Explore the recursive structure of the state value function.": "探索 State Value Function 的递归结构。",
+  "Value functions · Recursive structure · Optimality": "Value Function · 递归结构 · 最优性",
   "Home": "首页",
   "Learning Notes": "学习笔记",
   "Algorithm Chapter": "算法章节",
@@ -241,6 +247,11 @@ let isTranslating = false;
 let languageDialog;
 let languageButton;
 
+// Keep the source text for each node so repeated language switches stay lossless.
+const originalTextByNode = new WeakMap();
+const renderedTextByNode = new WeakMap();
+let originalDocumentTitle = document.title;
+let renderedDocumentTitle = document.title;
 function normalizeText(value) {
   return value.replace(/\s+/g, " ").trim();
 }
@@ -271,15 +282,27 @@ function translateTextNode(node, language) {
   const parent = node.parentElement;
   if (!parent || parent.closest("script, style, pre, code, math, mjx-container")) return;
 
-  const original = node.nodeValue;
-  const translated = translateValue(original, language);
-  if (translated === null || normalizeText(original) === translated) return;
+  const current = node.nodeValue;
+  const lastRendered = renderedTextByNode.get(node);
+  let original = originalTextByNode.get(node);
 
+  // If another script changed this node, use the new content as its source text.
+  if (original === undefined || current !== lastRendered) {
+    original = current;
+    originalTextByNode.set(node, original);
+  }
+
+  const translated = translateValue(original, language);
+  const content = translated === null ? original : translated;
   const leading = (original.match(/^\s*/) || [""])[0];
   const trailing = (original.match(/\s*$/) || [""])[0];
-  node.nodeValue = leading + translated + trailing;
-}
+  const nextValue = leading + content + trailing;
 
+  if (current !== nextValue) {
+    node.nodeValue = nextValue;
+  }
+  renderedTextByNode.set(node, nextValue);
+}
 function translateBody(language) {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node;
@@ -302,11 +325,21 @@ function translateBody(language) {
 }
 
 function translateDocumentTitle(language) {
-  const value = document.title;
-  const translated = translateValue(value, language);
-  if (translated !== null && translated !== value) document.title = translated;
-}
+  const current = document.title;
 
+  // app.js may update the title when navigating between pages.
+  if (current !== renderedDocumentTitle) {
+    originalDocumentTitle = current;
+  }
+
+  const translated = translateValue(originalDocumentTitle, language);
+  const nextTitle = translated === null ? originalDocumentTitle : translated;
+
+  if (current !== nextTitle) {
+    document.title = nextTitle;
+  }
+  renderedDocumentTitle = nextTitle;
+}
 function updateLanguageButton(language) {
   if (!languageButton) return;
   languageButton.textContent = language === "zh" ? "EN" : "中文";
