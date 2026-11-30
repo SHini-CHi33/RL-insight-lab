@@ -578,7 +578,7 @@ function selectLab(labName) {
   }
 }
 
-labCards.forEach((card) => {
+document.querySelectorAll("[data-lab-tab]").forEach((card) => {
   card.addEventListener("click", () => {
     selectLab(card.dataset.labTab)
   })
