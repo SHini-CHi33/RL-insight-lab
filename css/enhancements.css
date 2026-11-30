@@ -303,3 +303,47 @@ body.dark .language-overlay { background: rgba(5, 8, 10, 0.76); }
   .language-option { min-height: 106px; }
   .header-actions .language-button { min-width: 34px; height: 30px; }
 }
+
+
+/* RESEARCHER AVATAR + CHINESE NAME */
+.profile-avatar {
+  display: block;
+  width: 66px;
+  height: 66px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+  overflow: hidden;
+  border: 1px solid #e6c99e;
+  border-radius: 50%;
+  background: #fbf1e1;
+}
+
+.profile-chinese-name {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  line-height: 1.5;
+}
+
+body.dark .profile-avatar {
+  border-color: #665139;
+  background: #3a3126;
+}
+
+body.dark .profile-chinese-name {
+  color: #c9bdab;
+}
+
+@media (max-width: 760px) {
+  .profile-avatar {
+    width: 48px;
+    height: 48px;
+  }
+  .profile-chinese-name {
+    font-size: 11px;
+  }
+}
