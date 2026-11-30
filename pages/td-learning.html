@@ -60,7 +60,7 @@
           <h2>TD Learning：用当前估计给未来提供一个可更新的 Target</h2>
           
       <p>Monte Carlo 需要等待完整 Episode 才得到 Return。Temporal-Difference（TD）则利用当前一步 Reward 和下一状态的 Value Estimate，立即构造更新目标：</p>
-      <div class="equation-card equation-primary">$$\\text{TD Target}=R_{t+1}+\\gamma V_t(S_{t+1})$$</div>
+      <div class="equation-card equation-primary">$$\text{TD Target}=R_{t+1}+\gamma V_t(S_{t+1})$$</div>
       <p>它把真实采样到的即时 Reward 与模型当前对未来的估计结合起来。这里的 $V_t(S_{t+1})$ 是 Bootstrapping 项：我们用当前估计替代尚未观察到的全部未来 Return。</p>
         </section>
 
@@ -69,21 +69,21 @@
           <h2>TD(0)：沿着 TD Error 修正当前 Value</h2>
           
       <p>先定义 TD Error（这里采用“Target − Current Estimate”的符号约定）：</p>
-      <div class="equation-card equation-primary">$$\\delta_t=R_{t+1}+\\gamma V_t(S_{t+1})-V_t(S_t)$$</div>
+      <div class="equation-card equation-primary">$$\delta_t=R_{t+1}+\gamma V_t(S_{t+1})-V_t(S_t)$$</div>
       <p>随后只更新当前访问到的 State：</p>
-      <div class="equation-card">$$V_{t+1}(S_t)=V_t(S_t)+\\alpha\\delta_t$$</div>
-      <p>未访问的其他 State 在这一步保持不变。若有教材把 TD Error 定义成 $V_t(S_t)-\\text{Target}$，更新式就要相应改成减去该误差；不要把符号约定和更新方向混用。</p>
+      <div class="equation-card">$$V_{t+1}(S_t)=V_t(S_t)+\alpha\delta_t$$</div>
+      <p>未访问的其他 State 在这一步保持不变。若有教材把 TD Error 定义成 $V_t(S_t)-\text{Target}$，更新式就要相应改成减去该误差；不要把符号约定和更新方向混用。</p>
         </section>
 
         <section class="article-section" id="example">
           <div class="section-index">03 / NUMERICAL EXAMPLE</div>
           <h2>按一条轨迹逐步更新，而不是等到 Episode 结束</h2>
           
-      <p>假设 $\\gamma=0.9$、学习率 $\\alpha=0.5$，初始估计 $V(S_1)=V(S_2)=V(S_3)=0$。采样到：</p>
-      <div class="equation-card">$$S_1\\xrightarrow{r=0}S_2\\xrightarrow{r=1}S_3\\xrightarrow{r=1}\\text{Terminal}$$</div>
-      <p>第一步：</p><div class="equation-card">$$\\delta_0=0+0.9\\times0-0=0,\\quad V(S_1)\\leftarrow0$$</div>
-      <p>第二步：</p><div class="equation-card">$$\\delta_1=1+0.9\\times0-0=1,\\quad V(S_2)\\leftarrow0.5$$</div>
-      <p>第三步（Terminal 的后续 Value 取 0）：</p><div class="equation-card">$$\\delta_2=1+0-0=1,\\quad V(S_3)\\leftarrow0.5$$</div>
+      <p>假设 $\gamma=0.9$、学习率 $\alpha=0.5$，初始估计 $V(S_1)=V(S_2)=V(S_3)=0$。采样到：</p>
+      <div class="equation-card">$$S_1\xrightarrow{r=0}S_2\xrightarrow{r=1}S_3\xrightarrow{r=1}\text{Terminal}$$</div>
+      <p>第一步：</p><div class="equation-card">$$\delta_0=0+0.9\times0-0=0,\quad V(S_1)\leftarrow0$$</div>
+      <p>第二步：</p><div class="equation-card">$$\delta_1=1+0.9\times0-0=1,\quad V(S_2)\leftarrow0.5$$</div>
+      <p>第三步（Terminal 的后续 Value 取 0）：</p><div class="equation-card">$$\delta_2=1+0-0=1,\quad V(S_3)\leftarrow0.5$$</div>
       <p>可以看到，TD 每得到一个 transition 就能更新，不必先把整条 Episode 的 Return 全部算出来。</p>
         </section>
 
@@ -92,7 +92,7 @@
           <h2>Bootstrapping：更及时，但 Target 含有估计误差</h2>
           
       <p>TD Target 中的 $V_t(S_{t+1})$ 并不是真实未来 Return，而是当前学习器的估计。这意味着 TD Target 通常带有 Bias，但因为它只依赖一步采样，方差通常低于使用完整随机 Return 的 MC。</p>
-      <div class="equation-card">$$\\underbrace{R_{t+1}+\\gamma V_t(S_{t+1})}_{\\text{TD Target: bootstrap}}\\qquad\\text{vs.}\\qquad\\underbrace{G_t}_{\\text{MC Target: full return}}$$</div>
+      <div class="equation-card">$$\underbrace{R_{t+1}+\gamma V_t(S_{t+1})}_{\text{TD Target: bootstrap}}\qquad\text{vs.}\qquad\underbrace{G_t}_{\text{MC Target: full return}}$$</div>
       <p>因此，常见对比是：MC 不 Bootstrapping，Target 直接来自实际回报，但方差较高；TD 有 Bootstrapping，Target 依赖当前估计，可能有偏，但更新更及时且常有较低方差。</p>
         </section>
 
@@ -101,9 +101,9 @@
           <h2>TD 为什么与 Robbins–Monro Stochastic Approximation 有关？</h2>
           
       <p>你在第 58 页重新从 Stochastic Approximation 出发推导 TD。目标是求解一个期望方程 $g(w)=0$，但实际无法直接计算期望时，就用样本构造带噪声的估计：</p>
-      <div class="equation-card">$$w_{k+1}=w_k-\\alpha_k\\widehat g(w_k,\\xi_k)$$</div>
+      <div class="equation-card">$$w_{k+1}=w_k-\alpha_k\widehat g(w_k,\xi_k)$$</div>
       <p>在 TD 中，当前状态的 Value 估计可视作需要逼近的量，样本 transition 提供随机 Target。更新式中的随机误差不是实现 Bug，而是采样估计的一部分。</p>
-      <p>典型 Robbins–Monro 条件会要求步长满足 $\\sum_k\\alpha_k=\\infty$、$\\sum_k\\alpha_k^2<\\infty$，并对噪声与函数条件作额外假设。实际深度 RL 使用固定学习率、函数近似与非平稳数据时，不能直接把经典收敛定理照搬过来。</p>
+      <p>典型 Robbins–Monro 条件会要求步长满足 $\sum_k\alpha_k=\infty$、$\sum_k\alpha_k^2<\infty$，并对噪声与函数条件作额外假设。实际深度 RL 使用固定学习率、函数近似与非平稳数据时，不能直接把经典收敛定理照搬过来。</p>
         </section>
 
         <section class="article-section" id="mc-td">
@@ -111,7 +111,7 @@
           <h2>MC 与 TD：一个等完整 Return，一个用一步 Bootstrap</h2>
           
       <table class="trpo-compare"><thead><tr><th>DIMENSION</th><th>Monte Carlo</th><th>TD(0)</th></tr></thead><tbody>
-      <tr><td>Target</td><td>Complete sampled Return $G_t$</td><td>$R_{t+1}+\\gamma V(S_{t+1})$</td></tr>
+      <tr><td>Target</td><td>Complete sampled Return $G_t$</td><td>$R_{t+1}+\gamma V(S_{t+1})$</td></tr>
       <tr><td>Update time</td><td>Usually after Episode ends</td><td>After each transition</td></tr>
       <tr><td>Bootstrapping</td><td>No</td><td>Yes</td></tr>
       <tr><td>Typical bias / variance</td><td>Unbiased sample target, often high variance</td><td>Biased bootstrap target, often lower variance</td></tr>
