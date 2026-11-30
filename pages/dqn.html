@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="description" content="DQN, Target Network, Experience Replay and DQN extensions."><meta name="theme-color" content="#fbf8f1"><title>Deep Q-Network | RL Insight Lab</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script></head>
+<body><div class="article-site"><header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part V · Deep Value-Based Learning</strong></div>
+<main class="article-layout"><aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a><a href="#target" class="toc-link">02. Target Network</a><a href="#replay" class="toc-link">03. Experience Replay</a><a href="#training" class="toc-link">04. Training Loop</a><a href="#extensions" class="toc-link">05. DQN Extensions</a><a href="#my-understanding" class="toc-link">06. My Understanding</a><a href="#self-check" class="toc-link">07. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Deep Q-Network</strong><small>P. 91–103</small></div></aside>
+<article class="article-content"><header class="article-hero"><div class="article-meta"><span class="article-category">PART V · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Deep Q-Network <em>(DQN)</em></h1><p class="article-subtitle">How can Q-Learning scale beyond a table while keeping training targets stable?</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 91–103</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION</div><h2>为什么需要 Deep Q-Network？</h2>
+<p>Q-Learning 在表格中维护 $Q(s,a)$。当 State Space 很大时，为每个状态动作对存储独立值不现实。DQN 用神经网络近似 Action Value：</p>
+<div class="trpo-equation">$$Q(s,a;\theta)\approx Q^*(s,a)$$</div>
+<p>网络输入状态，输出各个离散动作的 Q-Value。策略通常通过 $\arg\max_a Q(s,a;\theta)$ 选择当前估计最优的动作。</p></section>
+<section class="article-section" id="target"><div class="section-index">02 / TARGET NETWORK</div><h2>Target Network：让学习目标慢一点变化</h2>
+<p>若直接用同一个网络计算预测值和 TD Target，参数更新会同时改变两边，目标也随之快速漂移。DQN 引入独立的 Target Network 参数 $\theta^-$：</p>
+<div class="trpo-equation">$$y_t=r_{t+1}+\gamma\max_{a'}Q(s_{t+1},a';\theta^-)$$</div>
+<p>在线网络参数为 $\theta$，用于预测 $Q(s_t,a_t;\theta)$；Target Network 用较慢的节奏同步在线网络参数：</p>
+<div class="trpo-equation">$$\theta^-\leftarrow\theta\quad\text{every }C\text{ steps}$$</div>
+<p>这样 TD Target 在一段时间内相对稳定，使在线网络不必追逐一个每次梯度更新都剧烈变化的目标。</p></section>
+<section class="article-section" id="replay"><div class="section-index">03 / EXPERIENCE REPLAY</div><h2>Experience Replay：打破连续样本的强相关</h2>
+<p>Agent 与环境连续交互得到的数据有时间相关性。DQN 将 Transition 存入 Replay Buffer：</p>
+<div class="trpo-equation">$$e_t=(s_t,a_t,r_{t+1},s_{t+1},d_t)$$</div>
+<p>训练时从 Buffer 中随机抽取 Mini-batch，而不是只用最新连续片段：</p><div class="trpo-equation">$$L(\theta)=\mathbb E_{e\sim\mathcal D}\left[(y_t-Q(s_t,a_t;\theta))^2\right]$$</div>
+<p>Replay Buffer 让样本可以复用，并降低相邻训练样本之间的相关性。它不代表 DQN 可以任意使用无限久以前的数据：Buffer 有容量，旧样本会被新样本覆盖。</p></section>
+<section class="article-section" id="training"><div class="section-index">04 / TRAINING LOOP</div><h2>把 DQN 的训练过程串起来</h2>
+<ol><li>根据当前 Q-Network 与探索策略选择动作。</li><li>执行动作，获得 Reward、Next State 与 Done。</li><li>将 Transition 存入 Replay Buffer。</li><li>随机采样 Mini-batch。</li><li>使用 Target Network 计算 TD Target。</li><li>计算 TD Loss，通过 Backpropagation 更新 Online Network。</li><li>每隔 $C$ 步同步 Target Network。</li></ol></section>
+<section class="article-section" id="extensions"><div class="section-index">05 / DQN EXTENSIONS</div><h2>从 DQN 到 Double、Dueling 与 PER</h2>
+<div class="trpo-note"><strong>Double DQN：</strong>Online Network 负责选择动作，Target Network 负责评估该动作，减少同一个最大化操作同时选择和评估带来的过估计倾向。</div>
+<div class="trpo-equation">$$y_t^{\mathrm{Double}}=r_{t+1}+\gamma Q\left(s_{t+1},\arg\max_{a'}Q(s_{t+1},a';\theta);\theta^-\right)$$</div>
+<div class="trpo-note"><strong>Dueling DQN：</strong>把 Q-Value 拆为 State Value 与 Advantage Stream，再进行聚合，使网络能分别学习状态好坏与动作相对优势。</div>
+<div class="trpo-equation">$$Q(s,a)=V(s)+\left(A(s,a)-\frac{1}{|\mathcal A|}\sum_{a'}A(s,a')\right)$$</div>
+<div class="trpo-note"><strong>Prioritized Experience Replay：</strong>根据 TD Error 等指标提高重要 Transition 的采样概率，并用 Importance Sampling 权重修正偏差。</div>
+<p>这些改进分别针对过估计、价值与优势表示、以及经验采样效率，不是把它们简单叠在一起就必然提升性能。</p></section>
+<section class="article-section" id="my-understanding"><div class="section-index">06 / MY UNDERSTANDING</div><h2>三个稳定化视角</h2>
+<ul><li>Replay Buffer：调整训练数据的抽样方式，降低时间相关性。</li><li>Target Network：调整目标值变化的时间尺度，降低目标漂移。</li><li>Double DQN：把动作选择与动作评价分离，缓解最大化估计带来的过估计。</li></ul>
+<p>三者处理的是不同来源的问题；理解它们各自针对什么机制，比只记住名称更重要。</p></section>
+<section class="article-section" id="self-check"><div class="section-index">07 / SELF CHECK</div><h2>Check your understanding</h2>
+<div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Target Network 为什么不能和 Online Network 每一步都完全同步？</h3><button class="answer-toggle" data-answer="dqn-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="dqn-a1" hidden>若每一步同步，TD Target 会跟着在线参数同步变化，失去慢速目标带来的稳定作用。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>Double DQN 如何缓解 Q-Value Overestimation？</h3><button class="answer-toggle" data-answer="dqn-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="dqn-a2" hidden>Online Network 选择 Next Action，Target Network 评价所选动作，分离选择与评估。</div></div></section>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Deep Q-Network</strong><p>本章以个人手写强化学习笔记为主线，公式与章节结构按原始页码整理；补充解释用于连接定义、推导与算法实现。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer></article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
