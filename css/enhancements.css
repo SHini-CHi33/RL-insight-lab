@@ -470,10 +470,10 @@ body.dark .profile-chinese-name {
 .star-dqn-extensions {--star-x:18%;--star-y:79%;--star-color:#80a8da}
 .star-policy {--star-x:78%;--star-y:64%;--star-color:#e6a8bb}
 .star-actor-critic {--star-x:78%;--star-y:79%;--star-color:#c4a8ed}
-.star-continuous {--star-x:14%;--star-y:93%;--star-color:#87d4dc}
-.star-trpo {--star-x:65%;--star-y:87%;--star-color:#dfa9d6}
-.star-ppo {--star-x:65%;--star-y:96%;--star-color:#eea1a1}
-.star-sac {--star-x:90%;--star-y:93%;--star-color:#d2d98f}
+.star-continuous {--star-x:27%;--star-y:91%;--star-color:#87d4dc}
+.star-trpo {--star-x:62%;--star-y:85%;--star-color:#dfa9d6}
+.star-ppo {--star-x:62%;--star-y:95%;--star-color:#eea1a1}
+.star-sac {--star-x:88%;--star-y:91%;--star-color:#d2d98f}
 
 .star-inline-detail {
   position:absolute;z-index:6;width:320px;max-width:calc(100% - 24px);
