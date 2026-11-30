@@ -4,6 +4,12 @@
 <div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part V · Deep Value-Based Learning</strong></div>
 <main class="article-layout"><aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a><a href="#target" class="toc-link">02. Target Network</a><a href="#replay" class="toc-link">03. Experience Replay</a><a href="#training" class="toc-link">04. Training Loop</a><a href="#extensions" class="toc-link">05. DQN Extensions</a><a href="#my-understanding" class="toc-link">06. My Understanding</a><a href="#self-check" class="toc-link">07. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Deep Q-Network</strong><small>P. 91–103</small></div></aside>
 <article class="article-content"><header class="article-hero"><div class="article-meta"><span class="article-category">PART V · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Deep Q-Network <em>(DQN)</em></h1><p class="article-subtitle">How can Q-Learning scale beyond a table while keeping training targets stable?</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 91–103</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./function-approximation.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Function Approximation · 函数近似</strong></a>
+  <div class="chapter-switcher-index"><strong>08 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./trpo.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Policy Optimization: TRPO → PPO · 策略优化</strong></a>
+</nav>
+
 
 <section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION</div><h2>为什么需要 Deep Q-Network？</h2>
 <p>Q-Learning 在表格中维护 $Q(s,a)$。当 State Space 很大时，为每个状态动作对存储独立值不现实。DQN 用神经网络近似 Action Value：</p>
@@ -32,7 +38,13 @@
 <section class="article-section" id="my-understanding"><div class="section-index">06 / MY UNDERSTANDING</div><h2>三个稳定化视角</h2>
 <ul><li>Replay Buffer：调整训练数据的抽样方式，降低时间相关性。</li><li>Target Network：调整目标值变化的时间尺度，降低目标漂移。</li><li>Double DQN：把动作选择与动作评价分离，缓解最大化估计带来的过估计。</li></ul>
 <p>三者处理的是不同来源的问题；理解它们各自针对什么机制，比只记住名称更重要。</p></section>
-<section class="article-section" id="self-check"><div class="section-index">07 / SELF CHECK</div><h2>Check your understanding</h2>
+<section class="article-section" id="self-check"><div class="section-index">07 / SELF CHECK</div><h2>检验本节理解</h2>
 <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Target Network 为什么不能和 Online Network 每一步都完全同步？</h3><button class="answer-toggle" data-answer="dqn-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="dqn-a1" hidden>若每一步同步，TD Target 会跟着在线参数同步变化，失去慢速目标带来的稳定作用。</div></div>
 <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>Double DQN 如何缓解 Q-Value Overestimation？</h3><button class="answer-toggle" data-answer="dqn-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="dqn-a2" hidden>Online Network 选择 Next Action，Target Network 评价所选动作，分离选择与评估。</div></div></section>
+
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./function-approximation.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Function Approximation · 函数近似</strong></a>
+  <div class="chapter-switcher-index"><strong>08 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./trpo.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Policy Optimization: TRPO → PPO · 策略优化</strong></a>
+</nav>
 <footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Deep Q-Network</strong><p>本章以个人手写强化学习笔记为主线，公式与章节结构按原始页码整理；补充解释用于连接定义、推导与算法实现。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer></article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
