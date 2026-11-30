@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Monte Carlo Methods — reinforcement learning notes, mathematical derivations and personal insights.">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>Monte Carlo Methods | RL Insight Lab</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/bellman.css">
+  <link rel="stylesheet" href="../css/enhancements.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script type="module" src="../js/bellman.js"></script>
+  <script type="module" src="../js/i18n.js"></script>
+</head>
+<body>
+  <div class="article-site">
+    <header class="site-header article-header">
+      <a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a>
+      <nav class="top-navigation">
+        <a class="top-nav-link" href="../index.html#home">Home</a>
+        <a class="top-nav-link active" href="../index.html#notes">Learning Notes</a>
+        <a class="top-nav-link nav-lab-link" href="../index.html#lab"><span class="nav-lab-dot"></span>Interactive Lab</a>
+        <a class="top-nav-link" href="../index.html#about">About</a>
+      </nav>
+      <div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div>
+    </header>
+    <div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Monte Carlo Methods</strong></div>
+    <main class="article-layout">
+      <aside class="article-toc">
+        <div class="toc-heading">ON THIS PAGE</div>
+        <nav id="articleToc">
+          <a href="#motivation" class="toc-link">01. Why Model-Free Sampling?</a>
+          <a href="#returns" class="toc-link">02. Return Estimation</a>
+          <a href="#first-every" class="toc-link">03. First-Visit and Every-Visit MC</a>
+          <a href="#coverage" class="toc-link">04. Exploring Starts and Coverage</a>
+          <a href="#epsilon" class="toc-link">05. Epsilon-Greedy Improvement</a>
+          <a href="#limitations" class="toc-link">06. Strengths and Limitations</a>
+          <a href="#self-check" class="toc-link">Self Check</a>
+        </nav>
+        <div class="toc-source"><span>ORIGINAL SOURCE</span><strong>Handwritten Notes</strong><small>PDF · Pages 41–46</small></div>
+      </aside>
+      <article class="article-content">
+        <header class="article-hero">
+          <div class="article-meta"><span class="article-category">PART III · MODEL-FREE LEARNING</span><span class="meta-divider">/</span><span>EPISODIC RETURNS · FIRST-VISIT · EXPLORING STARTS</span></div>
+          <h1>Monte Carlo Methods</h1>
+          <p class="article-subtitle">不再依赖显式 Environment Model，而是通过完整采样轨迹的 Return 来估计 Value。</p>
+          <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 41–46</span><span>THEORY · MECHANISM · INSIGHT</span></div>
+          <div class="article-accent-line"></div>
+        </header>
+        <section class="article-section" id="motivation">
+          <div class="section-index">01 / MOTIVATION</div>
+          <h2>没有 Model，也可以通过 Experience 学习</h2>
+          
+      <p>Dynamic Programming 依赖已知的 $p(s'\\mid s,a)$ 与 Reward Model；但很多真实环境无法直接提供完整转移模型。Monte Carlo（MC）换了一个思路：让 Agent 与环境交互，收集完整 Episode，再用实际采样到的 Return 估计 Value。</p>
+      <div class="equation-card equation-primary">$$Q^\\pi(s,a)=\\mathbb E_\\pi[G_t\\mid S_t=s,A_t=a]$$</div>
+      <p>对同一个 State-Action Pair 收集 $N$ 次 Return 样本 $G^{(1)},\\ldots,G^{(N)}$，用样本均值近似期望：</p>
+      <div class="equation-card">$$\\hat Q_N(s,a)=\\frac1N\\sum_{i=1}^N G^{(i)}(s,a)$$</div>
+      <p>样本越丰富，估计通常越稳定；但每次估计依赖完整轨迹，所以 MC 通常要等 Episode 结束才能更新。</p>
+        </section>
+
+        <section class="article-section" id="returns">
+          <div class="section-index">02 / RETURN ESTIMATION</div>
+          <h2>每个 State-Action Pair 都用实际 Return 来估计</h2>
+          
+      <p>对于一次采样，Return 是从访问该 State-Action Pair 的时刻开始，沿当前 Episode 累加的折扣奖励：</p>
+      <div class="equation-card">$$G_t=R_{t+1}+\\gamma R_{t+2}+\\cdots+\\gamma^{T-t-1}R_T$$</div>
+      <p>MC 的关键是把 $G_t$ 当作一个完整样本 Target，而不是用当前 Value Estimate 替换后续 Return。这样做的优点是，在策略固定且采样分布正确时，Return 是对应期望的 Monte Carlo 样本；缺点是不同轨迹可能产生很不一样的 Return，估计方差较高。</p>
+        </section>
+
+        <section class="article-section" id="first-every">
+          <div class="section-index">03 / FIRST-VISIT VS EVERY-VISIT</div>
+          <h2>First-Visit 与 Every-Visit：重复访问如何计数？</h2>
+          
+      <p>一个 Episode 内，同一个 State-Action Pair 可能被多次访问。MC 有两种常见统计方式：</p>
+      <ul><li><strong>First-Visit MC：</strong>只使用某个 Episode 中该 Pair 第一次出现时对应的 Return。</li><li><strong>Every-Visit MC：</strong>该 Pair 每次出现时，都把相应 Return 放入样本集合。</li></ul>
+      <p>两种方法都利用完整 Return，但对同一 Episode 内重复访问的处理方式不同。实现时，First-Visit 需要判断该 Pair 是否已经在当前 Episode 中出现过。</p>
+        </section>
+
+        <section class="article-section" id="coverage">
+          <div class="section-index">04 / EXPLORING STARTS</div>
+          <h2>Exploring Starts：让 State-Action Pair 有机会被访问</h2>
+          
+      <p>如果 Agent 总是从同一个初始状态出发，并且策略过于确定，那么一些 State-Action Pair 可能永远不会出现。Exploring Starts 的理论假设是：可以从任意 State-Action Pair 开始一个 Episode，从而保证覆盖。</p>
+      <div class="article-question"><span>ASSUMPTION</span><strong>Every relevant state-action pair has a non-zero chance to be selected as the starting pair.</strong></div>
+      <p>这个假设在真实机器人环境中往往难以严格实现。更实用的探索方式是使用随机策略或 ε-greedy，让非贪心动作也有一定概率被选择。</p>
+        </section>
+
+        <section class="article-section" id="epsilon">
+          <div class="section-index">05 / EPSILON-GREEDY</div>
+          <h2>ε-Greedy：在利用与探索之间留出空间</h2>
+          
+      <p>给定当前 Q 估计，先定义 greedy action：</p>
+      <div class="equation-card">$$a^*\\in\\arg\\max_a Q(s,a)$$</div>
+      <p>ε-greedy Policy 将大部分概率分给 greedy action，同时给其他动作保留探索概率。若每个状态有 $|\\mathcal A(s)|$ 个动作，单个 greedy action 的概率常写为：</p>
+      <div class="equation-card equation-primary">$$\\pi(a^*\\mid s)=1-\\epsilon+\\frac{\\epsilon}{|\\mathcal A(s)|}$$</div>
+      <p>每个非 greedy action 的概率为 $\\epsilon/|\\mathcal A(s)|$。当 $\\epsilon=0$ 时退化为 greedy Policy；当 ε 增大时，探索概率增加。</p>
+      <p>若有多个动作并列最大，需要事先定义 tie-breaking 规则，或者将探索质量在所有 greedy action 之间合理分配。</p>
+        </section>
+
+        <section class="article-section" id="limitations">
+          <div class="section-index">06 / STRENGTHS & LIMITATIONS</div>
+          <h2>MC 的优势与边界</h2>
+          
+      <ul><li><strong>Model-free：</strong>不需要显式知道状态转移概率。</li><li><strong>No Bootstrapping：</strong>Target 来自完整 Return，而不是当前 Value Estimate。</li><li><strong>High Variance：</strong>不同 Episode 的 Return 差异可能很大。</li><li><strong>Episode Requirement：</strong>标准 MC 通常需要等到 Episode 结束；对于 continuing task，可使用 n-step / truncated return 等变体，但要明确截断与 bootstrap 设计。</li></ul>
+      <div class="understanding-card"><div class="understanding-heading"><span class="understanding-star">✳</span><span>MY UNDERSTANDING · PDF P. 41–46</span></div><h3>MC 用完整结果换取直接的样本 Target。</h3><p>它不需要猜测下一状态的 Value，但也因此必须等待后续奖励全部实现。后面的 TD Learning 正是通过 Bootstrapping 换取更及时的更新。</p></div>
+        </section>
+        <section class="article-section" id="self-check">
+          <div class="section-index">07 / SELF CHECK</div>
+          <h2>Check your understanding</h2>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>MC 的 Value Target 来自哪里？</h3><button class="answer-toggle" data-answer="answer-mc-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-mc-1" hidden>来自从当前访问时刻直到 Episode 结束的实际 Discounted Return，而不是一步 TD Target。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>First-Visit 与 Every-Visit 的差别是什么？</h3><button class="answer-toggle" data-answer="answer-mc-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-mc-2" hidden>First-Visit 每个 Episode 只统计该 State-Action Pair 第一次访问；Every-Visit 统计该 Episode 中每一次访问。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>Exploring Starts 解决什么问题？</h3><button class="answer-toggle" data-answer="answer-mc-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-mc-3" hidden>它试图保证每个相关 State-Action Pair 都有机会被采样，避免某些动作因初始状态或策略限制而永远没有数据。</div></div>
+        </section>
+        <section class="next-chapter">
+          <div><span>NEXT CHAPTER</span><h2>Temporal-Difference Learning</h2><p>Continue the mathematical progression of reinforcement learning.</p></div>
+          <a class="next-placeholder" href="./td-learning.html">Continue ↗</a>
+        </section>
+        <footer class="article-source">
+          <span>ORIGINAL NOTEBOOK · PERSONAL EXPLANATION</span>
+          <strong>Monte Carlo Methods</strong>
+          <p>This chapter follows the handwritten derivations and examples on P. 41–46. Explanatory bridges and implementation-oriented interpretations have been added to make the assumptions and algorithmic consequences explicit.</p>
+          <div class="chapter-nav-prev"><span>PREVIOUS</span><a href="./dynamic-programming.html">← Dynamic Programming</a></div>
+          <a href="../index.html#notes">← Back to Learning Notes</a>
+        </footer>
+      </article>
+    </main>
+    <footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer>
+  </div>
+</body>
+</html>
