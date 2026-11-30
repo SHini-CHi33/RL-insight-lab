@@ -549,22 +549,20 @@ document.addEventListener("keydown", (event) => {
 // INTERACTIVE LAB TABS
 // --------------------------------------------------
 
-const labCards = document.querySelectorAll("[data-lab-tab]")
-const labPanels = document.querySelectorAll("[data-lab-panel]")
 const activeLabTitle = document.getElementById("activeLabTitle")
 const activeLabSubtitle = document.getElementById("activeLabSubtitle")
 
 function selectLab(labName) {
   if (!LAB_META[labName]) return
 
-  labCards.forEach((card) => {
+  document.querySelectorAll("[data-lab-tab]").forEach((card) => {
     card.classList.toggle(
       "active",
       card.dataset.labTab === labName,
     )
   })
 
-  labPanels.forEach((panel) => {
+  document.querySelectorAll("[data-lab-panel]").forEach((panel) => {
     panel.classList.toggle(
       "active",
       panel.dataset.labPanel === labName,
