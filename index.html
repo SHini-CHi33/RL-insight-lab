@@ -217,7 +217,7 @@
               <span>CONCEPTUAL RELATIONSHIPS · NOT A STRICT TIMELINE</span>
             </div>
             <div class="rl-map-scroll" role="region" aria-label="Interactive reinforcement learning knowledge map" tabindex="0">
-              <svg class="rl-knowledge-map" viewBox="0 0 1120 1120" role="img" aria-labelledby="rlMapTitle rlMapDesc">
+              <svg class="rl-knowledge-map" viewBox="0 0 1120 1230" role="img" aria-labelledby="rlMapTitle rlMapDesc">
                 <title id="rlMapTitle">Reinforcement Learning Knowledge Map</title>
                 <desc id="rlMapDesc">A flow diagram from basic concepts and Bellman value functions through dynamic programming, model-free learning, function approximation, DQN, policy gradient, actor-critic, continuous control, TRPO, PPO and SAC.</desc>
                 <defs>
@@ -232,8 +232,8 @@
                   </pattern>
                 </defs>
 
-                <rect x="10" y="10" width="1100" height="1095" rx="18" fill="#fffdf8"/>
-                <rect x="10" y="10" width="1100" height="1095" rx="18" fill="url(#rlMapGrid)" opacity=".43"/>
+                <rect x="10" y="10" width="1100" height="1210" rx="18" fill="#fffdf8"/>
+                <rect x="10" y="10" width="1100" height="1210" rx="18" fill="url(#rlMapGrid)" opacity=".43"/>
 
                 <!-- Connectors are intentionally drawn behind nodes. -->
                 <g class="rl-map-connectors" fill="none" stroke="#b99a76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#rlMapArrow)">
@@ -331,7 +331,14 @@
                   <text class="map-node-subtitle" x="845" y="814" text-anchor="middle">QAC · A2C · Advantage</text>
                 </a>
 
-                <!-- Modern branches -->
+                <!-- Modern branches: deterministic control, trust-region policy optimization, PPO and stochastic control. -->
+                <g class="rl-map-connectors" fill="none" stroke="#b99a76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#rlMapArrow)">
+                  <path d="M845 827 V858 H190 V894"/>
+                  <path d="M845 827 V858 H560 V894"/>
+                  <path d="M845 827 V858 H930 V894"/>
+                  <path d="M560 1020 V1045"/>
+                  <path d="M930 1020 C930 1032 930 1038 930 1050" stroke-dasharray="4 5" opacity=".6"/>
+                </g>
                 <a class="rl-map-node map-node-continuous" href="#notes" data-open-notes="ddpg" aria-label="Open DDPG and TD3 chapters">
                   <rect x="35" y="894" width="310" height="126" rx="13"/>
                   <text class="map-node-kicker" x="190" y="920" text-anchor="middle">DETERMINISTIC CONTROL · P. 128–136</text>
@@ -342,22 +349,29 @@
                 </a>
                 <a class="rl-map-node map-node-trpo" href="#notes" data-open-notes="trpo" aria-label="Open TRPO chapter">
                   <rect x="405" y="894" width="310" height="126" rx="13"/>
-                  <text class="map-node-kicker" x="560" y="920" text-anchor="middle">TRUST-REGION POLICY UPDATE · P. 152–161</text>
-                  <text class="map-node-title" x="560" y="950" text-anchor="middle">TRPO → PPO</text>
-                  <text class="map-node-subtitle" x="560" y="974" text-anchor="middle">KL Constraint · Surrogate Objective</text>
-                  <text class="map-node-subtitle" x="560" y="994" text-anchor="middle">Natural Gradient · Clipped Objective</text>
-                  <text class="map-node-linkhint" x="560" y="1010" text-anchor="middle">OPEN TRPO ↗</text>
+                  <text class="map-node-kicker" x="560" y="920" text-anchor="middle">TRUST-REGION UPDATE · P. 152–161</text>
+                  <text class="map-node-title" x="560" y="950" text-anchor="middle">TRPO</text>
+                  <text class="map-node-subtitle" x="560" y="974" text-anchor="middle">KL Constraint · Natural Gradient</text>
+                  <text class="map-node-subtitle" x="560" y="994" text-anchor="middle">Conjugate Gradient · Line Search</text>
+                  <text class="map-node-linkhint" x="560" y="1010" text-anchor="middle">OPEN CHAPTER ↗</text>
                 </a>
-                <a class="rl-map-node map-node-sac" href="#notes" data-open-notes="sac" aria-label="Open SAC chapter">
+                <a class="rl-map-node map-node-ppo" href="#notes" data-open-notes="ppo" aria-label="Open PPO chapter">
                   <rect x="775" y="894" width="310" height="126" rx="13"/>
-                  <text class="map-node-kicker" x="930" y="920" text-anchor="middle">STOCHASTIC CONTROL · P. 162–173</text>
-                  <text class="map-node-title" x="930" y="950" text-anchor="middle">Soft Actor-Critic</text>
-                  <text class="map-node-subtitle" x="930" y="974" text-anchor="middle">Maximum Entropy · Off-policy</text>
-                  <text class="map-node-subtitle" x="930" y="994" text-anchor="middle">Stochastic Actor · Twin Q</text>
+                  <text class="map-node-kicker" x="930" y="920" text-anchor="middle">PROXIMAL POLICY OPTIMIZATION · P. 137–151</text>
+                  <text class="map-node-title" x="930" y="950" text-anchor="middle">PPO</text>
+                  <text class="map-node-subtitle" x="930" y="974" text-anchor="middle">GAE · Probability Ratio</text>
+                  <text class="map-node-subtitle" x="930" y="994" text-anchor="middle">Clipped Surrogate Objective</text>
                   <text class="map-node-linkhint" x="930" y="1010" text-anchor="middle">OPEN CHAPTER ↗</text>
                 </a>
-
-                <text class="rl-map-footer" x="560" y="1065" text-anchor="middle">VALUE-BASED  ·  POLICY-BASED  ·  MODEL-BASED  ·  MODEL-FREE</text>
+                <a class="rl-map-node map-node-sac" href="#notes" data-open-notes="sac" aria-label="Open SAC chapter">
+                  <rect x="405" y="1050" width="310" height="126" rx="13"/>
+                  <text class="map-node-kicker" x="560" y="1076" text-anchor="middle">STOCHASTIC CONTROL · P. 162–173</text>
+                  <text class="map-node-title" x="560" y="1106" text-anchor="middle">Soft Actor-Critic</text>
+                  <text class="map-node-subtitle" x="560" y="1130" text-anchor="middle">Maximum Entropy · Off-policy</text>
+                  <text class="map-node-subtitle" x="560" y="1150" text-anchor="middle">Stochastic Actor · Twin Q</text>
+                  <text class="map-node-linkhint" x="560" y="1166" text-anchor="middle">OPEN CHAPTER ↗</text>
+                </a>
+                <text class="rl-map-footer" x="560" y="1200" text-anchor="middle">VALUE-BASED  ·  POLICY-BASED  ·  MODEL-BASED  ·  MODEL-FREE</text>
               </svg>
             </div>
             <div class="rl-map-scroll-hint">On smaller screens, scroll horizontally to explore the full diagram.</div>
@@ -664,7 +678,7 @@
             <button class="filter-button" data-note-filter="trust-region">TRPO</button>
             <button class="filter-button" data-note-filter="sac">SAC</button>
           </div>
-          <span class="notes-count" id="notesCount">17 learning chapters</span>
+          <span class="notes-count" id="notesCount">18 learning chapters</span>
         </div>
 
 
