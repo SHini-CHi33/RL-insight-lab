@@ -389,7 +389,7 @@ function addLanguageControl() {
 function arrangeInteractiveLab() {
   const list = document.querySelector(".lab-experiment-list");
   const workspace = document.querySelector(".lab-workspace");
-  if (!list || !workspace || list.parentElement === workspace.parentElement) return;
+  if (!list || !workspace || list.parentElement?.classList.contains("lab-explorer-layout")) return;
 
   const layout = document.createElement("div");
   layout.className = "lab-explorer-layout";
