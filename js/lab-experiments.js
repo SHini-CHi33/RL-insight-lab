@@ -1,0 +1,384 @@
+// RL Insight Lab · interactive experiment controllers.
+// This module extends the two original Lab experiments without changing them.
+
+const specs = [
+  {id:"gridworld", number:"03", title:"GridWorld Playground", subtitle:"Value Iteration · Policy Iteration · GPI", titleText:"GridWorld · Value Iteration & Policy Iteration", subtitleText:"Compare Bellman backups with Policy Evaluation and Improvement.", slot:0},
+  {id:"mctd", number:"04", title:"MC vs TD", subtitle:"Full Return · TD Target · Bootstrapping", titleText:"Monte Carlo vs Temporal Difference", subtitleText:"Compare full sampled Return with one-step Bootstrapping.", slot:1},
+  {id:"sarsa-q", number:"05", title:"SARSA vs Q-Learning", subtitle:"Behavior Policy · Target Policy · TD Target", titleText:"SARSA vs Q-Learning", subtitleText:"Compare sampled-action and greedy-action TD targets.", slot:2},
+  {id:"dqn", number:"06", title:"DQN Mechanism Explorer", subtitle:"Target Network · Double DQN · TD Target", titleText:"DQN Mechanism Explorer", subtitleText:"Separate next-action selection from target-value evaluation.", slot:3},
+  {id:"gae", number:"07", title:"GAE Explorer", subtitle:"TD Residuals · λ · Advantage Estimation", titleText:"Generalized Advantage Estimation", subtitleText:"Inspect how weighted TD residuals form Advantage.", slot:4},
+  {id:"ppo-clip", number:"08", title:"PPO Clip Playground", subtitle:"Probability Ratio · Clipping · Surrogate Objective", titleText:"PPO-Clip Playground", subtitleText:"Inspect raw and clipped surrogate terms.", slot:5}
+];
+
+function activateLab(spec) {
+  document.querySelectorAll("[data-lab-tab]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.labTab === spec.id);
+  });
+  document.querySelectorAll("[data-lab-panel]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.labPanel === spec.id);
+  });
+  const title = document.getElementById("activeLabTitle");
+  const subtitle = document.getElementById("activeLabSubtitle");
+  if (title) title.textContent = spec.titleText;
+  if (subtitle) subtitle.textContent = spec.subtitleText;
+}
+
+// Replace the six actual placeholders. DQN is slot 3, not a missing chapter.
+const placeholders = Array.from(document.querySelectorAll(".lab-coming"));
+specs.forEach((spec) => {
+  const oldCard = placeholders[spec.slot];
+  if (!oldCard) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "lab-experiment-card";
+  button.dataset.labTab = spec.id;
+  button.innerHTML =
+    '<span class="lab-card-number">' + spec.number + '</span>' +
+    '<span class="lab-card-copy"><strong>' + spec.title + '</strong><small>' + spec.subtitle + '</small></span>' +
+    '<span class="lab-card-status">AVAILABLE</span><span class="lab-card-arrow">↗</span>';
+  button.addEventListener("click", () => activateLab(spec));
+  oldCard.replaceWith(button);
+});
+
+const panelHost = document.createElement("div");
+panelHost.className = "lab-extension-panels";
+const workspace = document.querySelector(".lab-workspace");
+if (workspace) workspace.appendChild(panelHost);
+
+function addPanel(id, markup) {
+  const panel = document.createElement("div");
+  panel.className = "lab-panel";
+  panel.dataset.labPanel = id;
+  panel.innerHTML = markup;
+  panelHost.appendChild(panel);
+}
+
+// 03 · GridWorld: deterministic transitions, terminal Goal and Pit.
+addPanel("gridworld",
+  '<div class="lab-method-toolbar">' +
+    '<label class="lab-top-select">ALGORITHM<select id="gridMethod"><option value="vi">Value Iteration</option><option value="pi">Policy Iteration</option></select></label>' +
+    '<div class="lab-method-control"><label for="gridGamma">Discount γ <output id="gridGammaOut">0.90</output></label><input id="gridGamma" type="range" min="0.50" max="0.99" step="0.01" value="0.90"></div>' +
+    '<div class="lab-method-control"><label for="gridReward">Step Reward <output id="gridRewardOut">−0.04</output></label><input id="gridReward" type="range" min="-0.20" max="0" step="0.01" value="-0.04"></div>' +
+    '<div class="lab-method-actions"><button class="lab-action-button" id="gridStep">One Update</button><button class="lab-action-button primary" id="gridRun">Run to Convergence</button><button class="lab-action-button subtle" id="gridReset">Reset</button></div>' +
+  '</div>' +
+  '<div class="gridworld-lab-layout"><div class="gridworld-board-wrap"><div class="gridworld-board" id="gridBoard"></div><div class="gridworld-legend"><span>Goal +1</span><span>Pit −1</span><span>Wall</span><span>Arrows = Greedy Policy</span></div></div>' +
+  '<div class="gridworld-readout"><div class="lab-stat-row"><span>Iteration</span><strong id="gridIter">0</strong></div><div class="lab-stat-row"><span>Maximum ΔV</span><strong id="gridDelta">0.000000</strong></div><div class="lab-stat-row"><span>Status</span><strong id="gridStatus">Ready</strong></div><p id="gridExplain" class="lab-insight-text">Choose an algorithm and run one update to see the Value Function and Greedy Policy change.</p></div></div>' +
+  '<p class="lab-footnote">Model assumptions: deterministic 4×4 GridWorld; walls and boundaries block movement; entering Goal gives +1, entering Pit gives −1; both are terminal; other transitions receive the configurable Step Reward.</p>'
+);
+
+// 04 · Monte Carlo full return vs TD(0) bootstrap target.
+addPanel("mctd",
+  '<div class="lab-method-toolbar">' +
+    '<div class="lab-method-control"><label for="mcGamma">Discount γ <output id="mcGammaOut">0.90</output></label><input id="mcGamma" type="range" min="0" max="0.99" step="0.01" value="0.90"></div>' +
+    '<div class="lab-method-control"><label for="mcAlpha">Learning Rate α <output id="mcAlphaOut">0.50</output></label><input id="mcAlpha" type="range" min="0.05" max="1" step="0.05" value="0.50"></div>' +
+    '<div class="lab-method-control"><label for="mcValue">Current V(s) <output id="mcValueOut">0.00</output></label><input id="mcValue" type="range" min="-2" max="2" step="0.1" value="0"></div></div>' +
+  '<div class="lab-method-toolbar compact">' +
+    '<div class="lab-method-control"><label for="mcR1">Reward r₁ <output id="mcR1Out">1.00</output></label><input id="mcR1" type="range" min="-2" max="2" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="mcR2">Reward r₂ <output id="mcR2Out">0.50</output></label><input id="mcR2" type="range" min="-2" max="2" step="0.1" value="0.5"></div>' +
+    '<div class="lab-method-control"><label for="mcR3">Reward r₃ <output id="mcR3Out">2.00</output></label><input id="mcR3" type="range" min="-2" max="2" step="0.1" value="2"></div>' +
+    '<div class="lab-method-control"><label for="mcNext">Bootstrap V(s′) <output id="mcNextOut">0.80</output></label><input id="mcNext" type="range" min="-2" max="2" step="0.1" value="0.8"></div></div>' +
+  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">MONTE CARLO · FULL RETURN</span><h3 id="mcTarget">Gₜ = 3.070</h3><p>Gₜ = r₁ + γr₂ + γ²r₃</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="mcUpdated">1.535</strong></div></article>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">TD(0) · ONE-STEP BOOTSTRAP</span><h3 id="tdTarget">Target = 1.720</h3><p>Target = r₁ + γV(s′)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="tdUpdated">0.860</strong></div></article></div>' +
+  '<div class="lab-equation-note" id="mcExplain">Both use V ← V + α(Target − V). The difference is how the Target is constructed.</div>' +
+  '<p class="lab-footnote">Controlled single-sample illustration: MC uses a three-reward sampled suffix; TD(0) uses one reward plus the current next-state estimate.</p>'
+);
+
+// 05 · SARSA sampled next action vs Q-Learning greedy target.
+addPanel("sarsa-q",
+  '<div class="lab-method-toolbar">' +
+    '<div class="lab-method-control"><label for="sqReward">Reward r <output id="sqRewardOut">0.20</output></label><input id="sqReward" type="range" min="-2" max="2" step="0.1" value="0.2"></div>' +
+    '<div class="lab-method-control"><label for="sqGamma">Discount γ <output id="sqGammaOut">0.90</output></label><input id="sqGamma" type="range" min="0" max="0.99" step="0.01" value="0.90"></div>' +
+    '<div class="lab-method-control"><label for="sqAlpha">Learning Rate α <output id="sqAlphaOut">0.50</output></label><input id="sqAlpha" type="range" min="0.05" max="1" step="0.05" value="0.50"></div></div>' +
+  '<div class="lab-method-toolbar compact"><div class="lab-method-control"><label for="sqCurrent">Current Q(s,a) <output id="sqCurrentOut">0.50</output></label><input id="sqCurrent" type="range" min="-2" max="5" step="0.1" value="0.5"></div>' +
+    '<label class="lab-select-control">Behavior Policy selected a′<select id="sqAction"><option value="up">Up</option><option value="right" selected>Right</option><option value="down">Down</option><option value="left">Left</option></select></label></div>' +
+  '<div class="lab-q-grid"><div class="lab-method-control"><label for="sqUp">Q(s′, Up) <output id="sqUpOut">1.00</output></label><input id="sqUp" type="range" min="-2" max="5" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="sqRight">Q(s′, Right) <output id="sqRightOut">2.00</output></label><input id="sqRight" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
+    '<div class="lab-method-control"><label for="sqDown">Q(s′, Down) <output id="sqDownOut">0.50</output></label><input id="sqDown" type="range" min="-2" max="5" step="0.1" value="0.5"></div>' +
+    '<div class="lab-method-control"><label for="sqLeft">Q(s′, Left) <output id="sqLeftOut">−0.50</output></label><input id="sqLeft" type="range" min="-2" max="5" step="0.1" value="-0.5"></div></div>' +
+  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">SARSA · ON-POLICY</span><h3 id="sTarget">Target = 2.000</h3><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="sUpdate">1.250</strong></div></article>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">Q-LEARNING · OFF-POLICY</span><h3 id="qTarget">Target = 2.000</h3><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="qUpdate">1.250</strong></div></article></div>' +
+  '<div class="lab-equation-note" id="sqExplain">SARSA uses Q(s′,a′) for the action actually selected by the behavior Policy. Q-Learning uses maxₐ Q(s′,a).</div>'
+);
+
+// 06 · DQN vs Double DQN target construction.
+addPanel("dqn",
+  '<div class="lab-method-toolbar">' +
+    '<div class="lab-method-control"><label for="dqnReward">Reward r <output id="dqnRewardOut">1.00</output></label><input id="dqnReward" type="range" min="-2" max="2" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="dqnGamma">Discount γ <output id="dqnGammaOut">0.90</output></label><input id="dqnGamma" type="range" min="0" max="0.99" step="0.01" value="0.9"></div>' +
+    '<div class="lab-method-control"><label for="dqnAlpha">Learning Rate α <output id="dqnAlphaOut">0.50</output></label><input id="dqnAlpha" type="range" min="0.05" max="1" step="0.05" value="0.5"></div></div>' +
+  '<div class="lab-method-toolbar compact"><div class="lab-method-control"><label for="dqnCurrent">Current Q(s,a) <output id="dqnCurrentOut">0.50</output></label><input id="dqnCurrent" type="range" min="-2" max="5" step="0.1" value="0.5"></div></div>' +
+  '<div class="lab-q-grid"><div class="lab-method-control"><label for="dqnOnline1">Online Q(a₁) <output id="dqnOnline1Out">2.00</output></label><input id="dqnOnline1" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
+    '<div class="lab-method-control"><label for="dqnOnline2">Online Q(a₂) <output id="dqnOnline2Out">1.00</output></label><input id="dqnOnline2" type="range" min="-2" max="5" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="dqnTarget1">Target Q(a₁) <output id="dqnTarget1Out">3.00</output></label><input id="dqnTarget1" type="range" min="-2" max="5" step="0.1" value="3"></div>' +
+    '<div class="lab-method-control"><label for="dqnTarget2">Target Q(a₂) <output id="dqnTarget2Out">1.50</output></label><input id="dqnTarget2" type="range" min="-2" max="5" step="0.1" value="1.5"></div></div>' +
+  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">DQN · TARGET-NETWORK MAX</span><h3 id="dqnTarget">Target = 3.700</h3><p>r + γ maxₐ Q_target(s′,a)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="dqnUpdated">2.100</strong></div></article>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">DOUBLE DQN · DECOUPLED</span><h3 id="doubleTarget">Target = 2.800</h3><p>r + γ Q_target(s′, argmaxₐ Q_online(s′,a))</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="doubleUpdated">1.650</strong></div></article></div>' +
+  '<div class="lab-equation-note" id="dqnExplain">DQN chooses and evaluates the maximum using Target Q. Double DQN chooses with Online Q, then evaluates that action with Target Q.</div>' +
+  '<p class="lab-footnote">Two-action numerical illustration, not a full neural-network training loop. The target formulas are the standard DQN and Double DQN one-step targets.</p>'
+);
+
+// 07 · GAE finite TD-residual sum.
+addPanel("gae",
+  '<div class="lab-method-toolbar"><div class="lab-method-control"><label for="gaeGamma">Discount γ <output id="gaeGammaOut">0.99</output></label><input id="gaeGamma" type="range" min="0" max="0.99" step="0.01" value="0.99"></div>' +
+    '<div class="lab-method-control"><label for="gaeLambda">GAE λ <output id="gaeLambdaOut">0.95</output></label><input id="gaeLambda" type="range" min="0" max="1" step="0.01" value="0.95"></div></div>' +
+  '<div class="lab-q-grid gae-delta-grid"><div class="lab-method-control"><label for="gd0">δₜ <output id="gd0Out">1.00</output></label><input id="gd0" type="range" min="-2" max="2" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="gd1">δₜ₊₁ <output id="gd1Out">0.50</output></label><input id="gd1" type="range" min="-2" max="2" step="0.1" value="0.5"></div>' +
+    '<div class="lab-method-control"><label for="gd2">δₜ₊₂ <output id="gd2Out">−0.20</output></label><input id="gd2" type="range" min="-2" max="2" step="0.1" value="-0.2"></div>' +
+    '<div class="lab-method-control"><label for="gd3">δₜ₊₃ <output id="gd3Out">0.30</output></label><input id="gd3" type="range" min="-2" max="2" step="0.1" value="0.3"></div>' +
+    '<div class="lab-method-control"><label for="gd4">δₜ₊₄ <output id="gd4Out">0.10</output></label><input id="gd4" type="range" min="-2" max="2" step="0.1" value="0.1"></div></div>' +
+  '<div class="lab-gae-visual" id="gaeTerms"></div><div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">GAE ADVANTAGE</span><h3 id="gaeResult">Âₜ = 1.5400</h3><p>Σₗ (γλ)ˡ δₜ₊ₗ</p></article>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">INTERPRETATION</span><h3 id="gaeMode">Weighted horizon</h3><p id="gaeExplain">λ controls the contribution of later TD residuals.</p></article></div>' +
+  '<p class="lab-footnote">Finite five-residual illustration. Real rollout calculations also handle episode boundaries and bootstrap masks.</p>'
+);
+
+// 08 · PPO clipped surrogate objective.
+addPanel("ppo-clip",
+  '<div class="lab-method-toolbar"><div class="lab-method-control"><label for="ppoRatio">Probability Ratio rₜ <output id="ppoRatioOut">1.20</output></label><input id="ppoRatio" type="range" min="0.5" max="2" step="0.01" value="1.2"></div>' +
+    '<div class="lab-method-control"><label for="ppoAdv">Advantage Âₜ <output id="ppoAdvOut">1.00</output></label><input id="ppoAdv" type="range" min="-3" max="3" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="ppoEps">Clip ε <output id="ppoEpsOut">0.20</output></label><input id="ppoEps" type="range" min="0.05" max="0.5" step="0.01" value="0.2"></div></div>' +
+  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">UNCLIPPED SURROGATE</span><h3 id="ppoRaw">rₜ Âₜ = 1.200</h3><p>rₜ Âₜ</p></article>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">CLIPPED SURROGATE</span><h3 id="ppoClipped">clip(rₜ) Âₜ = 1.200</h3><p id="ppoRange">Clip range [0.80, 1.20]</p></article></div>' +
+  '<div class="lab-ppo-objective"><span>CLIPPED OBJECTIVE · MAXIMIZATION FORM</span><strong id="ppoObjective">L_CLIP = 1.200</strong><small id="ppoLoss">Actor loss for minimization = −1.200</small></div>' +
+  '<div class="lab-equation-note" id="ppoExplain">The objective is the minimum of the raw and clipped surrogate terms.</div>' +
+  '<p class="lab-footnote">Clipping limits the surrogate objective; it does not hard-project every probability ratio into the interval and is not identical to TRPO’s explicit KL constraint.</p>'
+);
+
+const byId = (id) => document.getElementById(id);
+const read = (id) => Number(byId(id)?.value ?? 0);
+const write = (id, value) => { const element = byId(id); if (element) element.textContent = value; };
+const fmt = (number, digits = 2) => Number(number).toFixed(digits);
+const bind = (ids, callback) => ids.forEach((id) => {
+  const element = byId(id);
+  element?.addEventListener("input", callback);
+  if (element?.tagName === "SELECT") element.addEventListener("change", callback);
+});
+
+// GridWorld model and solvers.
+const gridActions = [
+  {key:"up", arrow:"↑", dr:-1, dc:0},
+  {key:"right", arrow:"→", dr:0, dc:1},
+  {key:"down", arrow:"↓", dr:1, dc:0},
+  {key:"left", arrow:"←", dr:0, dc:-1}
+];
+const gridWalls = new Set(["1,1", "2,1"]);
+const gridGoal = "0,3", gridPit = "1,3";
+let gridValues = Array(16).fill(0);
+let gridPolicy = Array(16).fill("up");
+let gridIteration = 0, gridMaxDelta = 0, gridConverged = false;
+const gridKey = (r,c) => r + "," + c;
+const gridIndex = (r,c) => r * 4 + c;
+const isTerminal = (r,c) => gridKey(r,c) === gridGoal || gridKey(r,c) === gridPit;
+function gridNext(r,c,action) {
+  const nr = r + action.dr, nc = c + action.dc;
+  if (nr < 0 || nr >= 4 || nc < 0 || nc >= 4 || gridWalls.has(gridKey(nr,nc))) return [r,c];
+  return [nr,nc];
+}
+function gridReward(r,c) {
+  const key = gridKey(r,c);
+  if (key === gridGoal) return 1;
+  if (key === gridPit) return -1;
+  return read("gridReward");
+}
+function gridActionValue(r,c,action,base) {
+  const next = gridNext(r,c,action);
+  return gridReward(next[0],next[1]) + read("gridGamma") * (isTerminal(next[0],next[1]) ? 0 : base[gridIndex(next[0],next[1])]);
+}
+function improvePolicy(base) {
+  const improved = gridPolicy.slice();
+  for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+    if (gridWalls.has(gridKey(r,c)) || isTerminal(r,c)) continue;
+    let best = gridActions[0], bestValue = -Infinity;
+    gridActions.forEach((action) => {
+      const candidate = gridActionValue(r,c,action,base);
+      if (candidate > bestValue + 1e-10) { best = action; bestValue = candidate; }
+    });
+    improved[gridIndex(r,c)] = best.key;
+  }
+  return improved;
+}
+function valueIterationStep() {
+  const old = gridValues.slice(), updated = old.slice();
+  let delta = 0;
+  for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+    if (gridWalls.has(gridKey(r,c)) || isTerminal(r,c)) continue;
+    let best = -Infinity;
+    gridActions.forEach((action) => { best = Math.max(best,gridActionValue(r,c,action,old)); });
+    const index = gridIndex(r,c);
+    updated[index] = best;
+    delta = Math.max(delta,Math.abs(best-old[index]));
+  }
+  gridValues = updated;
+  gridPolicy = improvePolicy(gridValues);
+  gridIteration += 1;
+  gridMaxDelta = delta;
+  gridConverged = delta < 1e-7;
+}
+function evaluateCurrentPolicy() {
+  let delta = 0;
+  for (let sweep=0;sweep<500;sweep++) {
+    const old = gridValues.slice(), updated = old.slice();
+    delta = 0;
+    for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+      if (gridWalls.has(gridKey(r,c)) || isTerminal(r,c)) continue;
+      const action = gridActions.find((item) => item.key === gridPolicy[gridIndex(r,c)]) || gridActions[0];
+      const next = gridNext(r,c,action);
+      const target = gridReward(next[0],next[1]) + read("gridGamma") * (isTerminal(next[0],next[1]) ? 0 : old[gridIndex(next[0],next[1])]);
+      const index = gridIndex(r,c);
+      updated[index] = target;
+      delta = Math.max(delta,Math.abs(target-old[index]));
+    }
+    gridValues = updated;
+    if (delta < 1e-8) break;
+  }
+  return delta;
+}
+function policyIterationStep() {
+  const evaluationDelta = evaluateCurrentPolicy();
+  const oldPolicy = gridPolicy.slice();
+  const improved = improvePolicy(gridValues);
+  let stable = true;
+  for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+    if (gridWalls.has(gridKey(r,c)) || isTerminal(r,c)) continue;
+    if (oldPolicy[gridIndex(r,c)] !== improved[gridIndex(r,c)]) stable = false;
+  }
+  gridPolicy = improved;
+  gridIteration += 1;
+  gridMaxDelta = evaluationDelta;
+  gridConverged = stable;
+}
+function renderGrid() {
+  const board = byId("gridBoard");
+  if (!board) return;
+  const arrows = Object.fromEntries(gridActions.map((item) => [item.key,item.arrow]));
+  const cells = [];
+  for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+    const key = gridKey(r,c), index = gridIndex(r,c);
+    let className = "grid-cell", markup = "";
+    if (gridWalls.has(key)) { className += " wall"; markup = '<span class="gw-value">WALL</span>'; }
+    else if (key === gridGoal) { className += " goal"; markup = '<span class="gw-value">GOAL</span><span class="gw-coord">+1</span>'; }
+    else if (key === gridPit) { className += " pit"; markup = '<span class="gw-value">PIT</span><span class="gw-coord">−1</span>'; }
+    else markup = '<span class="gw-value">' + fmt(gridValues[index]) + '</span><span class="gw-action">' + arrows[gridPolicy[index]] + '</span><span class="gw-coord">(' + r + ',' + c + ')</span>';
+    cells.push('<div class="' + className + '">' + markup + '</div>');
+  }
+  board.innerHTML = cells.join("");
+  write("gridIter",String(gridIteration));
+  write("gridDelta",fmt(gridMaxDelta,6));
+  write("gridGammaOut",fmt(read("gridGamma")));
+  write("gridRewardOut",fmt(read("gridReward")));
+  write("gridStatus",gridConverged ? "Converged" : "Learning");
+  const isPolicyIteration = byId("gridMethod").value === "pi";
+  write("gridExplain",gridConverged
+    ? (isPolicyIteration ? "Policy Evaluation and Improvement agree: another greedy improvement will not change the Policy." : "Bellman Optimality backups have stabilized. The arrows show a Greedy Policy.")
+    : (isPolicyIteration ? "The current Policy is evaluated, then improved greedily. Repeat until the Policy is stable." : "One synchronous Bellman Optimality backup has been applied to all non-terminal states."));
+}
+function resetGrid() {
+  gridValues = Array(16).fill(0);
+  gridPolicy = Array(16).fill("up");
+  gridIteration = 0; gridMaxDelta = 0; gridConverged = false;
+  renderGrid();
+}
+function stepGrid() {
+  if (gridConverged) return;
+  if (byId("gridMethod").value === "pi") policyIterationStep();
+  else valueIterationStep();
+  renderGrid();
+}
+byId("gridStep")?.addEventListener("click",stepGrid);
+byId("gridRun")?.addEventListener("click",() => { for (let i=0;i<1500 && !gridConverged;i++) stepGrid(); renderGrid(); });
+byId("gridReset")?.addEventListener("click",resetGrid);
+byId("gridMethod")?.addEventListener("change",resetGrid);
+bind(["gridGamma","gridReward"],() => { write("gridGammaOut",fmt(read("gridGamma"))); write("gridRewardOut",fmt(read("gridReward"))); resetGrid(); });
+resetGrid();
+
+// Monte Carlo vs TD(0).
+const mcIds = ["mcGamma","mcAlpha","mcValue","mcR1","mcR2","mcR3","mcNext"];
+function updateMC() {
+  const gamma=read("mcGamma"), alpha=read("mcAlpha"), current=read("mcValue");
+  const r1=read("mcR1"), r2=read("mcR2"), r3=read("mcR3"), next=read("mcNext");
+  const mcTarget=r1+gamma*r2+gamma*gamma*r3;
+  const tdTarget=r1+gamma*next;
+  mcIds.forEach((id) => write(id+"Out",fmt(read(id))));
+  write("mcTarget","Gₜ = "+fmt(mcTarget,3));
+  write("tdTarget","Target = "+fmt(tdTarget,3));
+  write("mcUpdated",fmt(current+alpha*(mcTarget-current),3));
+  write("tdUpdated",fmt(current+alpha*(tdTarget-current),3));
+  write("mcExplain","MC waits for the complete sampled suffix ("+fmt(mcTarget,3)+"). TD(0) bootstraps after one transition ("+fmt(tdTarget,3)+").");
+}
+bind(mcIds,updateMC); updateMC();
+
+// SARSA vs Q-Learning.
+const sqIds = ["sqReward","sqGamma","sqAlpha","sqCurrent","sqUp","sqRight","sqDown","sqLeft"];
+function updateSARSA() {
+  const reward=read("sqReward"), gamma=read("sqGamma"), alpha=read("sqAlpha"), current=read("sqCurrent");
+  const q={up:read("sqUp"),right:read("sqRight"),down:read("sqDown"),left:read("sqLeft")};
+  const chosen=byId("sqAction").value;
+  const greedy=Object.keys(q).reduce((best,key) => q[key]>q[best] ? key : best,"up");
+  const sarsaTarget=reward+gamma*q[chosen];
+  const qTarget=reward+gamma*Math.max(q.up,q.right,q.down,q.left);
+  sqIds.forEach((id) => write(id+"Out",fmt(read(id))));
+  write("sTarget","Target = "+fmt(sarsaTarget,3));
+  write("qTarget","Target = "+fmt(qTarget,3));
+  write("sUpdate",fmt(current+alpha*(sarsaTarget-current),3));
+  write("qUpdate",fmt(current+alpha*(qTarget-current),3));
+  write("sqExplain","Behavior action a′ = "+chosen+"; greedy action = "+greedy+". SARSA follows the sampled action; Q-Learning uses maxₐ Q(s′,a).");
+}
+bind([...sqIds,"sqAction"],updateSARSA); updateSARSA();
+
+// DQN vs Double DQN.
+const dqnIds = ["dqnReward","dqnGamma","dqnAlpha","dqnCurrent","dqnOnline1","dqnOnline2","dqnTarget1","dqnTarget2"];
+function updateDQN() {
+  const reward=read("dqnReward"), gamma=read("dqnGamma"), alpha=read("dqnAlpha"), current=read("dqnCurrent");
+  const online=[read("dqnOnline1"),read("dqnOnline2")];
+  const target=[read("dqnTarget1"),read("dqnTarget2")];
+  const vanillaTarget=reward+gamma*Math.max(target[0],target[1]);
+  const selected=online[0]>=online[1] ? 0 : 1;
+  const doubleTarget=reward+gamma*target[selected];
+  dqnIds.forEach((id) => write(id+"Out",fmt(read(id))));
+  write("dqnTarget","Target = "+fmt(vanillaTarget,3));
+  write("doubleTarget","Target = "+fmt(doubleTarget,3));
+  write("dqnUpdated",fmt(current+alpha*(vanillaTarget-current),3));
+  write("doubleUpdated",fmt(current+alpha*(doubleTarget-current),3));
+  write("dqnExplain","Online Q selects action a"+(selected+1)+". Double DQN evaluates that action with Target Q; vanilla DQN takes the maximum Target Q directly.");
+}
+bind(dqnIds,updateDQN); updateDQN();
+
+// GAE finite TD-residual sum.
+const gaeIds = ["gaeGamma","gaeLambda","gd0","gd1","gd2","gd3","gd4"];
+function updateGAE() {
+  const gamma=read("gaeGamma"), lambda=read("gaeLambda"), weight=gamma*lambda;
+  const deltas=[0,1,2,3,4].map((index) => read("gd"+index));
+  let power=1, advantage=0;
+  const terms=deltas.map((delta,index) => {
+    const term=power*delta; advantage+=term;
+    const item='<div class="gae-term"><span>(γλ)^'+index+' · δₜ₊'+index+'</span><strong>'+fmt(term,3)+'</strong></div>';
+    power*=weight;
+    return item;
+  });
+  gaeIds.forEach((id) => write(id+"Out",fmt(read(id))));
+  byId("gaeTerms").innerHTML=terms.join("");
+  write("gaeResult","Âₜ = "+fmt(advantage,4));
+  write("gaeMode",lambda===0 ? "One-step TD" : (lambda>0.98 ? "Longer horizon" : "Weighted horizon"));
+  write("gaeExplain",lambda===0 ? "λ = 0 removes all later residuals; GAE equals δₜ." : "Each later TD residual is weighted by a power of γλ. Here γλ = "+fmt(weight,3)+".");
+}
+bind(gaeIds,updateGAE); updateGAE();
+
+// PPO clipped surrogate objective.
+const ppoIds = ["ppoRatio","ppoAdv","ppoEps"];
+function updatePPO() {
+  const ratio=read("ppoRatio"), advantage=read("ppoAdv"), epsilon=read("ppoEps");
+  const lower=1-epsilon, upper=1+epsilon;
+  const clippedRatio=Math.max(lower,Math.min(upper,ratio));
+  const raw=ratio*advantage, clipped=clippedRatio*advantage;
+  const objective=Math.min(raw,clipped);
+  ppoIds.forEach((id) => write(id+"Out",fmt(read(id))));
+  write("ppoRaw","rₜ Âₜ = "+fmt(raw,3));
+  write("ppoClipped","clip(rₜ) Âₜ = "+fmt(clipped,3));
+  write("ppoRange","Clip range ["+fmt(lower,2)+", "+fmt(upper,2)+"]; clipped ratio = "+fmt(clippedRatio,2));
+  write("ppoObjective","L_CLIP = "+fmt(objective,3));
+  write("ppoLoss","Actor loss for minimization = "+fmt(-objective,3));
+  let insight="Advantage is zero, so both surrogate terms are zero.";
+  if (advantage>0) insight=ratio>upper ? "Positive Advantage and rₜ above 1+ε: clipping limits additional gain from increasing this action probability." : "Positive Advantage encourages higher action probability; the upper clip boundary limits further objective gain.";
+  if (advantage<0) insight=ratio<lower ? "Negative Advantage and rₜ below 1−ε: clipping limits additional gain from reducing this action probability." : "Negative Advantage discourages this action; the lower clip boundary limits further objective decrease.";
+  write("ppoExplain",insight);
+}
+bind(ppoIds,updatePPO); updatePPO();
