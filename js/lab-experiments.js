@@ -90,7 +90,7 @@ addPanel("sarsa-q",
     '<div class="lab-method-control"><label for="sqGamma">Discount γ <output id="sqGammaOut">0.90</output></label><input id="sqGamma" type="range" min="0" max="0.99" step="0.01" value="0.90"></div>' +
     '<div class="lab-method-control"><label for="sqAlpha">Learning Rate α <output id="sqAlphaOut">0.50</output></label><input id="sqAlpha" type="range" min="0.05" max="1" step="0.05" value="0.50"></div></div>' +
   '<div class="lab-method-toolbar compact"><div class="lab-method-control"><label for="sqCurrent">Current Q(s,a) <output id="sqCurrentOut">0.50</output></label><input id="sqCurrent" type="range" min="-2" max="5" step="0.1" value="0.5"></div>' +
-    '<label class="lab-select-control">Behavior Policy selected a′<select id="sqAction"><option value="up">Up</option><option value="right" selected>Right</option><option value="down">Down</option><option value="left">Left</option></select></label></div>' +
+    '<label class="lab-select-control">Behavior Policy selected a′<select id="sqAction"><option value="up">Up</option><option value="right" selected>Right</option><option value="down" selected>Down</option><option value="left">Left</option></select></label></div>' +
   '<div class="lab-q-grid"><div class="lab-method-control"><label for="sqUp">Q(s′, Up) <output id="sqUpOut">1.00</output></label><input id="sqUp" type="range" min="-2" max="5" step="0.1" value="1"></div>' +
     '<div class="lab-method-control"><label for="sqRight">Q(s′, Right) <output id="sqRightOut">2.00</output></label><input id="sqRight" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
     '<div class="lab-method-control"><label for="sqDown">Q(s′, Down) <output id="sqDownOut">0.50</output></label><input id="sqDown" type="range" min="-2" max="5" step="0.1" value="0.5"></div>' +
@@ -107,12 +107,12 @@ addPanel("dqn",
     '<div class="lab-method-control"><label for="dqnGamma">Discount γ <output id="dqnGammaOut">0.90</output></label><input id="dqnGamma" type="range" min="0" max="0.99" step="0.01" value="0.9"></div>' +
     '<div class="lab-method-control"><label for="dqnAlpha">Learning Rate α <output id="dqnAlphaOut">0.50</output></label><input id="dqnAlpha" type="range" min="0.05" max="1" step="0.05" value="0.5"></div></div>' +
   '<div class="lab-method-toolbar compact"><div class="lab-method-control"><label for="dqnCurrent">Current Q(s,a) <output id="dqnCurrentOut">0.50</output></label><input id="dqnCurrent" type="range" min="-2" max="5" step="0.1" value="0.5"></div></div>' +
-  '<div class="lab-q-grid"><div class="lab-method-control"><label for="dqnOnline1">Online Q(a₁) <output id="dqnOnline1Out">2.00</output></label><input id="dqnOnline1" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
-    '<div class="lab-method-control"><label for="dqnOnline2">Online Q(a₂) <output id="dqnOnline2Out">1.00</output></label><input id="dqnOnline2" type="range" min="-2" max="5" step="0.1" value="1"></div>' +
+  '<div class="lab-q-grid"><div class="lab-method-control"><label for="dqnOnline1">Online Q(a₁) <output id="dqnOnline1Out">2.00</output></label><input id="dqnOnline1" type="range" min="-2" max="5" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="dqnOnline2">Online Q(a₂) <output id="dqnOnline2Out">1.00</output></label><input id="dqnOnline2" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
     '<div class="lab-method-control"><label for="dqnTarget1">Target Q(a₁) <output id="dqnTarget1Out">3.00</output></label><input id="dqnTarget1" type="range" min="-2" max="5" step="0.1" value="3"></div>' +
     '<div class="lab-method-control"><label for="dqnTarget2">Target Q(a₂) <output id="dqnTarget2Out">1.50</output></label><input id="dqnTarget2" type="range" min="-2" max="5" step="0.1" value="1.5"></div></div>' +
   '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">DQN · TARGET-NETWORK MAX</span><h3 id="dqnTarget">Target = 3.700</h3><p>r + γ maxₐ Q_target(s′,a)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="dqnUpdated">2.100</strong></div></article>' +
-  '<article class="lab-compare-card"><span class="lab-compare-kicker">DOUBLE DQN · DECOUPLED</span><h3 id="doubleTarget">Target = 2.800</h3><p>r + γ Q_target(s′, argmaxₐ Q_online(s′,a))</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="doubleUpdated">1.650</strong></div></article></div>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">DOUBLE DQN · DECOUPLED</span><h3 id="doubleTarget">Target = 2.350</h3><p>r + γ Q_target(s′, argmaxₐ Q_online(s′,a))</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="doubleUpdated">1.425</strong></div></article></div>' +
   '<div class="lab-equation-note" id="dqnExplain">DQN chooses and evaluates the maximum using Target Q. Double DQN chooses with Online Q, then evaluates that action with Target Q.</div>' +
   '<p class="lab-footnote">Two-action numerical illustration, not a full neural-network training loop. The target formulas are the standard DQN and Double DQN one-step targets.</p>'
 );
@@ -133,7 +133,7 @@ addPanel("gae",
 
 // 08 · PPO clipped surrogate objective.
 addPanel("ppo-clip",
-  '<div class="lab-method-toolbar"><div class="lab-method-control"><label for="ppoRatio">Probability Ratio rₜ <output id="ppoRatioOut">1.20</output></label><input id="ppoRatio" type="range" min="0.5" max="2" step="0.01" value="1.2"></div>' +
+  '<div class="lab-method-toolbar"><div class="lab-method-control"><label for="ppoRatio">Probability Ratio rₜ <output id="ppoRatioOut">1.35</output></label><input id="ppoRatio" type="range" min="0.5" max="2" step="0.01" value="1.35"></div>' +
     '<div class="lab-method-control"><label for="ppoAdv">Advantage Âₜ <output id="ppoAdvOut">1.00</output></label><input id="ppoAdv" type="range" min="-3" max="3" step="0.1" value="1"></div>' +
     '<div class="lab-method-control"><label for="ppoEps">Clip ε <output id="ppoEpsOut">0.20</output></label><input id="ppoEps" type="range" min="0.05" max="0.5" step="0.01" value="0.2"></div></div>' +
   '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">UNCLIPPED SURROGATE</span><h3 id="ppoRaw">rₜ Âₜ = 1.200</h3><p>rₜ Âₜ</p></article>' +
