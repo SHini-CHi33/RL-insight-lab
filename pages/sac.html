@@ -86,6 +86,12 @@
           <div class="article-info"><span>CHAPTER 11</span><span>PAGES 162–173</span><span>MAXIMUM ENTROPY RL</span></div>
           <div class="article-accent-line"></div>
         </header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./trpo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Policy Optimization: TRPO → PPO · 策略优化</strong></a>
+  <div class="chapter-switcher-index"><strong>SUPPLEMENT</strong><small>拓展内容 · 不属于原始笔记主线</small></div>
+  <span class="chapter-switcher-link chapter-switcher-next is-disabled" aria-disabled="true"><span class="chapter-switcher-direction">终点 / END</span><strong>主线内容已完成</strong></span>
+</nav>
+
 
         <div class="sac-source-banner"><strong>CHAPTER 11 · OFF-POLICY STOCHASTIC CONTROL</strong>PAGES 162–173 · Maximum-Entropy Objective · Soft Bellman Equation · Twin Q-functions · Stochastic Policy Optimization</div>
 
@@ -225,12 +231,12 @@
             <li>SAC：采用随机 Actor，并把 Entropy Regularization 纳入目标，同时使用 Twin Q 与 Off-policy Replay。</li>
           </ul>
           <p>所以 SAC 与 TD3 都属于 Off-policy Continuous Control 的重要方法，但它们对 Policy 的定义和优化目标并不相同。</p>
-          <div class="sac-note"><strong>与原笔记的关系：</strong>你的手写笔记在 DDPG 与 TD3 之后转向 PPO，并未展开 SAC。本章是为了补全现代连续控制算法版图而新增的拓展内容。</div>
+          <div class="sac-note"><strong>与原笔记的关系：</strong>我的手写笔记在 DDPG 与 TD3 之后转向 PPO，并未展开 SAC。本章是为了补全现代连续控制算法版图而新增的拓展内容。</div>
         </section>
 
         <section class="article-section" id="self-check">
           <div class="section-index">11 / SELF CHECK</div>
-          <h2>Check your understanding</h2>
+          <h2>检验本节理解</h2>
           <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>SAC 的目标函数为什么要加入 Entropy？</h3><button class="answer-toggle" data-answer="sac-answer-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="sac-answer-1" hidden>Entropy Regularization 鼓励策略保留随机性，改善探索，并降低过早收敛到次优确定性策略的风险。它与环境 Reward 一起构成 Maximum-Entropy Objective。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>现代 SAC 的 TD Target 为什么包含两个 Q 网络的最小值？</h3><button class="answer-toggle" data-answer="sac-answer-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="sac-answer-2" hidden>这是 Clipped Double-Q 思路，用两个 Critic 的较小估计来降低单个 Q 网络过度高估带来的误差。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>SAC 的下一步动作来自 Replay Buffer，还是当前 Policy？</h3><button class="answer-toggle" data-answer="sac-answer-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="sac-answer-3" hidden>状态转移与 Reward 来自 Replay Buffer；构造 Soft TD Target 时的下一步动作则从当前 Policy 重新采样。</div></div>
@@ -241,7 +247,13 @@
           <a class="next-placeholder" href="../index.html#knowledge-map">Back to map ↗</a>
         </section>
 
-        <footer class="article-source">
+        
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./trpo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Policy Optimization: TRPO → PPO · 策略优化</strong></a>
+  <div class="chapter-switcher-index"><strong>SUPPLEMENT</strong><small>拓展内容 · 不属于原始笔记主线</small></div>
+  <span class="chapter-switcher-link chapter-switcher-next is-disabled" aria-disabled="true"><span class="chapter-switcher-direction">终点 / END</span><strong>主线内容已完成</strong></span>
+</nav>
+<footer class="article-source">
           <span>CHAPTER SOURCES</span>
           <strong>OpenAI Spinning Up · Soft Actor-Critic</strong>
           <p>The derivation follows the modern SAC formulation and uses the references below for the algorithmic details.</p>
