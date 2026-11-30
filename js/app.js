@@ -195,6 +195,53 @@ document.querySelectorAll("[data-open-page]").forEach((button) => {
   })
 })
 
+// --------------------------------------------------
+// INTERACTIVE STAR MAP
+// --------------------------------------------------
+
+const starMap = document.getElementById("rlStarMap");
+
+if (starMap) {
+  const starButtons = Array.from(starMap.querySelectorAll("[data-map-star]"));
+  const detail = document.getElementById("rlStarDetail");
+  const detailKicker = document.getElementById("rlStarDetailKicker");
+  const detailTitle = document.getElementById("rlStarDetailTitle");
+  const detailDescription = document.getElementById("rlStarDetailDescription");
+  const detailTopics = document.getElementById("rlStarDetailTopics");
+  const detailPages = document.getElementById("rlStarDetailPages");
+  const openChapterButton = document.getElementById("rlMapOpenChapter");
+
+  starButtons.forEach((star) => {
+    star.addEventListener("click", () => {
+      starButtons.forEach((item) => {
+        const active = item === star;
+        item.classList.toggle("is-selected", active);
+        item.setAttribute("aria-expanded", active ? "true" : "false");
+      });
+      if (detailKicker) detailKicker.textContent = "KNOWLEDGE NODE";
+      if (detailTitle) detailTitle.textContent = star.dataset.mapTitle || star.querySelector(".map-star-title")?.textContent || "";
+      if (detailDescription) detailDescription.textContent = star.dataset.mapDescription || "";
+      if (detailPages) detailPages.textContent = star.dataset.mapPages || "";
+      if (detailTopics) {
+        detailTopics.replaceChildren();
+        (star.dataset.mapTopics || "").split("|").filter(Boolean).forEach((topic) => {
+          const tag = document.createElement("span");
+          tag.textContent = topic;
+          detailTopics.appendChild(tag);
+        });
+      }
+      if (openChapterButton) {
+        openChapterButton.dataset.openNotes = star.dataset.mapTarget || "foundations";
+        openChapterButton.hidden = false;
+      }
+      if (detail) {
+        detail.classList.add("is-open");
+        detail.dataset.selected = star.dataset.mapStar || "";
+      }
+    });
+  });
+}
+
 // Homepage algorithm previews
 document.querySelectorAll("[data-open-notes]").forEach((button) => {
   button.addEventListener("click", () => {
