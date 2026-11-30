@@ -1,0 +1,609 @@
+
+const PAGE_NAMES = {
+  home: "Home",
+  notes: "Learning Notes",
+  chapter: "Algorithm Chapter",
+  lab: "Interactive Lab",
+  about: "About",
+}
+
+const CHAPTERS = {
+  foundations: {
+    title: "Reinforcement Learning Foundations",
+    category: "PART I · FOUNDATIONS",
+    description: "Agent, Environment, State, Action, Reward, Trajectory, Return and the basic reinforcement learning framework.",
+    pages: "ORIGINAL NOTES · PAGES 1–10",
+  },
+  mdp: {
+    title: "Markov Decision Process",
+    category: "PART I · FOUNDATIONS",
+    description: "The mathematical formulation of sequential decision-making through states, actions, transition probabilities and rewards.",
+    pages: "ORIGINAL NOTES · PAGES 1–10",
+  },
+  bellman: {
+    title: "Bellman Equations",
+    category: "PART I · VALUE FUNCTIONS",
+    description: "State Value, Action Value, Bellman Expectation Equation and the recursive structure of value functions.",
+    pages: "ORIGINAL NOTES · PAGES 11–24",
+    url: "./pages/bellman.html",
+  },
+  "bellman-optimality": {
+    title: "Bellman Optimality Equation",
+    category: "PART I · VALUE FUNCTIONS",
+    description: "Optimal State Value, Optimal Action Value and the relationship between optimal values and greedy policies.",
+    pages: "ORIGINAL NOTES · PAGES 25–27",
+  },
+  "dynamic-programming": {
+    title: "Dynamic Programming",
+    category: "PART II · PLANNING",
+    description: "Policy Evaluation, Policy Improvement, Policy Iteration, Value Iteration and Generalized Policy Iteration.",
+    pages: "ORIGINAL NOTES · PAGES 25–40",
+  },
+  "monte-carlo": {
+    title: "Monte Carlo Methods",
+    category: "PART II · MODEL-FREE LEARNING",
+    description: "MC Basic, Exploring Starts, First Visit, Every Visit and ε-Greedy policy improvement.",
+    pages: "ORIGINAL NOTES · PAGES 41–46",
+  },
+  optimization: {
+    title: "Optimization Foundations",
+    category: "PART II · OPTIMIZATION",
+    description: "Gradient Descent, Batch Gradient Descent, Stochastic Gradient Descent, Mini-batch and Learning Rate.",
+    pages: "ORIGINAL NOTES · PAGES 47–57",
+  },
+  "td-learning": {
+    title: "Temporal-Difference Learning",
+    category: "PART II · MODEL-FREE LEARNING",
+    description: "TD Target, TD Error, Bootstrapping and the relationship between Monte Carlo and Temporal-Difference Learning.",
+    pages: "ORIGINAL NOTES · PAGES 58–80",
+  },
+  "function-approximation": {
+    title: "Function Approximation",
+    category: "PART II · FUNCTION APPROXIMATION",
+    description: "Moving from tabular representations toward feature-based and linear function approximation.",
+    pages: "ORIGINAL NOTES · PAGES 82–90",
+  },
+  dqn: {
+    title: "Deep Q-Network",
+    category: "PART III · DEEP REINFORCEMENT LEARNING",
+    description: "Q-Network, Target Network, Experience Replay and the DQN temporal-difference loss.",
+    pages: "ORIGINAL NOTES · PAGES 91–95",
+  },
+  "dqn-extensions": {
+    title: "Double DQN & DQN Extensions",
+    category: "PART III · DEEP REINFORCEMENT LEARNING",
+    description: "Double DQN, Dueling DQN, Noisy DQN, Prioritized Experience Replay and other DQN improvements.",
+    pages: "ORIGINAL NOTES · PAGES 94–103",
+  },
+  "policy-gradient": {
+    title: "Policy Gradient & REINFORCE",
+    category: "PART IV · POLICY OPTIMIZATION",
+    description: "Policy Parameterization, Objective Function, Policy Gradient Theorem, REINFORCE and Baseline.",
+    pages: "ORIGINAL NOTES · PAGES 104–117",
+  },
+  "actor-critic": {
+    title: "Actor-Critic Methods",
+    category: "PART IV · POLICY OPTIMIZATION",
+    description: "Actor, Critic, Advantage, A2C and the connection between value estimation and policy optimization.",
+    pages: "ORIGINAL NOTES · PAGES 118–129",
+  },
+  ddpg: {
+    title: "Deterministic Policy Gradient & DDPG",
+    category: "PART V · CONTINUOUS CONTROL",
+    description: "Deterministic Policy Gradient, Actor-Critic architecture, exploration noise and target networks.",
+    pages: "ORIGINAL NOTES · PAGES 118–135",
+  },
+  td3: {
+    title: "Twin Delayed Deep Deterministic Policy Gradient",
+    category: "PART V · CONTINUOUS CONTROL",
+    description: "Twin Critics, delayed policy updates and target policy smoothing.",
+    pages: "ORIGINAL NOTES · PAGES 130–136",
+  },
+  ppo: {
+    title: "Proximal Policy Optimization",
+    category: "PART V · POLICY OPTIMIZATION",
+    description: "Generalized Advantage Estimation, Importance Sampling, Probability Ratio, Clipped Objective and Entropy.",
+    pages: "ORIGINAL NOTES · PAGES 137–151",
+  },
+}
+
+const LAB_META = {
+  bellman: {
+    title: "Bellman Equation Explorer",
+    subtitle: "Explore the recursive structure of the state value function.",
+  },
+  returns: {
+    title: "Return & Discount Explorer",
+    subtitle: "Explore how the discount factor changes the contribution of future rewards.",
+  },
+}
+
+// --------------------------------------------------
+// PAGE NAVIGATION
+// --------------------------------------------------
+
+const pageSections = document.querySelectorAll("[data-page-section]")
+const navButtons = document.querySelectorAll(
+  ".top-nav-link, .mobile-navigation button",
+)
+const currentMobileNavigation = document.getElementById("mobileNavigation")
+
+function showPage(pageName, updateAddress = true) {
+  if (!PAGE_NAMES[pageName]) return
+
+  pageSections.forEach((section) => {
+    section.classList.toggle(
+      "active",
+      section.dataset.pageSection === pageName,
+    )
+  })
+
+  navButtons.forEach((button) => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageName,
+    )
+  })
+
+  if (updateAddress) {
+    const hash = pageName === "home" ? "" : `#${pageName}`
+
+    try {
+      history.replaceState(
+        null,
+        "",
+        `${location.pathname}${hash}`,
+      )
+    } catch (error) {
+      console.warn("Could not update address:", error)
+    }
+  }
+
+  currentMobileNavigation?.classList.remove("open")
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  })
+
+  document.title = `${PAGE_NAMES[pageName]} | RL Insight Lab`
+}
+
+navButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page)
+  })
+})
+
+document.querySelectorAll("[data-open-page]").forEach((button) => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.openPage)
+  })
+})
+
+// Homepage algorithm previews
+document.querySelectorAll("[data-open-notes]").forEach((button) => {
+  button.addEventListener("click", () => {
+    showPage("notes")
+
+    const key = button.dataset.openNotes
+    const target = document.querySelector(
+      `[data-open-chapter="${key}"]`,
+    )
+
+    if (target) {
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      })
+
+      const row = target.closest(".note-row")
+      row?.classList.add("note-row-highlight")
+
+      window.setTimeout(() => {
+        row?.classList.remove("note-row-highlight")
+      }, 1400)
+    }
+  })
+})
+
+// --------------------------------------------------
+// MOBILE NAVIGATION
+// --------------------------------------------------
+
+const menuToggle = document.getElementById("menuToggle")
+
+menuToggle?.addEventListener("click", () => {
+  currentMobileNavigation?.classList.toggle("open")
+})
+
+// --------------------------------------------------
+// THEME
+// --------------------------------------------------
+
+const THEME_KEY = "rl-insight-lab-theme"
+const themeToggle = document.getElementById("themeToggle")
+
+function applyTheme(theme) {
+  document.body.classList.toggle("dark", theme === "dark")
+
+  if (themeToggle) {
+    themeToggle.textContent = theme === "dark" ? "☾" : "◐"
+    themeToggle.title =
+      theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+  }
+}
+
+let savedTheme = "light"
+
+try {
+  savedTheme = localStorage.getItem(THEME_KEY) || "light"
+} catch (error) {
+  console.warn("Could not load theme:", error)
+}
+
+applyTheme(savedTheme)
+
+themeToggle?.addEventListener("click", () => {
+  const nextTheme = document.body.classList.contains("dark")
+    ? "light"
+    : "dark"
+
+  applyTheme(nextTheme)
+
+  try {
+    localStorage.setItem(THEME_KEY, nextTheme)
+  } catch (error) {
+    console.warn("Could not save theme:", error)
+  }
+})
+
+// --------------------------------------------------
+// ALGORITHM CHAPTERS
+// --------------------------------------------------
+
+const chapterTitle = document.getElementById("chapterTitle")
+const chapterCategory = document.getElementById("chapterCategory")
+const chapterDescription = document.getElementById("chapterDescription")
+const chapterPages = document.getElementById("chapterPages")
+
+function openChapter(chapterId) {
+  const chapter = CHAPTERS[chapterId]
+
+  if (!chapter) {
+    console.warn(`Chapter "${chapterId}" is not registered.`)
+    return
+  }
+
+  // Bellman now opens a complete independent article
+  if (chapter.url) {
+    window.location.href = chapter.url
+    return
+  }
+
+  if (chapterTitle) chapterTitle.textContent = chapter.title
+  if (chapterCategory) chapterCategory.textContent = chapter.category
+  if (chapterDescription) {
+    chapterDescription.textContent = chapter.description
+  }
+  if (chapterPages) chapterPages.textContent = chapter.pages
+
+  showPage("chapter")
+}
+
+document.querySelectorAll("[data-open-chapter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    openChapter(button.dataset.openChapter)
+  })
+})
+
+// --------------------------------------------------
+// LEARNING NOTES FILTER
+// --------------------------------------------------
+
+const noteRows = [...document.querySelectorAll(".note-row")]
+const noteGroups = [...document.querySelectorAll(".notes-group")]
+const filterButtons = document.querySelectorAll("[data-note-filter]")
+const notesEmpty = document.getElementById("notesEmpty")
+const notesCount = document.getElementById("notesCount")
+
+let currentFilter = "all"
+let currentSearch = ""
+
+function filterNotes() {
+  let visibleCount = 0
+
+  noteRows.forEach((row) => {
+    const category = row.dataset.category || ""
+    const keywords = row.dataset.keywords || ""
+    const text = `${keywords} ${row.innerText}`.toLowerCase()
+
+    const matchesFilter =
+      currentFilter === "all" || category === currentFilter
+
+    const matchesSearch =
+      !currentSearch || text.includes(currentSearch)
+
+    const visible = matchesFilter && matchesSearch
+    row.hidden = !visible
+
+    if (visible) visibleCount++
+  })
+
+  noteGroups.forEach((group) => {
+    const hasVisibleRows = [...group.querySelectorAll(".note-row")]
+      .some((row) => !row.hidden)
+
+    group.hidden = !hasVisibleRows
+  })
+
+  if (notesEmpty) {
+    notesEmpty.hidden = visibleCount !== 0
+  }
+
+  if (notesCount) {
+    notesCount.textContent =
+      `${visibleCount} ${visibleCount === 1 ? "chapter" : "chapters"}`
+  }
+}
+
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    currentFilter = button.dataset.noteFilter || "all"
+
+    filterButtons.forEach((item) => {
+      item.classList.toggle("active", item === button)
+    })
+
+    filterNotes()
+  })
+})
+
+// --------------------------------------------------
+// GLOBAL SEARCH
+// --------------------------------------------------
+
+const globalSearch = document.getElementById("globalSearch")
+
+function runGlobalSearch(query) {
+  currentSearch = query.trim().toLowerCase()
+  currentFilter = "all"
+
+  filterButtons.forEach((button) => {
+    button.classList.toggle(
+      "active",
+      button.dataset.noteFilter === "all",
+    )
+  })
+
+  showPage("notes")
+  filterNotes()
+}
+
+globalSearch?.addEventListener("input", (event) => {
+  runGlobalSearch(event.target.value)
+})
+
+globalSearch?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    const firstVisible = noteRows.find((row) => !row.hidden)
+    const chapterButton =
+      firstVisible?.querySelector("[data-open-chapter]")
+
+    if (chapterButton) {
+      openChapter(chapterButton.dataset.openChapter)
+    }
+  }
+
+  if (event.key === "Escape") {
+    globalSearch.value = ""
+    currentSearch = ""
+    filterNotes()
+    globalSearch.blur()
+  }
+})
+
+document.addEventListener("keydown", (event) => {
+  const target = event.target
+
+  const isTyping =
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
+    target?.isContentEditable
+
+  if (event.key === "/" && !isTyping) {
+    event.preventDefault()
+    globalSearch?.focus()
+  }
+})
+
+// --------------------------------------------------
+// INTERACTIVE LAB TABS
+// --------------------------------------------------
+
+const labCards = document.querySelectorAll("[data-lab-tab]")
+const labPanels = document.querySelectorAll("[data-lab-panel]")
+const activeLabTitle = document.getElementById("activeLabTitle")
+const activeLabSubtitle = document.getElementById("activeLabSubtitle")
+
+function selectLab(labName) {
+  if (!LAB_META[labName]) return
+
+  labCards.forEach((card) => {
+    card.classList.toggle(
+      "active",
+      card.dataset.labTab === labName,
+    )
+  })
+
+  labPanels.forEach((panel) => {
+    panel.classList.toggle(
+      "active",
+      panel.dataset.labPanel === labName,
+    )
+  })
+
+  if (activeLabTitle) {
+    activeLabTitle.textContent = LAB_META[labName].title
+  }
+
+  if (activeLabSubtitle) {
+    activeLabSubtitle.textContent = LAB_META[labName].subtitle
+  }
+}
+
+labCards.forEach((card) => {
+  card.addEventListener("click", () => {
+    selectLab(card.dataset.labTab)
+  })
+})
+
+// --------------------------------------------------
+// BELLMAN EQUATION EXPLORER
+// --------------------------------------------------
+
+const rewardSlider = document.getElementById("rewardSlider")
+const gammaSlider = document.getElementById("gammaSlider")
+const futureSlider = document.getElementById("futureSlider")
+const resetBellman = document.getElementById("resetBellman")
+
+function formatNumber(value, digits = 2) {
+  return Number(value).toFixed(digits)
+}
+
+function updateBellman() {
+  if (!rewardSlider || !gammaSlider || !futureSlider) return
+
+  const reward = Number(rewardSlider.value)
+  const gamma = Number(gammaSlider.value)
+  const futureValue = Number(futureSlider.value)
+
+  const discountedFuture = gamma * futureValue
+  const currentValue = reward + discountedFuture
+
+  const values = {
+    rewardOutput: formatNumber(reward),
+    gammaOutput: formatNumber(gamma),
+    futureOutput: formatNumber(futureValue),
+    formulaReward: formatNumber(reward),
+    formulaGamma: formatNumber(gamma),
+    formulaFuture: formatNumber(futureValue),
+    bellmanResult: formatNumber(currentValue, 3),
+    rewardContribution: formatNumber(reward, 3),
+    futureContribution: formatNumber(discountedFuture, 3),
+  }
+
+  Object.entries(values).forEach(([id, value]) => {
+    const element = document.getElementById(id)
+    if (element) element.textContent = value
+  })
+
+  const insight = document.getElementById("bellmanInsight")
+  if (!insight) return
+
+  if (Math.abs(futureValue) < 0.000001) {
+    insight.textContent =
+      "The next state's value is zero, so the current value equals the immediate reward."
+  } else if (gamma === 0) {
+    insight.textContent =
+      "With γ = 0, future value is completely ignored. Only the immediate reward contributes to the current value."
+  } else if (discountedFuture > 0) {
+    insight.textContent =
+      "The discounted future value is positive, so it increases the current state's value beyond the immediate reward."
+  } else {
+    insight.textContent =
+      "The discounted future value is negative, so it reduces the current state's value."
+  }
+}
+
+;[rewardSlider, gammaSlider, futureSlider].forEach((slider) => {
+  slider?.addEventListener("input", updateBellman)
+})
+
+resetBellman?.addEventListener("click", () => {
+  rewardSlider.value = "1"
+  gammaSlider.value = "0.9"
+  futureSlider.value = "5"
+  updateBellman()
+})
+
+updateBellman()
+
+// --------------------------------------------------
+// RETURN & DISCOUNT EXPLORER
+// --------------------------------------------------
+
+const returnGammaSlider = document.getElementById("returnGammaSlider")
+
+function updateReturn() {
+  if (!returnGammaSlider) return
+
+  const gamma = Number(returnGammaSlider.value)
+
+  const terms = Array.from(
+    { length: 5 },
+    (_, index) => Math.pow(gamma, index),
+  )
+
+  const total = terms.reduce((sum, value) => sum + value, 0)
+
+  const gammaOutput = document.getElementById("returnGammaOutput")
+  const formula = document.getElementById("returnFormula")
+  const result = document.getElementById("returnResult")
+  const insight = document.getElementById("returnInsight")
+
+  if (gammaOutput) {
+    gammaOutput.textContent = formatNumber(gamma)
+  }
+
+  if (formula) {
+    formula.textContent = terms
+      .map((value) => formatNumber(value, 3))
+      .join(" + ")
+  }
+
+  if (result) {
+    result.textContent = formatNumber(total, 3)
+  }
+
+  if (!insight) return
+
+  if (gamma === 0) {
+    insight.textContent =
+      "When γ = 0, only the first reward contributes to the return. All future rewards are ignored."
+  } else if (gamma > 0.8) {
+    insight.textContent =
+      "A relatively large γ preserves more of the future rewards. The agent places greater weight on long-term outcomes."
+  } else if (gamma < 0.3) {
+    insight.textContent =
+      "A small γ strongly discounts future rewards. The return is dominated by rewards received earlier."
+  } else {
+    insight.textContent =
+      "The discount factor controls how rapidly future rewards lose their contribution to the current return."
+  }
+}
+
+returnGammaSlider?.addEventListener("input", updateReturn)
+updateReturn()
+
+// --------------------------------------------------
+// HASH ROUTING
+// --------------------------------------------------
+
+function loadPageFromHash() {
+  const requestedPage = location.hash.replace("#", "")
+  const initialPage = PAGE_NAMES[requestedPage] ? requestedPage : "home"
+
+  showPage(initialPage, false)
+}
+
+loadPageFromHash()
+window.addEventListener("hashchange", loadPageFromHash)
+
+// --------------------------------------------------
+// INITIALIZATION
+// --------------------------------------------------
+
+filterNotes()
+console.log("RL Insight Lab initialized.")

@@ -1,0 +1,949 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RL Insight Lab — A personal reinforcement learning notebook with mathematical derivations and interactive experiments.">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>RL Insight Lab | Reinforcement Learning Notebook</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <a class="brand" href="#home" data-open-page="home">
+        <span class="brand-mark">RL</span>
+        <span class="brand-name">
+          <strong>RL Insight Lab</strong>
+          <small>REINFORCEMENT LEARNING NOTEBOOK</small>
+        </span>
+      </a>
+
+      <nav class="top-navigation" aria-label="Main navigation">
+        <button class="top-nav-link active" data-page="home">Home</button>
+        <button class="top-nav-link" data-page="notes">Learning Notes</button>
+        <button class="top-nav-link nav-lab-link" data-page="lab">
+          <span class="nav-lab-dot"></span>
+          Interactive Lab
+        </button>
+        <button class="top-nav-link" data-page="about">About</button>
+      </nav>
+
+      <div class="header-actions">
+        <label class="search-trigger" for="globalSearch">
+          <span class="search-icon">⌕</span>
+          <input id="globalSearch" type="search" placeholder="Search concepts..." autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <button class="theme-button" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">◐</button>
+        <button class="mobile-menu-button" id="menuToggle" aria-label="Toggle navigation">☰</button>
+      </div>
+    </header>
+
+    <!-- MOBILE NAVIGATION -->
+    <div class="mobile-navigation" id="mobileNavigation">
+      <button data-page="home">Home</button>
+      <button data-page="notes">Learning Notes</button>
+      <button data-page="lab">Interactive Lab</button>
+      <button data-page="about">About</button>
+    </div>
+
+    <main>
+
+      <!-- ==========================================
+           HOME
+      =========================================== -->
+      <section class="page-section active" data-page-section="home">
+
+        <div class="home-hero">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-line"></span>
+              A PERSONAL REINFORCEMENT LEARNING NOTEBOOK
+            </div>
+
+            <h1>
+              Understand the ideas.<br>
+              <em>Derive the algorithms.</em>
+            </h1>
+
+            <p class="hero-description">
+              A personal journey through reinforcement learning — from mathematical foundations
+              to modern algorithms, built through handwritten derivations, independent thinking
+              and interactive experiments.
+            </p>
+
+            <div class="hero-actions">
+              <button class="button button-primary" data-open-page="notes">
+                Explore Learning Notes <span>→</span>
+              </button>
+              <button class="button button-secondary" data-open-page="lab">
+                Enter Interactive Lab <span>↗</span>
+              </button>
+            </div>
+
+            <div class="hero-note">
+              <span>✳</span>
+              <span>Learn the mechanism, not just the formula.</span>
+            </div>
+          </div>
+
+          <div class="hero-art">
+            <div class="art-paper">
+              <div class="paper-topline">
+                <span>THE LEARNING PROCESS</span>
+                <span>FIG. 01</span>
+              </div>
+
+              <div class="agent-diagram">
+                <div class="diagram-node agent-node">
+                  <span class="diagram-node-icon">A</span>
+                  <strong>Agent</strong>
+                  <small>Policy π</small>
+                </div>
+
+                <div class="diagram-arrows">
+                  <div class="arrow-line">
+                    <span>Action</span>
+                    <b>→</b>
+                  </div>
+                  <div class="arrow-line reverse">
+                    <b>←</b>
+                    <span>State · Reward</span>
+                  </div>
+                </div>
+
+                <div class="diagram-node environment-node">
+                  <span class="diagram-node-icon">E</span>
+                  <strong>Environment</strong>
+                  <small>Dynamics P</small>
+                </div>
+              </div>
+
+              <div class="paper-equation">
+                <span class="equation-label">OBJECTIVE</span>
+                <strong>Maximize expected return</strong>
+                <div class="equation-symbol">J(π) = Eπ [ Gₜ ]</div>
+              </div>
+
+              <div class="paper-footer">
+                <span>OBSERVE</span>
+                <i></i>
+                <span>ACT</span>
+                <i></i>
+                <span>LEARN</span>
+              </div>
+            </div>
+
+            <div class="hero-sticker sticker-one">
+              <span>01</span>
+              <small>THEORY</small>
+            </div>
+            <div class="hero-sticker sticker-two">
+              <span>02</span>
+              <small>EXPERIMENT</small>
+            </div>
+            <div class="hero-decoration decoration-dot"></div>
+            <div class="hero-decoration decoration-ring"></div>
+          </div>
+        </div>
+
+        <!-- Project facts -->
+        <div class="project-strip">
+          <div class="project-fact">
+            <strong>150<span>+</span></strong>
+            <span>Pages of handwritten notes</span>
+          </div>
+          <div class="project-fact">
+            <strong>24</strong>
+            <span>Algorithm and concept chapters</span>
+          </div>
+          <div class="project-fact">
+            <strong>08</strong>
+            <span>Planned interactive experiments</span>
+          </div>
+          <div class="project-fact">
+            <strong>01</strong>
+            <span>Connected learning journey</span>
+          </div>
+        </div>
+
+        <!-- Learning structure -->
+        <section class="content-section home-learning-section">
+          <div class="section-heading">
+            <div>
+              <span class="section-eyebrow">A CONNECTED KNOWLEDGE SYSTEM</span>
+              <h2>Explore the learning path</h2>
+              <p>From the foundations of reinforcement learning to policy optimization and continuous control.</p>
+            </div>
+            <button class="inline-link" data-open-page="notes">All learning notes <span>→</span></button>
+          </div>
+
+          <div class="learning-timeline">
+            <article class="timeline-item">
+              <div class="timeline-marker marker-amber">01</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART I · FOUNDATIONS</div>
+                <h3>Understand the problem</h3>
+                <p>Agent, Environment, MDP, Return, Value Functions and Bellman Equations.</p>
+                <div class="timeline-topics">
+                  <span>MDP</span><span>Return</span><span>Bellman Equation</span>
+                </div>
+              </div>
+              <span class="timeline-pages">P. 1–24</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-orange">02</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART II · PLANNING & MODEL-FREE LEARNING</div>
+                <h3>Learn from models and experience</h3>
+                <p>Dynamic Programming, Monte Carlo, Temporal-Difference Learning, SARSA and Q-Learning.</p>
+                <div class="timeline-topics">
+                  <span>Policy Iteration</span><span>MC</span><span>TD</span><span>Q-Learning</span>
+                </div>
+              </div>
+              <span class="timeline-pages">P. 25–90</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-rust">03</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART III · DEEP REINFORCEMENT LEARNING</div>
+                <h3>Scale value learning with neural networks</h3>
+                <p>Function Approximation, DQN and its architectural and replay-based improvements.</p>
+                <div class="timeline-topics">
+                  <span>DQN</span><span>Double DQN</span><span>Dueling DQN</span><span>PER</span>
+                </div>
+              </div>
+              <span class="timeline-pages">P. 82–103</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-yellow">04</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART IV · POLICY OPTIMIZATION</div>
+                <h3>Optimize the policy directly</h3>
+                <p>Policy Gradient, REINFORCE, Baseline, Actor-Critic and Advantage Estimation.</p>
+                <div class="timeline-topics">
+                  <span>REINFORCE</span><span>Actor-Critic</span><span>A2C</span>
+                </div>
+              </div>
+              <span class="timeline-pages">P. 104–129</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-olive">05</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART V · CONTINUOUS CONTROL</div>
+                <h3>Move from discrete actions to continuous control</h3>
+                <p>Deterministic Policy Gradient, DDPG, TD3 and Proximal Policy Optimization.</p>
+                <div class="timeline-topics">
+                  <span>DDPG</span><span>TD3</span><span>PPO</span><span>GAE</span>
+                </div>
+              </div>
+              <span class="timeline-pages">P. 130–151</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- Algorithm map -->
+        <section class="content-section algorithm-map-section">
+          <div class="section-heading">
+            <div>
+              <span class="section-eyebrow">ALGORITHMS, ONE BY ONE</span>
+              <h2>A closer look at the methods</h2>
+              <p>Each algorithm has its own chapter, derivation, personal insights and connection to experiments.</p>
+            </div>
+            <button class="inline-link" data-open-page="notes">Browse chapters <span>→</span></button>
+          </div>
+
+          <div class="algorithm-preview-list">
+            <button class="algorithm-preview" data-open-notes="bellman">
+              <span class="algorithm-id">01</span>
+              <span class="algorithm-info">
+                <strong>Bellman Equations</strong>
+                <small>Value functions · Recursive structure · Optimality</small>
+              </span>
+              <span class="algorithm-type">FOUNDATIONS</span>
+              <span class="algorithm-arrow">↗</span>
+            </button>
+
+            <button class="algorithm-preview" data-open-notes="dynamic-programming">
+              <span class="algorithm-id">02</span>
+              <span class="algorithm-info">
+                <strong>Dynamic Programming</strong>
+                <small>Policy Evaluation · Policy Improvement · GPI</small>
+              </span>
+              <span class="algorithm-type">PLANNING</span>
+              <span class="algorithm-arrow">↗</span>
+            </button>
+
+            <button class="algorithm-preview" data-open-notes="td-learning">
+              <span class="algorithm-id">03</span>
+              <span class="algorithm-info">
+                <strong>Temporal-Difference Learning</strong>
+                <small>TD Target · TD Error · Bootstrapping</small>
+              </span>
+              <span class="algorithm-type">MODEL-FREE</span>
+              <span class="algorithm-arrow">↗</span>
+            </button>
+
+            <button class="algorithm-preview" data-open-notes="dqn">
+              <span class="algorithm-id">04</span>
+              <span class="algorithm-info">
+                <strong>Deep Q-Network</strong>
+                <small>Replay Buffer · Target Network · Double DQN</small>
+              </span>
+              <span class="algorithm-type">DEEP RL</span>
+              <span class="algorithm-arrow">↗</span>
+            </button>
+
+            <button class="algorithm-preview" data-open-notes="actor-critic">
+              <span class="algorithm-id">05</span>
+              <span class="algorithm-info">
+                <strong>Actor-Critic</strong>
+                <small>Policy · Value Estimation · Advantage</small>
+              </span>
+              <span class="algorithm-type">POLICY</span>
+              <span class="algorithm-arrow">↗</span>
+            </button>
+
+            <button class="algorithm-preview" data-open-notes="ppo">
+              <span class="algorithm-id">06</span>
+              <span class="algorithm-info">
+                <strong>Proximal Policy Optimization</strong>
+                <small>GAE · Importance Sampling · Clipped Objective</small>
+              </span>
+              <span class="algorithm-type">POLICY</span>
+              <span class="algorithm-arrow">↗</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Interactive lab introduction -->
+        <section class="lab-feature-section">
+          <div class="lab-feature-copy">
+            <span class="section-eyebrow">LEARN BY EXPERIMENTING</span>
+            <h2>Don't just read the algorithm.<br><em>Make it work.</em></h2>
+            <p>
+              The Interactive Lab is a separate space for running algorithms,
+              changing parameters and observing how learning mechanisms evolve.
+            </p>
+            <button class="button button-dark" data-open-page="lab">
+              Explore Interactive Lab <span>↗</span>
+            </button>
+          </div>
+
+          <div class="lab-feature-visual">
+            <div class="mini-lab-window">
+              <div class="mini-window-bar">
+                <span></span><span></span><span></span>
+                <small>GRIDWORLD.EXPERIMENT</small>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-cell start-cell">S</div>
+                <div class="mini-cell route-cell">→</div>
+                <div class="mini-cell route-cell">→</div>
+                <div class="mini-cell goal-cell">G</div>
+                <div class="mini-cell route-cell">↑</div>
+                <div class="mini-cell wall-cell"></div>
+                <div class="mini-cell route-cell">↑</div>
+                <div class="mini-cell route-cell">↑</div>
+                <div class="mini-cell route-cell">→</div>
+                <div class="mini-cell route-cell">→</div>
+                <div class="mini-cell wall-cell"></div>
+                <div class="mini-cell route-cell">↑</div>
+              </div>
+              <div class="mini-window-footer">
+                <span>POLICY ITERATION</span>
+                <strong>VALUE → POLICY → IMPROVE</strong>
+              </div>
+            </div>
+            <div class="lab-feature-caption">A SHARED ENVIRONMENT FOR COMPARING ALGORITHMS</div>
+          </div>
+        </section>
+
+        <!-- My understanding embedded in learning -->
+        <section class="content-section personal-section">
+          <div class="personal-heading">
+            <span class="personal-symbol">✳</span>
+            <div>
+              <span class="section-eyebrow">PERSONAL DERIVATIONS & REFLECTIONS</span>
+              <h2>Learning through questions</h2>
+            </div>
+          </div>
+
+          <div class="personal-grid">
+            <article class="personal-note">
+              <span class="note-source">MY NOTE · P. 59–62</span>
+              <h3>Why does TD not need to wait for the whole episode?</h3>
+              <p>
+                Monte Carlo estimates value from sampled returns, while TD learning
+                uses the immediate reward and the estimated value of the next state.
+              </p>
+              <span class="note-equation">TD Target = Rₜ₊₁ + γV(Sₜ₊₁)</span>
+              <small>My understanding · Sampling vs Bootstrapping</small>
+            </article>
+
+            <article class="personal-note personal-note-highlight">
+              <span class="note-source">MY NOTE · P. 137–139</span>
+              <h3>GAE: how do different time horizons contribute to Advantage?</h3>
+              <p>
+                Combine multi-step advantage estimates with different weights.
+                The parameter λ controls how much longer-horizon information contributes.
+              </p>
+              <span class="note-equation">Âₜ = Σ (γλ)ˡ δₜ₊ₗ</span>
+              <small>My derivation · Generalized Advantage Estimation</small>
+            </article>
+          </div>
+
+          <p class="personal-footnote">
+            Personal questions and derivations are embedded in their corresponding algorithm chapters,
+            rather than separated from the learning process.
+          </p>
+        </section>
+
+      </section>
+
+      <!-- ==========================================
+           LEARNING NOTES
+      =========================================== -->
+      <section class="page-section" data-page-section="notes">
+        <div class="page-banner notes-banner">
+          <div>
+            <span class="section-eyebrow">A PERSONAL REINFORCEMENT LEARNING NOTEBOOK</span>
+            <h1>Learning Notes<span>.</span></h1>
+            <p>
+              One algorithm at a time. Mathematical derivations, algorithm mechanisms,
+              personal insights and connections to implementation.
+            </p>
+          </div>
+          <div class="banner-index">
+            <strong>01—24</strong>
+            <small>CONCEPTS & ALGORITHMS</small>
+          </div>
+        </div>
+
+        <div class="notes-toolbar">
+          <div class="notes-filter">
+            <button class="filter-button active" data-note-filter="all">All Topics</button>
+            <button class="filter-button" data-note-filter="foundation">Foundations</button>
+            <button class="filter-button" data-note-filter="model-free">Model-Free</button>
+            <button class="filter-button" data-note-filter="deep-rl">Deep RL</button>
+            <button class="filter-button" data-note-filter="policy">Policy & Control</button>
+          </div>
+          <span class="notes-count" id="notesCount">12 core sections</span>
+        </div>
+
+        <div class="notes-groups" id="notesGroups">
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">I</span>
+              <div><small>PART I</small><h2>Foundations & Value Functions</h2></div>
+              <span class="group-source">P. 1–24</span>
+            </div>
+
+            <article class="note-row" data-category="foundation" data-keywords="reinforcement learning basics agent environment state action reward policy trajectory return">
+              <span class="note-number">01</span>
+              <div class="note-row-main">
+                <h3>Reinforcement Learning Foundations</h3>
+                <p>Agent · Environment · State · Action · Reward · Trajectory · Return</p>
+              </div>
+              <span class="note-page">P. 1–10</span>
+              <button class="note-open" data-open-chapter="foundations">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="foundation" data-keywords="mdp markov decision process transition probability policy">
+              <span class="note-number">02</span>
+              <div class="note-row-main">
+                <h3>Markov Decision Process</h3>
+                <p>State transition · Reward function · Policy · Markov property</p>
+              </div>
+              <span class="note-page">P. 1–10</span>
+              <button class="note-open" data-open-chapter="mdp">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="foundation" data-keywords="bellman equation state value action value expectation">
+              <span class="note-number">03</span>
+              <div class="note-row-main">
+                <h3>Bellman Equations</h3>
+                <p>State Value · Action Value · Expectation Equation · Matrix Form</p>
+              </div>
+              <span class="note-page">P. 11–24</span>
+              <button class="note-open" data-open-chapter="bellman">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="foundation" data-keywords="bellman optimality optimal value optimal policy">
+              <span class="note-number">04</span>
+              <div class="note-row-main">
+                <h3>Bellman Optimality Equation</h3>
+                <p>Optimal State Value · Optimal Action Value · Greedy Policy</p>
+              </div>
+              <span class="note-page">P. 25–27</span>
+              <button class="note-open" data-open-chapter="bellman-optimality">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">II</span>
+              <div><small>PART II</small><h2>Planning & Model-Free Learning</h2></div>
+              <span class="group-source">P. 25–90</span>
+            </div>
+
+            <article class="note-row" data-category="model-free" data-keywords="dynamic programming policy iteration policy evaluation policy improvement value iteration gpi">
+              <span class="note-number">05</span>
+              <div class="note-row-main">
+                <h3>Dynamic Programming</h3>
+                <p>Policy Evaluation · Policy Improvement · Policy Iteration · Value Iteration · GPI</p>
+              </div>
+              <span class="note-page">P. 25–40</span>
+              <button class="note-open" data-open-chapter="dynamic-programming">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="model-free" data-keywords="monte carlo mc exploring starts epsilon greedy episode return">
+              <span class="note-number">06</span>
+              <div class="note-row-main">
+                <h3>Monte Carlo Methods</h3>
+                <p>MC Basic · Exploring Starts · First Visit · Every Visit · ε-Greedy</p>
+              </div>
+              <span class="note-page">P. 41–46</span>
+              <button class="note-open" data-open-chapter="monte-carlo">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="model-free" data-keywords="gradient descent optimization stochastic gradient descent minibatch learning rate">
+              <span class="note-number">07</span>
+              <div class="note-row-main">
+                <h3>Optimization Foundations</h3>
+                <p>Gradient Descent · BGD · SGD · Mini-batch · Learning Rate</p>
+              </div>
+              <span class="note-page">P. 47–57</span>
+              <button class="note-open" data-open-chapter="optimization">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="model-free" data-keywords="temporal difference td learning td error bootstrapping">
+              <span class="note-number">08</span>
+              <div class="note-row-main">
+                <h3>Temporal-Difference Learning</h3>
+                <p>TD Target · TD Error · Bootstrapping · MC vs TD</p>
+              </div>
+              <span class="note-page">P. 58–80</span>
+              <button class="note-open" data-open-chapter="td-learning">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="model-free" data-keywords="function approximation linear feature representation">
+              <span class="note-number">09</span>
+              <div class="note-row-main">
+                <h3>Function Approximation</h3>
+                <p>Tabular Representation · Feature Representation · Linear Approximation</p>
+              </div>
+              <span class="note-page">P. 82–90</span>
+              <button class="note-open" data-open-chapter="function-approximation">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">III</span>
+              <div><small>PART III</small><h2>Deep Reinforcement Learning</h2></div>
+              <span class="group-source">P. 91–103</span>
+            </div>
+
+            <article class="note-row" data-category="deep-rl" data-keywords="dqn deep q network replay buffer target network">
+              <span class="note-number">10</span>
+              <div class="note-row-main">
+                <h3>Deep Q-Network</h3>
+                <p>Q-Network · Target Network · Experience Replay · TD Loss</p>
+              </div>
+              <span class="note-page">P. 91–95</span>
+              <button class="note-open" data-open-chapter="dqn">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="deep-rl" data-keywords="double dqn overestimation max target network">
+              <span class="note-number">11</span>
+              <div class="note-row-main">
+                <h3>Double DQN & DQN Extensions</h3>
+                <p>Double DQN · Dueling DQN · Noisy DQN · PER · Distributional DQN · Rainbow</p>
+              </div>
+              <span class="note-page">P. 94–103</span>
+              <button class="note-open" data-open-chapter="dqn-extensions">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">IV</span>
+              <div><small>PART IV</small><h2>Policy Optimization</h2></div>
+              <span class="group-source">P. 104–129</span>
+            </div>
+
+            <article class="note-row" data-category="policy" data-keywords="policy gradient objective reinforce baseline">
+              <span class="note-number">12</span>
+              <div class="note-row-main">
+                <h3>Policy Gradient & REINFORCE</h3>
+                <p>Policy Parameterization · Objective · Gradient Theorem · Baseline</p>
+              </div>
+              <span class="note-page">P. 104–117</span>
+              <button class="note-open" data-open-chapter="policy-gradient">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="policy" data-keywords="actor critic a2c advantage off policy">
+              <span class="note-number">13</span>
+              <div class="note-row-main">
+                <h3>Actor-Critic Methods</h3>
+                <p>Actor · Critic · Advantage · A2C · Off-policy Actor-Critic</p>
+              </div>
+              <span class="note-page">P. 118–129</span>
+              <button class="note-open" data-open-chapter="actor-critic">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">V</span>
+              <div><small>PART V</small><h2>Continuous Control & PPO</h2></div>
+              <span class="group-source">P. 130–151</span>
+            </div>
+
+            <article class="note-row" data-category="policy" data-keywords="deterministic policy gradient ddpg exploration noise">
+              <span class="note-number">14</span>
+              <div class="note-row-main">
+                <h3>Deterministic Policy Gradient & DDPG</h3>
+                <p>Deterministic Actor · Critic · Exploration Noise · Target Networks</p>
+              </div>
+              <span class="note-page">P. 118–135</span>
+              <button class="note-open" data-open-chapter="ddpg">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="policy" data-keywords="td3 twin delayed deep deterministic policy gradient">
+              <span class="note-number">15</span>
+              <div class="note-row-main">
+                <h3>TD3</h3>
+                <p>Twin Critics · Delayed Policy Update · Target Policy Smoothing</p>
+              </div>
+              <span class="note-page">P. 130–136</span>
+              <button class="note-open" data-open-chapter="td3">Read <span>→</span></button>
+            </article>
+
+            <article class="note-row" data-category="policy" data-keywords="ppo proximal policy optimization gae advantage importance sampling clip entropy">
+              <span class="note-number">16</span>
+              <div class="note-row-main">
+                <h3>Proximal Policy Optimization</h3>
+                <p>GAE · Importance Sampling · Probability Ratio · Clipped Objective · Entropy</p>
+              </div>
+              <span class="note-page">P. 137–151</span>
+              <button class="note-open" data-open-chapter="ppo">Read <span>→</span></button>
+            </article>
+          </section>
+
+        </div>
+
+        <div class="notes-empty" id="notesEmpty" hidden>
+          No matching chapter found. Try another keyword.
+        </div>
+
+        <div class="notes-source-note">
+          <span>✳</span>
+          Chapter organization is based on the original handwritten notebook. The page ranges refer to the scanned PDF pages.
+        </div>
+      </section>
+
+      <!-- ==========================================
+           CHAPTER PREVIEW
+      =========================================== -->
+      <section class="page-section" data-page-section="chapter">
+        <div class="chapter-back-row">
+          <button class="back-link" data-open-page="notes">← Back to Learning Notes</button>
+          <span class="chapter-source-label" id="chapterSourceLabel">ORIGINAL NOTEBOOK</span>
+        </div>
+        <div class="chapter-intro">
+          <span class="section-eyebrow" id="chapterCategory">LEARNING NOTES</span>
+          <h1 id="chapterTitle">Chapter title</h1>
+          <p id="chapterDescription">Chapter description</p>
+          <span class="chapter-pages" id="chapterPages">SOURCE PAGES</span>
+        </div>
+        <div class="chapter-development">
+          <span class="section-eyebrow">CHAPTER DEVELOPMENT</span>
+          <h2>This chapter is being developed.</h2>
+          <p>
+            The full article will follow the original derivations in the handwritten notes,
+            with mathematical explanations, algorithm mechanisms, personal insights and
+            connections to the Interactive Lab.
+          </p>
+          <div class="chapter-structure">
+            <div><span>01</span><strong>Motivation & Core Idea</strong></div>
+            <div><span>02</span><strong>Mathematical Derivation</strong></div>
+            <div><span>03</span><strong>Algorithm Mechanism</strong></div>
+            <div><span>04</span><strong>My Understanding</strong></div>
+            <div><span>05</span><strong>Interactive Experiment</strong></div>
+            <div><span>06</span><strong>Implementation Connection</strong></div>
+          </div>
+          <button class="button button-primary" id="chapterLabButton" data-open-page="lab">Explore Interactive Lab ↗</button>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           INTERACTIVE LAB
+      =========================================== -->
+      <section class="page-section" data-page-section="lab">
+        <div class="page-banner lab-banner">
+          <div>
+            <span class="section-eyebrow">EXPERIMENT · OBSERVE · UNDERSTAND</span>
+            <h1>Interactive Lab<span>.</span></h1>
+            <p>
+              Turn mathematical ideas into experiments. Modify parameters,
+              execute algorithms step by step, and observe how learning mechanisms work.
+            </p>
+          </div>
+          <div class="lab-banner-mark">LAB<br><span>01</span></div>
+        </div>
+
+        <div class="lab-intro-line">
+          <span>INDEPENDENT EXPERIMENT SPACE</span>
+          <span>THEORY → SIMULATION → INSIGHT</span>
+        </div>
+
+        <div class="lab-experiment-list">
+          <button class="lab-experiment-card active" data-lab-tab="bellman">
+            <span class="lab-card-number">01</span>
+            <span class="lab-card-copy">
+              <strong>Bellman Explorer</strong>
+              <small>State Value · Reward · Discount Factor</small>
+            </span>
+            <span class="lab-card-status">AVAILABLE</span>
+            <span class="lab-card-arrow">↗</span>
+          </button>
+
+          <button class="lab-experiment-card" data-lab-tab="returns">
+            <span class="lab-card-number">02</span>
+            <span class="lab-card-copy">
+              <strong>Return & Discount Explorer</strong>
+              <small>Discounted Return · Future Rewards · γ</small>
+            </span>
+            <span class="lab-card-status">AVAILABLE</span>
+            <span class="lab-card-arrow">↗</span>
+          </button>
+
+          <div class="lab-experiment-card lab-coming">
+            <span class="lab-card-number">03</span>
+            <span class="lab-card-copy">
+              <strong>GridWorld Playground</strong>
+              <small>Value Iteration · Policy Iteration</small>
+            </span>
+            <span class="lab-card-status">IN DEVELOPMENT</span>
+          </div>
+
+          <div class="lab-experiment-card lab-coming">
+            <span class="lab-card-number">04</span>
+            <span class="lab-card-copy">
+              <strong>MC vs TD</strong>
+              <small>Sampling · Bootstrapping · TD Error</small>
+            </span>
+            <span class="lab-card-status">IN DEVELOPMENT</span>
+          </div>
+
+          <div class="lab-experiment-card lab-coming">
+            <span class="lab-card-number">05</span>
+            <span class="lab-card-copy">
+              <strong>SARSA vs Q-Learning</strong>
+              <small>On-policy · Off-policy · Exploration</small>
+            </span>
+            <span class="lab-card-status">IN DEVELOPMENT</span>
+          </div>
+
+          <div class="lab-experiment-card lab-coming">
+            <span class="lab-card-number">06</span>
+            <span class="lab-card-copy">
+              <strong>DQN Mechanism Explorer</strong>
+              <small>Replay Buffer · Target Network · Double DQN</small>
+            </span>
+            <span class="lab-card-status">IN DEVELOPMENT</span>
+          </div>
+
+          <div class="lab-experiment-card lab-coming">
+            <span class="lab-card-number">07</span>
+            <span class="lab-card-copy">
+              <strong>GAE Explorer</strong>
+              <small>TD Residuals · λ · Advantage Estimation</small>
+            </span>
+            <span class="lab-card-status">IN DEVELOPMENT</span>
+          </div>
+
+          <div class="lab-experiment-card lab-coming">
+            <span class="lab-card-number">08</span>
+            <span class="lab-card-copy">
+              <strong>PPO Clip Playground</strong>
+              <small>Probability Ratio · Clipping · Surrogate Objective</small>
+            </span>
+            <span class="lab-card-status">IN DEVELOPMENT</span>
+          </div>
+        </div>
+
+        <div class="lab-workspace">
+          <div class="workspace-heading">
+            <div>
+              <span class="section-eyebrow">LIVE EXPERIMENT</span>
+              <h2 id="activeLabTitle">Bellman Equation Explorer</h2>
+              <p id="activeLabSubtitle">Explore the recursive structure of the state value function.</p>
+            </div>
+            <span class="live-indicator"><i></i> LIVE CALCULATION</span>
+          </div>
+
+          <!-- Bellman -->
+          <div class="lab-panel active" data-lab-panel="bellman">
+            <div class="experiment-layout">
+              <div class="control-panel">
+                <div class="panel-label">ADJUST PARAMETERS <span>01 / BELLMAN</span></div>
+
+                <div class="parameter-control">
+                  <div class="parameter-label">
+                    <label for="rewardSlider">Immediate Reward (R)</label>
+                    <output id="rewardOutput">1.00</output>
+                  </div>
+                  <input id="rewardSlider" type="range" min="-5" max="5" step="0.1" value="1">
+                  <div class="range-labels"><span>−5</span><span>+5</span></div>
+                </div>
+
+                <div class="parameter-control">
+                  <div class="parameter-label">
+                    <label for="gammaSlider">Discount Factor (γ)</label>
+                    <output id="gammaOutput">0.90</output>
+                  </div>
+                  <input id="gammaSlider" type="range" min="0" max="0.99" step="0.01" value="0.9">
+                  <div class="range-labels"><span>0</span><span>0.99</span></div>
+                </div>
+
+                <div class="parameter-control">
+                  <div class="parameter-label">
+                    <label for="futureSlider">Future Value V(s′)</label>
+                    <output id="futureOutput">5.00</output>
+                  </div>
+                  <input id="futureSlider" type="range" min="-10" max="10" step="0.1" value="5">
+                  <div class="range-labels"><span>−10</span><span>+10</span></div>
+                </div>
+
+                <button class="reset-button" id="resetBellman">↺ Reset parameters</button>
+              </div>
+
+              <div class="calculation-panel">
+                <div class="panel-label">BELLMAN BACKUP <span>V(s) = R + γV(s′)</span></div>
+                <div class="formula-display">
+                  <span class="formula-caption">CURRENT STATE VALUE</span>
+                  <div class="formula-line">
+                    <span>V(s)</span><span>=</span>
+                    <b class="reward-term" id="formulaReward">1.00</b>
+                    <span>+</span>
+                    <b class="gamma-term" id="formulaGamma">0.90</b>
+                    <span>×</span>
+                    <b class="future-term" id="formulaFuture">5.00</b>
+                  </div>
+                  <div class="formula-result">
+                    <span>V(s) =</span>
+                    <strong id="bellmanResult">5.500</strong>
+                  </div>
+                </div>
+
+                <div class="contribution-list">
+                  <div><i class="contribution-dot reward-dot"></i><span>Immediate Reward</span><strong id="rewardContribution">1.000</strong></div>
+                  <div><i class="contribution-dot future-dot"></i><span>Discounted Future Value</span><strong id="futureContribution">4.500</strong></div>
+                </div>
+
+                <div class="experiment-insight">
+                  <span>✳ OBSERVATION</span>
+                  <p id="bellmanInsight">The current value combines the immediate reward with the discounted value of the next state.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Return -->
+          <div class="lab-panel" data-lab-panel="returns">
+            <div class="experiment-layout">
+              <div class="control-panel">
+                <div class="panel-label">ADJUST PARAMETERS <span>02 / RETURN</span></div>
+
+                <div class="parameter-control">
+                  <div class="parameter-label">
+                    <label for="returnGammaSlider">Discount Factor (γ)</label>
+                    <output id="returnGammaOutput">0.90</output>
+                  </div>
+                  <input id="returnGammaSlider" type="range" min="0" max="0.99" step="0.01" value="0.9">
+                  <div class="range-labels"><span>0</span><span>0.99</span></div>
+                </div>
+
+                <div class="return-sequence">
+                  <span>REWARD SEQUENCE</span>
+                  <strong>1, 1, 1, 1, 1</strong>
+                  <small>Five consecutive unit rewards</small>
+                </div>
+              </div>
+
+              <div class="calculation-panel">
+                <div class="panel-label">DISCOUNTED RETURN <span>G₀</span></div>
+                <div class="formula-display">
+                  <span class="formula-caption">FINITE-HORIZON RETURN</span>
+                  <div class="formula-return" id="returnFormula">1 + 0.900 + 0.810 + 0.729 + 0.656</div>
+                  <div class="formula-result">
+                    <span>G₀ =</span>
+                    <strong id="returnResult">4.095</strong>
+                  </div>
+                </div>
+                <div class="experiment-insight">
+                  <span>✳ OBSERVATION</span>
+                  <p id="returnInsight">A larger discount factor gives more weight to rewards received further in the future.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           ABOUT
+      =========================================== -->
+      <section class="page-section" data-page-section="about">
+        <div class="page-banner about-banner">
+          <div>
+            <span class="section-eyebrow">ABOUT THIS PROJECT</span>
+            <h1>Built from questions<span>.</span></h1>
+            <p>A personal knowledge project about understanding reinforcement learning from first principles.</p>
+          </div>
+        </div>
+
+        <div class="about-content">
+          <article>
+            <span class="section-eyebrow">THE SOURCE</span>
+            <h2>From handwritten notes to an interactive knowledge system.</h2>
+            <p>
+              This website grows from a personal collection of handwritten reinforcement learning notes.
+              It preserves mathematical derivations, questions, examples and personal interpretations,
+              then connects them to algorithm implementations and interactive experiments.
+            </p>
+          </article>
+          <article>
+            <span class="section-eyebrow">THE APPROACH</span>
+            <div class="about-principle"><strong>01 / Derive</strong><span>Understand where equations and update rules come from.</span></div>
+            <div class="about-principle"><strong>02 / Connect</strong><span>Understand how algorithms are related and why new methods are introduced.</span></div>
+            <div class="about-principle"><strong>03 / Experiment</strong><span>Change parameters, run algorithms and observe their behavior.</span></div>
+            <div class="about-principle"><strong>04 / Reflect</strong><span>Preserve personal questions and the reasoning behind each insight.</span></div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#home" data-open-page="home">RL INSIGHT LAB</a>
+      <span>THEORY · ALGORITHMS · EXPERIMENTS</span>
+      <span>Built for understanding.</span>
+    </footer>
+
+  </div>
+</body>
+</html>

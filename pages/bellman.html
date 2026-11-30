@@ -1,0 +1,948 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bellman Equations — mathematical derivation, personal insights and interactive experiments.">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>Bellman Equations | RL Insight Lab</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/bellman.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script type="module" src="../js/bellman.js"></script>
+</head>
+
+<body>
+  <div class="article-site">
+
+    <!-- HEADER -->
+    <header class="site-header article-header">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">RL</span>
+        <span class="brand-name">
+          <strong>RL Insight Lab</strong>
+          <small>REINFORCEMENT LEARNING NOTEBOOK</small>
+        </span>
+      </a>
+
+      <nav class="top-navigation">
+        <a class="top-nav-link" href="../index.html#home">Home</a>
+        <a class="top-nav-link active" href="../index.html#notes">Learning Notes</a>
+        <a class="top-nav-link nav-lab-link" href="../index.html#lab">
+          <span class="nav-lab-dot"></span>
+          Interactive Lab
+        </a>
+        <a class="top-nav-link" href="../index.html#about">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button>
+      </div>
+    </header>
+
+    <!-- BREADCRUMB -->
+    <div class="article-breadcrumb">
+      <a href="../index.html#home">Home</a>
+      <span>/</span>
+      <a href="../index.html#notes">Learning Notes</a>
+      <span>/</span>
+      <span>Foundations</span>
+      <span>/</span>
+      <strong>Bellman Equations</strong>
+    </div>
+
+    <!-- ARTICLE LAYOUT -->
+    <main class="article-layout">
+
+      <!-- LEFT TABLE OF CONTENTS -->
+      <aside class="article-toc">
+        <div class="toc-heading">ON THIS PAGE</div>
+        <nav id="articleToc">
+          <a href="#motivation" class="toc-link active">01. Motivation</a>
+          <a href="#return-value" class="toc-link">02. Return vs Value</a>
+          <a href="#derivation" class="toc-link">03. Derivation</a>
+          <a href="#interpretation" class="toc-link">04. Core Meaning</a>
+          <a href="#bootstrapping" class="toc-link">05. Bootstrapping</a>
+          <a href="#matrix-form" class="toc-link">06. Matrix Form</a>
+          <a href="#action-value" class="toc-link">07. Action Value</a>
+          <a href="#my-understanding" class="toc-link toc-my-note">08. My Understanding</a>
+          <a href="#playground" class="toc-link toc-lab-link">09. Interactive Lab ↗</a>
+          <a href="#self-check" class="toc-link">10. Self Check</a>
+        </nav>
+
+        <div class="toc-source">
+          <span>ORIGINAL SOURCE</span>
+          <strong>Handwritten Notes</strong>
+          <small>PDF · Pages 11–24</small>
+        </div>
+      </aside>
+
+      <!-- MAIN ARTICLE -->
+      <article class="article-content">
+
+        <!-- ARTICLE HEADER -->
+        <header class="article-hero">
+          <div class="article-meta">
+            <span class="article-category">PART I · FOUNDATIONS</span>
+            <span class="meta-divider">/</span>
+            <span>VALUE FUNCTIONS</span>
+          </div>
+
+          <h1>Bellman <em>Equations</em></h1>
+
+          <p class="article-subtitle">
+            Understanding the recursive structure of value functions —
+            from expected return to state value and action value.
+          </p>
+
+          <div class="article-info">
+            <span>✎ PERSONAL DERIVATION</span>
+            <span>PDF P. 11–24</span>
+            <span>MATHEMATICAL FOUNDATIONS</span>
+          </div>
+
+          <div class="article-accent-line"></div>
+        </header>
+
+        <!-- MOTIVATION -->
+        <section class="article-section" id="motivation">
+          <div class="section-index">01 / MOTIVATION</div>
+          <h2>Why do we need the Bellman Equation?</h2>
+
+          <p>
+            在强化学习中，我们希望评估一个状态究竟有多好。
+            一个很自然的想法是：从当前状态出发，按照某个 Policy 行动，
+            观察未来能够获得多少累计奖励。
+          </p>
+
+          <p>
+            但是，未来的轨迹可能有很多种。即使从同一个状态出发，
+            由于 Policy 和 Environment 都可能具有随机性，
+            Agent 也可能走出不同的轨迹，获得不同的 Return。
+          </p>
+
+          <p>
+            因此，我们需要一个能够描述状态长期价值的量：
+            <strong>State Value Function。</strong>
+          </p>
+
+          <div class="article-question">
+            <span>THE CENTRAL QUESTION</span>
+            <strong>How can the value of the current state be expressed through the value of its next states?</strong>
+          </div>
+
+          <p>
+            Bellman Equation 正是描述这种递归关系的数学工具：
+            将当前状态的价值拆解为即时奖励和下一状态的未来价值。
+          </p>
+        </section>
+
+        <!-- RETURN VS STATE VALUE -->
+        <section class="article-section" id="return-value">
+          <div class="section-index">02 / BASIC CONCEPTS</div>
+          <h2>Return 和 State Value 有什么区别？</h2>
+
+          <h3>2.1 Return：一条具体轨迹上的累计奖励</h3>
+
+          <p>
+            考虑一条从时刻 $t$ 开始的轨迹：
+          </p>
+
+          <div class="equation-card">
+            <div class="equation-label">A SAMPLE TRAJECTORY</div>
+            $$S_t \xrightarrow{A_t} R_{t+1},S_{t+1}
+            \xrightarrow{A_{t+1}} R_{t+2},S_{t+2}\rightarrow\cdots$$
+          </div>
+
+          <p>
+            Discounted Return 定义为从当前时刻开始，未来奖励的折扣和：
+          </p>
+
+          <div class="equation-card equation-primary">
+            <div class="equation-label">DISCOUNTED RETURN</div>
+            $$G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots$$
+          </div>
+
+          <p>
+            一条实际采样的轨迹会产生一个 Return。
+            但从同一个状态出发，可能采样到不同的轨迹，
+            因而 Return 也可能不同。
+          </p>
+
+          <h3>2.2 State Value：给定状态下 Return 的期望</h3>
+
+          <p>
+            State Value 不再关注某一次具体采样的结果，
+            而是考虑在当前 Policy 下，从状态 $s$ 出发可能获得的所有 Return。
+          </p>
+
+          <div class="equation-card equation-primary">
+            <div class="equation-label">STATE VALUE FUNCTION</div>
+            $$V^\pi(s)=\mathbb{E}_\pi[G_t\mid S_t=s]$$
+          </div>
+
+          <div class="understanding-card">
+            <div class="understanding-heading">
+              <span class="understanding-star">✳</span>
+              <span>MY UNDERSTANDING · PDF P. 16</span>
+            </div>
+            <h3>State Value 不是一次轨迹的 Return。</h3>
+            <p>
+              从不同轨迹出发，可能得到不同 Return。
+              State Value 是在指定 Policy 下，对这些可能 Return 求期望。
+              所以它不仅由状态决定，也与 Policy 有关。
+            </p>
+            <div class="understanding-takeaway">
+              Return 是一次轨迹的结果；State Value 是给定 Policy 和状态后的期望结果。
+            </div>
+          </div>
+        </section>
+
+        <!-- BELLMAN DERIVATION -->
+        <section class="article-section" id="derivation">
+          <div class="section-index">03 / MATHEMATICAL DERIVATION</div>
+          <h2>Deriving the Bellman Expectation Equation</h2>
+
+          <p>
+            现在，我们从 Return 的定义开始，一步一步推导 State Value。
+            这部分对应原始笔记第 11–18 页，是整篇文章的核心。
+          </p>
+
+          <h3>Step 1. 拆分 Return</h3>
+
+          <p>
+            Return 可以拆成当前这一步的奖励，以及从下一时刻开始的折扣 Return：
+          </p>
+
+          <div class="equation-card">
+            $$G_t=R_{t+1}+\gamma G_{t+1}$$
+          </div>
+
+          <p>
+            将它代入 State Value 的定义：
+          </p>
+
+          <div class="equation-card equation-primary">
+            $$V^\pi(s)=\mathbb{E}_\pi[G_t\mid S_t=s]$$
+            $$=\mathbb{E}_\pi[
+            R_{t+1}+\gamma G_{t+1}\mid S_t=s]$$
+            $$=\mathbb{E}_\pi[R_{t+1}\mid S_t=s]
+            +\gamma\mathbb{E}_\pi[G_{t+1}\mid S_t=s]$$
+          </div>
+
+          <div class="derivation-note">
+            <strong>这里发生了什么？</strong>
+            <p>
+              利用了期望的线性性质，把当前即时奖励的期望和未来 Return 的期望拆开。
+            </p>
+          </div>
+
+          <h3>Step 2. 展开即时奖励的期望</h3>
+
+          <p>
+            当前状态 $S_t=s$ 下，Agent 按照 Policy 选择 Action。
+            因此，即时奖励的期望需要同时考虑动作选择概率和奖励分布。
+          </p>
+
+          <div class="equation-card">
+            $$\mathbb{E}_\pi[R_{t+1}\mid S_t=s]$$
+            $$=\sum_a\pi(a\mid s)
+            \sum_r r\,p(r\mid s,a)$$
+          </div>
+
+          <div class="symbol-explain">
+            <div><strong>$\pi(a\mid s)$</strong><span>Policy 选择动作 $a$ 的概率</span></div>
+            <div><strong>$p(r\mid s,a)$</strong><span>给定状态和动作后的奖励分布</span></div>
+            <div><strong>$\sum_r r p(r\mid s,a)$</strong><span>给定状态和动作后的即时奖励期望</span></div>
+          </div>
+
+          <h3>Step 3. 展开未来 Return 的期望</h3>
+
+          <p>
+            未来 Return 取决于下一状态 $S_{t+1}$。
+            先对可能出现的下一状态求期望：
+          </p>
+
+          <div class="equation-card">
+            $$\mathbb{E}_\pi[G_{t+1}\mid S_t=s]$$
+            $$=\sum_{s'}p^\pi(s'\mid s)
+            \mathbb{E}_\pi[G_{t+1}\mid S_{t+1}=s']$$
+          </div>
+
+          <p>
+            根据 Markov Property，在下一状态已知的情况下，
+            后续 Return 的分布由该状态和接下来执行的 Policy 决定。
+            因此：
+          </p>
+
+          <div class="equation-card">
+            $$\mathbb{E}_\pi[G_{t+1}\mid S_{t+1}=s']
+            =V^\pi(s')$$
+          </div>
+
+          <p>
+            再将下一状态的分布展开为 Policy 和 Environment 的转移概率：
+          </p>
+
+          <div class="equation-card equation-primary">
+            $$\mathbb{E}_\pi[G_{t+1}\mid S_t=s]$$
+            $$=\sum_a\pi(a\mid s)
+            \sum_{s'}p(s'\mid s,a)V^\pi(s')$$
+          </div>
+
+          <div class="derivation-note">
+            <strong>Markov Property 在这里的作用</strong>
+            <p>
+              它使我们能够使用下一状态的 Value Function 来表达未来 Return 的期望，
+              而不需要继续追踪完整的历史轨迹。
+            </p>
+          </div>
+
+          <h3>Step 4. 合并两部分</h3>
+
+          <p>
+            将即时奖励的期望与未来 Return 的期望重新代回：
+          </p>
+
+          <div class="equation-card equation-final">
+            <div class="equation-label">BELLMAN EXPECTATION EQUATION · STATE VALUE FORM</div>
+            $$
+            \boxed{
+            V^\pi(s)=
+            \sum_a\pi(a\mid s)
+            \left[
+            \sum_r r\,p(r\mid s,a)
+            +
+            \gamma\sum_{s'}p(s'\mid s,a)V^\pi(s')
+            \right]
+            }
+            $$
+          </div>
+
+          <p>
+            这就是 State Value 的 Bellman Expectation Equation。
+          </p>
+
+          <div class="formula-interpretation">
+            <div class="interpretation-part reward-part">
+              <span>IMMEDIATE REWARD</span>
+              <strong>当前即时奖励的期望</strong>
+              <small>由 Policy 和奖励分布共同决定</small>
+            </div>
+            <div class="interpretation-plus">+</div>
+            <div class="interpretation-part future-part">
+              <span>DISCOUNTED FUTURE VALUE</span>
+              <strong>下一状态价值的折扣期望</strong>
+              <small>由 Policy 和状态转移分布共同决定</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- INTERPRETATION -->
+        <section class="article-section" id="interpretation">
+          <div class="section-index">04 / CORE MEANING</div>
+          <h2>Bellman Equation 到底在表达什么？</h2>
+
+          <div class="equation-card equation-primary">
+            $$\text{Current Value}
+            =\text{Immediate Reward}
+            +\text{Discounted Future Value}$$
+          </div>
+
+          <p>
+            这条公式的重点不只是把一个期望拆成两部分，
+            而是建立了当前状态与后续状态之间的递归关系。
+          </p>
+
+          <p>
+            原始笔记第 18 页有一个很重要的认识：
+            Bellman Equation 本身不是一个具体的求解算法，
+            而是 State Value 之间的数学关系。
+          </p>
+
+          <div class="understanding-card">
+            <div class="understanding-heading">
+              <span class="understanding-star">✳</span>
+              <span>MY UNDERSTANDING · PDF P. 18</span>
+            </div>
+            <h3>Bellman Equation 不是算法，而是状态价值之间的关系。</h3>
+            <p>
+              对于给定的 Policy，Policy 决定动作如何选择；
+              Environment / MDP 决定奖励和状态如何转移。
+              Bellman Equation 将这两部分联系起来，描述 State Value 如何递归地形成。
+            </p>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="comparison-item">
+              <span>POLICY</span>
+              <strong>$\pi(a\mid s)$</strong>
+              <p>决定 Agent 在状态 $s$ 下如何选择动作。</p>
+            </div>
+            <div class="comparison-item">
+              <span>ENVIRONMENT / MODEL</span>
+              <strong>$p(r\mid s,a),p(s'\mid s,a)$</strong>
+              <p>决定采取动作后获得什么奖励，以及状态如何变化。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOOTSTRAPPING -->
+        <section class="article-section" id="bootstrapping">
+          <div class="section-index">05 / BOOTSTRAPPING</div>
+          <h2>Why can value functions be updated recursively?</h2>
+
+          <p>
+            在原始笔记第 11、15 页，你使用一个由四个状态构成的循环例子，
+            展示了 State Value 如何相互依赖。
+          </p>
+
+          <div class="state-cycle">
+            <div class="state-node">
+              <strong>S₁</strong><small>r₁</small>
+            </div>
+            <span>→</span>
+            <div class="state-node">
+              <strong>S₂</strong><small>r₂</small>
+            </div>
+            <span>→</span>
+            <div class="state-node">
+              <strong>S₃</strong><small>r₃</small>
+            </div>
+            <span>→</span>
+            <div class="state-node">
+              <strong>S₄</strong><small>r₄</small>
+            </div>
+            <span class="cycle-return">↺</span>
+          </div>
+
+          <p>假设状态转移遵循这个循环，那么对应的价值关系可以写成：</p>
+
+          <div class="equation-card">
+            $$V_1=r_1+\gamma V_2$$
+            $$V_2=r_2+\gamma V_3$$
+            $$V_3=r_3+\gamma V_4$$
+            $$V_4=r_4+\gamma V_1$$
+          </div>
+
+          <p>
+            以第一个状态为例，继续向后代入：
+          </p>
+
+          <div class="equation-card">
+            $$V_1=r_1+\gamma(r_2+\gamma V_3)$$
+            $$=r_1+\gamma r_2+\gamma^2r_3+\gamma^3r_4+\gamma^4V_1$$
+          </div>
+
+          <p>移项后得到：</p>
+
+          <div class="equation-card equation-primary">
+            $$\boxed{
+            V_1=
+            \frac{r_1+\gamma r_2+\gamma^2r_3+\gamma^3r_4}
+            {1-\gamma^4}
+            }$$
+          </div>
+
+          <div class="understanding-card">
+            <div class="understanding-heading">
+              <span class="understanding-star">✳</span>
+              <span>MY NOTE · PDF P. 15</span>
+            </div>
+            <h3>Bootstrapping（自举）</h3>
+            <p>
+              利用当前已有的价值估计，去构造下一次价值更新的目标。
+              这里的 $V_2,V_3,V_4$ 又是其他状态的价值估计，
+              它们彼此连接形成递归关系。
+            </p>
+            <div class="understanding-takeaway">
+              我们不一定需要先得到完整的未来 Return，才能更新当前状态价值。
+            </div>
+          </div>
+        </section>
+
+        <!-- MATRIX FORM -->
+        <section class="article-section" id="matrix-form">
+          <div class="section-index">06 / MATRIX REPRESENTATION</div>
+          <h2>Bellman Equation in Matrix Form</h2>
+
+          <p>
+            当状态空间有限时，可以把所有状态价值放进一个向量，
+            将转移概率整理成状态转移矩阵。
+            这对应你原始笔记第 13–14 页以及第 20–21 页的推导。
+          </p>
+
+          <h3>6.1 构造向量和矩阵</h3>
+
+          <div class="equation-card">
+            $$
+            \mathbf{V}^{\pi}=
+            \begin{bmatrix}
+            V^\pi(s_1)\\
+            V^\pi(s_2)\\
+            \vdots\\
+            V^\pi(s_n)
+            \end{bmatrix}
+            \qquad
+            \mathbf{r}^{\pi}=
+            \begin{bmatrix}
+            r^\pi(s_1)\\
+            r^\pi(s_2)\\
+            \vdots\\
+            r^\pi(s_n)
+            \end{bmatrix}
+            $$
+          </div>
+
+          <p>定义 Policy 对应的状态转移矩阵：</p>
+
+          <div class="equation-card">
+            $$
+            \mathbf{P}^{\pi}_{ij}
+            =p^\pi(s_j\mid s_i)
+            =
+            \sum_a\pi(a\mid s_i)p(s_j\mid s_i,a)
+            $$
+          </div>
+
+          <p>
+            其中，矩阵每一行表示当前状态在 Policy 下转移到各个下一状态的概率。
+            对于有效的随机转移矩阵，每一行的概率和为 1。
+          </p>
+
+          <h3>6.2 得到矩阵形式</h3>
+
+          <div class="equation-card equation-final">
+            <div class="equation-label">MATRIX-VECTOR FORM</div>
+            $$\boxed{
+            \mathbf{V}^{\pi}
+            =
+            \mathbf{r}^{\pi}
+            +\gamma\mathbf{P}^{\pi}\mathbf{V}^{\pi}
+            }$$
+          </div>
+
+          <h3>6.3 Closed-form Solution</h3>
+
+          <p>将价值向量移到等式左边：</p>
+
+          <div class="equation-card">
+            $$
+            (\mathbf{I}-\gamma\mathbf{P}^{\pi})
+            \mathbf{V}^{\pi}
+            =
+            \mathbf{r}^{\pi}
+            $$
+          </div>
+
+          <p>在矩阵可逆的条件下，可以得到：</p>
+
+          <div class="equation-card equation-primary">
+            $$\boxed{
+            \mathbf{V}^{\pi}
+            =
+            (\mathbf{I}-\gamma\mathbf{P}^{\pi})^{-1}
+            \mathbf{r}^{\pi}
+            }$$
+          </div>
+
+          <p>
+            这是闭式解。原始笔记也指出，它需要矩阵求逆；
+            当状态空间很大时，直接求逆可能并不适合实际计算。
+          </p>
+
+          <h3>6.4 Iterative Solution</h3>
+
+          <p>
+            另一种办法是反复进行 Bellman Backup：
+          </p>
+
+          <div class="equation-card equation-primary">
+            $$\boxed{
+            \mathbf{V}_{k+1}
+            =
+            \mathbf{r}^{\pi}
+            +\gamma\mathbf{P}^{\pi}\mathbf{V}_{k}
+            }$$
+          </div>
+
+          <p>
+            从一个初始价值向量开始，不断用上一轮的估计构造下一轮的目标。
+            对于有限状态 MDP、随机转移矩阵以及 $0\leq\gamma<1$，
+            该更新对应一个压缩映射，因此会收敛到唯一固定点。
+          </p>
+
+          <div class="derivation-note">
+            <strong>Contraction Mapping</strong>
+            <p>
+              对于随机转移矩阵，有 $\|\mathbf P^\pi\|_\infty=1$。
+              所以 Bellman Operator 满足：
+            </p>
+            $$\|T^\pi V-T^\pi U\|_\infty
+            \leq\gamma\|V-U\|_\infty$$
+            <p>
+              因为 $\gamma<1$，它是压缩映射。
+              这就是 Banach Fixed-Point Theorem 能够保证唯一固定点的关键。
+              对应原始笔记第 21 页。
+            </p>
+          </div>
+        </section>
+
+        <!-- ACTION VALUE -->
+        <section class="article-section" id="action-value">
+          <div class="section-index">07 / ACTION VALUE</div>
+          <h2>From State Value to Action Value</h2>
+
+          <p>
+            到目前为止，我们关注的是状态 $s$ 的价值。
+            但在决策过程中，我们往往还需要比较：
+            在同一个状态下，选择不同动作分别有多好？
+          </p>
+
+          <h3>7.1 Action Value 的定义</h3>
+
+          <div class="equation-card equation-primary">
+            <div class="equation-label">ACTION VALUE FUNCTION</div>
+            $$\boxed{
+            Q^\pi(s,a)=
+            \mathbb{E}_\pi[G_t\mid S_t=s,A_t=a]
+            }$$
+          </div>
+
+          <p>
+            它描述的是：从状态 $s$ 出发，第一步采取动作 $a$，
+            此后继续按照 Policy $\pi$ 行动时，能够获得的期望 Return。
+          </p>
+
+          <h3>7.2 State Value 与 Action Value 的关系</h3>
+
+          <p>
+            在状态 $s$ 下，Policy 可能选择多个不同动作。
+            State Value 就是这些动作对应的 Action Value，
+            按照 Policy 的动作概率加权得到的期望。
+          </p>
+
+          <div class="equation-card equation-final">
+            $$\boxed{
+            V^\pi(s)=\sum_a\pi(a\mid s)Q^\pi(s,a)
+            }$$
+          </div>
+
+          <h3>7.3 Action Value 的 Bellman 形式</h3>
+
+          <p>
+            根据 Action Value 的定义，第一步已经固定为动作 $a$，
+            因此第一步的奖励和下一状态分布直接由环境模型决定：
+          </p>
+
+          <div class="equation-card equation-primary">
+            $$
+            \boxed{
+            Q^\pi(s,a)=
+            \sum_r r\,p(r\mid s,a)
+            +
+            \gamma\sum_{s'}p(s'\mid s,a)V^\pi(s')
+            }
+            $$
+          </div>
+
+          <p>
+            再把下一状态的 $V^\pi(s')$ 展开为动作价值，可以得到：
+          </p>
+
+          <div class="equation-card">
+            $$
+            Q^\pi(s,a)=
+            \sum_r r\,p(r\mid s,a)
+            +
+            \gamma\sum_{s'}p(s'\mid s,a)
+            \sum_{a'}\pi(a'\mid s')Q^\pi(s',a')
+            $$
+          </div>
+
+          <h3>7.4 如果 Policy 从来不选择某个动作，它还有 Action Value 吗？</h3>
+
+          <p>
+            这是你原始笔记第 24 页提出的问题。
+            假设当前 Policy 在状态 $s_1$ 下始终选择动作 $a_2$：
+          </p>
+
+          <div class="equation-card">
+            $$\pi(a_2\mid s_1)=1$$
+            $$\pi(a_1\mid s_1)=0$$
+          </div>
+
+          <p>
+            那么，$a_1$ 是否没有意义，或者不存在对应的 Action Value？
+          </p>
+
+          <div class="understanding-card">
+            <div class="understanding-heading">
+              <span class="understanding-star">✳</span>
+              <span>MY QUESTION · PDF P. 24</span>
+            </div>
+            <h3>一个动作没有被当前 Policy 选中，不代表它不能被评价。</h3>
+            <p>
+              Action Value 的含义可以理解成：假设现在强制执行动作 $a$，
+              从下一状态开始再按照 $\pi$ 行动，那么期望 Return 是多少？
+            </p>
+            <div class="understanding-takeaway">
+              第一动作由我们指定，后续动作仍然遵循 Policy。
+            </div>
+          </div>
+
+          <div class="derivation-note">
+            <strong>补充一个重要区别</strong>
+            <p>
+              在已知 MDP 模型时，可以针对可执行动作计算这个反事实的 Action Value。
+              但在 Model-Free 的采样学习中，如果某个动作从未被采样到，
+              就不能仅凭已有的其他动作数据直接得到它准确的估计。
+              “数学上可以定义”与“当前数据足以估计”是两件不同的事。
+            </p>
+          </div>
+        </section>
+
+        <!-- MY UNDERSTANDING SUMMARY -->
+        <section class="article-section" id="my-understanding">
+          <div class="section-index">08 / PERSONAL INSIGHTS</div>
+          <h2>My Understanding</h2>
+
+          <p>
+            这一部分整理了这 14 页笔记中值得反复回看的认识。
+            它们不是独立于数学内容之外的补充，而是理解 Bellman Equations 的关键。
+          </p>
+
+          <div class="insight-record">
+            <span>INSIGHT 01 · RETURN & STATE VALUE</span>
+            <h3>Return 是一次轨迹的结果，State Value 是期望。</h3>
+            <p>
+              即使初始状态相同，策略采样和环境转移也可能产生不同的轨迹，
+              所以必须通过期望来定义状态的长期价值。
+            </p>
+            <small>ORIGINAL NOTES · P. 11, 16</small>
+          </div>
+
+          <div class="insight-record">
+            <span>INSIGHT 02 · BELLMAN EQUATION</span>
+            <h3>Bellman Equation 是递归关系，不是一个求解算法。</h3>
+            <p>
+              Policy 和 Environment 给出动作、奖励与状态转移的概率，
+              Bellman Equation 则描述这些概率如何共同决定状态价值。
+            </p>
+            <small>ORIGINAL NOTES · P. 18</small>
+          </div>
+
+          <div class="insight-record">
+            <span>INSIGHT 03 · BOOTSTRAPPING</span>
+            <h3>当前价值可以通过后续状态价值递归表达。</h3>
+            <p>
+              价值估计可以作为下一轮更新的组成部分，
+              这让我们不必每次都等到完整轨迹结束才更新。
+            </p>
+            <small>ORIGINAL NOTES · P. 14–15</small>
+          </div>
+
+          <div class="insight-record">
+            <span>INSIGHT 04 · ACTION VALUE</span>
+            <h3>评价动作，需要固定当前动作，再考虑之后的策略。</h3>
+            <p>
+              $Q^\pi(s,a)$ 评价的是在状态 $s$ 下先执行动作 $a$，
+              随后按照 $\pi$ 行动时的期望 Return。
+            </p>
+            <small>ORIGINAL NOTES · P. 22–24</small>
+          </div>
+        </section>
+
+        <!-- INTERACTIVE PLAYGROUND -->
+        <section class="article-section playground-section" id="playground">
+          <div class="section-index">09 / INTERACTIVE EXPERIMENT</div>
+          <h2>Explore the Bellman Equation</h2>
+
+          <p>
+            现在亲自改变即时奖励、折扣因子和下一状态价值，
+            观察当前 State Value 是如何构成的。
+          </p>
+
+          <div class="bellman-playground">
+            <div class="playground-header">
+              <div>
+                <span class="playground-label">LIVE EXPERIMENT · 01</span>
+                <h3>One-step Bellman Backup</h3>
+              </div>
+              <span class="live-status"><i></i> LIVE</span>
+            </div>
+
+            <div class="playground-grid">
+              <div class="playground-controls">
+                <div class="play-control">
+                  <div class="play-control-heading">
+                    <label for="rSlider">Immediate Reward $R$</label>
+                    <output id="rOutput">1.00</output>
+                  </div>
+                  <input id="rSlider" type="range" min="-5" max="5" step="0.1" value="1">
+                  <div class="range-ends"><span>-5</span><span>+5</span></div>
+                </div>
+
+                <div class="play-control">
+                  <div class="play-control-heading">
+                    <label for="gSlider">Discount Factor $\gamma$</label>
+                    <output id="gOutput">0.90</output>
+                  </div>
+                  <input id="gSlider" type="range" min="0" max="0.99" step="0.01" value="0.9">
+                  <div class="range-ends"><span>0</span><span>0.99</span></div>
+                </div>
+
+                <div class="play-control">
+                  <div class="play-control-heading">
+                    <label for="vSlider">Next State Value $V(s')$</label>
+                    <output id="vOutput">5.00</output>
+                  </div>
+                  <input id="vSlider" type="range" min="-10" max="10" step="0.1" value="5">
+                  <div class="range-ends"><span>-10</span><span>+10</span></div>
+                </div>
+
+                <button class="play-reset" id="playReset">↺ Reset parameters</button>
+              </div>
+
+              <div class="playground-result">
+                <span class="result-kicker">BELLMAN EXPECTATION · ONE-STEP EXAMPLE</span>
+
+                <div class="live-equation">
+                  <span>V(s) =</span>
+                  <b id="showR">1.00</b>
+                  <span>+</span>
+                  <b id="showG">0.90</b>
+                  <span>×</span>
+                  <b id="showV">5.00</b>
+                </div>
+
+                <div class="result-divider"></div>
+
+                <div class="result-total">
+                  <span>Current State Value</span>
+                  <strong id="vResult">5.500</strong>
+                </div>
+
+                <div class="result-contributions">
+                  <div>
+                    <span class="result-dot immediate-dot"></span>
+                    <span>Immediate Reward</span>
+                    <strong id="rContribution">1.000</strong>
+                  </div>
+                  <div>
+                    <span class="result-dot future-dot"></span>
+                    <span>Discounted Future Value</span>
+                    <strong id="futureContribution">4.500</strong>
+                  </div>
+                </div>
+
+                <div class="live-explanation">
+                  <span>✳ WHAT DOES THIS MEAN?</span>
+                  <p id="liveInsight">
+                    The current value combines immediate reward with the discounted future value.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-link-card">
+            <div>
+              <span>GO FURTHER</span>
+              <h3>Explore the full Interactive Lab</h3>
+              <p>Continue experimenting with the independent RL laboratory.</p>
+            </div>
+            <a href="../index.html#lab">Open Interactive Lab ↗</a>
+          </div>
+        </section>
+
+        <!-- SELF CHECK -->
+        <section class="article-section self-check-section" id="self-check">
+          <div class="section-index">10 / CHECK YOUR UNDERSTANDING</div>
+          <h2>Self Check</h2>
+
+          <p>
+            下面三个问题来自本章的核心逻辑。
+            先独立思考，再展开答案。
+          </p>
+
+          <div class="quiz-card">
+            <div class="quiz-number">QUESTION 01</div>
+            <h3>Return 和 State Value 的根本区别是什么？</h3>
+            <button class="answer-toggle" data-answer="answer1">Reveal answer <span>＋</span></button>
+            <div class="quiz-answer" id="answer1" hidden>
+              Return 是从一条具体轨迹得到的折扣累计奖励；
+              State Value 是给定当前状态和 Policy 后，对可能 Return 的期望。
+            </div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-number">QUESTION 02</div>
+            <h3>Bellman Equation 本身是一个强化学习算法吗？</h3>
+            <button class="answer-toggle" data-answer="answer2">Reveal answer <span>＋</span></button>
+            <div class="quiz-answer" id="answer2" hidden>
+              不是。Bellman Equation 描述价值函数之间的递归关系。
+              Policy Evaluation、Value Iteration 等方法才是利用这些关系进行计算的具体方法。
+            </div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-number">QUESTION 03</div>
+            <h3>为什么 Action Value 可以评价当前 Policy 没有选择的动作？</h3>
+            <button class="answer-toggle" data-answer="answer3">Reveal answer <span>＋</span></button>
+            <div class="quiz-answer" id="answer3" hidden>
+              Qπ(s,a) 可以解释为先强制执行动作 a，之后再按照 Policy π 行动时的期望 Return。
+              但在未知模型、只有采样数据的情况下，如果动作没有被采样，
+              就不一定能直接从现有数据中估计它的价值。
+            </div>
+          </div>
+        </section>
+
+        <!-- NEXT CHAPTER -->
+        <section class="next-chapter">
+          <div>
+            <span>NEXT CONCEPT</span>
+            <h2>Bellman Optimality Equation</h2>
+            <p>从给定 Policy 的状态价值，进一步理解最优状态价值与最优策略。</p>
+          </div>
+          <button class="next-placeholder" type="button" disabled>
+            Coming next
+          </button>
+        </section>
+
+        <!-- SOURCE -->
+        <footer class="article-source">
+          <span>ORIGINAL SOURCE</span>
+          <strong>强化学习笔记.pdf · Pages 11–24</strong>
+          <p>
+            This chapter is organized from personal handwritten notes.
+            The original page sequence and personal questions are preserved as the source of this article.
+          </p>
+          <a href="../index.html#notes">← Back to Learning Notes</a>
+        </footer>
+
+      </article>
+    </main>
+
+    <footer class="article-footer">
+      <span>RL INSIGHT LAB</span>
+      <span>THEORY · DERIVATION · EXPERIMENT</span>
+      <span>Built for understanding.</span>
+    </footer>
+
+  </div>
+</body>
+</html>
