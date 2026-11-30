@@ -55,6 +55,12 @@
           <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 58–68</span><span>THEORY · MECHANISM · INSIGHT</span></div>
           <div class="article-accent-line"></div>
         </header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./optimization.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Optimization Foundations · 优化基础</strong></a>
+  <div class="chapter-switcher-index"><strong>06 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./function-approximation.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Function Approximation · 函数近似</strong></a>
+</nav>
+
         <section class="article-section" id="motivation">
           <div class="section-index">01 / MOTIVATION</div>
           <h2>TD Learning：用当前估计给未来提供一个可更新的 Target</h2>
@@ -100,7 +106,7 @@
           <div class="section-index">05 / STOCHASTIC APPROXIMATION</div>
           <h2>TD 为什么与 Robbins–Monro Stochastic Approximation 有关？</h2>
           
-      <p>你在第 58 页重新从 Stochastic Approximation 出发推导 TD。目标是求解一个期望方程 $g(w)=0$，但实际无法直接计算期望时，就用样本构造带噪声的估计：</p>
+      <p>我在第 58 页重新从 Stochastic Approximation 出发推导 TD。目标是求解一个期望方程 $g(w)=0$，但实际无法直接计算期望时，就用样本构造带噪声的估计：</p>
       <div class="equation-card">$$w_{k+1}=w_k-\alpha_k\widehat g(w_k,\xi_k)$$</div>
       <p>在 TD 中，当前状态的 Value 估计可视作需要逼近的量，样本 transition 提供随机 Target。更新式中的随机误差不是实现 Bug，而是采样估计的一部分。</p>
       <p>典型 Robbins–Monro 条件会要求步长满足 $\sum_k\alpha_k=\infty$、$\sum_k\alpha_k^2<\infty$，并对噪声与函数条件作额外假设。实际深度 RL 使用固定学习率、函数近似与非平稳数据时，不能直接把经典收敛定理照搬过来。</p>
@@ -117,7 +123,7 @@
       <tr><td>Typical bias / variance</td><td>Unbiased sample target, often high variance</td><td>Biased bootstrap target, often lower variance</td></tr>
       <tr><td>Continuing tasks</td><td>Needs truncation or other handling</td><td>Can update continuously</td></tr>
       </tbody></table>
-      <p>没有哪一种 Target 在所有场景下都更好。MC 适合完整 Episode 数据可用且你希望避免 Bootstrap Bias 的情况；TD 则适合持续交互、需要在线更新的场景。</p>
+      <p>没有哪一种 Target 在所有场景下都更好。MC 适合完整 Episode 数据可用且我希望避免 Bootstrap Bias 的情况；TD 则适合持续交互、需要在线更新的场景。</p>
         </section>
 
         <section class="article-section" id="convergence">
@@ -129,20 +135,25 @@
         </section>
         <section class="article-section" id="self-check">
           <div class="section-index">08 / SELF CHECK</div>
-          <h2>Check your understanding</h2>
+          <h2>检验本节理解</h2>
           <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>TD Target 中的 V(S′) 为什么叫 Bootstrapping？</h3><button class="answer-toggle" data-answer="answer-td-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-td-1" hidden>因为算法用当前 Value Estimate 作为下一步未来回报的近似，而不是等待完整未来 Return 被采样出来。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>TD Error 定义成 Target−Estimate 时，更新公式是什么？</h3><button class="answer-toggle" data-answer="answer-td-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-td-2" hidden>V(S_t) ← V(S_t) + α [R_{t+1} + γV(S_{t+1}) − V(S_t)]。若 TD Error 采用反过来的符号，更新公式也必须对应改变。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>MC 无偏、TD 有偏，是否意味着 MC 总是更好？</h3><button class="answer-toggle" data-answer="answer-td-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-td-3" hidden>不是。TD 通常能更早更新，并可能显著降低方差。算法选择要结合数据是否完整、任务是否 continuing、方差和 Bootstrap Bias 的权衡。</div></div>
         </section>
         <section class="next-chapter">
-          <div><span>NEXT CHAPTER</span><h2>SARSA & Q-Learning</h2><p>Continue the mathematical progression of reinforcement learning.</p></div>
-          <a class="next-placeholder" href="../index.html#notes">Continue ↗</a>
+          <div><span>NEXT CHAPTER</span><h2>Function Approximation</h2><p>Continue the mathematical progression of reinforcement learning.</p></div>
+          <a class="next-placeholder" href="./function-approximation.html">Continue ↗</a>
         </section>
-        <footer class="article-source">
+        
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./optimization.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Optimization Foundations · 优化基础</strong></a>
+  <div class="chapter-switcher-index"><strong>06 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./function-approximation.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Function Approximation · 函数近似</strong></a>
+</nav>
+<footer class="article-source">
           <span>ORIGINAL NOTEBOOK · PERSONAL EXPLANATION</span>
           <strong>Temporal-Difference Learning</strong>
           <p>This chapter follows the handwritten derivations and examples on P. 58–68. Explanatory bridges and implementation-oriented interpretations have been added to make the assumptions and algorithmic consequences explicit.</p>
-          <div class="chapter-nav-prev"><span>PREVIOUS</span><a href="./monte-carlo.html">← Monte Carlo Methods</a></div>
           <a href="../index.html#notes">← Back to Learning Notes</a>
         </footer>
       </article>
