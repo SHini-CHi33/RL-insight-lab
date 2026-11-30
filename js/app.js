@@ -54,6 +54,7 @@ const CHAPTERS = {
     category: "SUPPORTING MATHEMATICS",
     description: "Stochastic Approximation, Robbins–Monro, Gradient Descent, BGD, SGD and Mini-batch methods.",
     pages: "ORIGINAL NOTES · PAGES 47–57",
+    url: "./pages/optimization.html",
   },
   "td-learning": {
     title: "Temporal-Difference Learning",
@@ -67,12 +68,14 @@ const CHAPTERS = {
     category: "PART IV · FUNCTION APPROXIMATION",
     description: "Moving beyond tabular representations toward feature-based, linear and neural function approximation.",
     pages: "ORIGINAL NOTES · PAGES 82–90",
+    url: "./pages/function-approximation.html",
   },
   dqn: {
     title: "Deep Q-Network",
     category: "PART V · DEEP VALUE-BASED LEARNING",
     description: "Q-Network, Target Network, Experience Replay and the DQN temporal-difference loss.",
     pages: "ORIGINAL NOTES · PAGES 91–95",
+    url: "./pages/dqn.html",
   },
   "dqn-extensions": {
     title: "Double DQN & DQN Extensions",
