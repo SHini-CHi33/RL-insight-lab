@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="description" content="Gradient Descent, BGD, SGD, Mini-batch and stochastic approximation."><meta name="theme-color" content="#fbf8f1"><title>Optimization Foundations | RL Insight Lab</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script></head>
+<body><div class="article-site"><header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Supporting Mathematics · Optimization Foundations</strong></div>
+<main class="article-layout"><aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a><a href="#gradient" class="toc-link">02. Gradient Descent</a><a href="#batch" class="toc-link">03. BGD · SGD · Mini-batch</a><a href="#stochastic" class="toc-link">04. Stochastic Approximation</a><a href="#rl-connection" class="toc-link">05. RL Connection</a><a href="#my-understanding" class="toc-link">06. My Understanding</a><a href="#self-check" class="toc-link">07. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Optimization Foundations</strong><small>P. 47–57</small></div></aside>
+<article class="article-content"><header class="article-hero"><div class="article-meta"><span class="article-category">SUPPORTING MATHEMATICS · P. 47–57</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Optimization <em>Foundations</em></h1><p class="article-subtitle">How do objective functions become parameter updates?</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 47–57</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION</div><h2>为什么强化学习需要 Optimization？</h2>
+<p>当状态或动作空间变大时，我们通常不再直接枚举每个状态的 Value，而是定义一个带参数的函数。Optimization 的任务就是：给定一个目标函数，寻找能让目标变好的参数。</p>
+<div class="trpo-equation">$$J(\theta)=\frac{1}{N}\sum_{i=1}^{N}\ell_i(\theta)$$</div>
+<p>这里的 $\theta$ 可以是线性模型的权重，也可以是神经网络的全部参数。强化学习里的 Policy Gradient、Value Function Approximation 与 DQN 都离不开参数优化。</p></section>
+<section class="article-section" id="gradient"><div class="section-index">02 / GRADIENT DESCENT</div><h2>Gradient Descent：沿负梯度方向更新</h2>
+<p>对于可微目标函数 $J(\theta)$，梯度 $\nabla_\theta J$ 指向局部增长最快的方向。因此若要最小化目标，可沿负梯度更新：</p>
+<div class="trpo-equation">$$\theta_{k+1}=\theta_k-\alpha\nabla_\theta J(\theta_k)$$</div>
+<p>$\alpha$ 是 Learning Rate。它控制每次参数更新的步长：过大可能越过低谷或发生震荡；过小则需要很多次迭代才能接近极小值。</p>
+<div class="trpo-note"><strong>几何直觉：</strong>梯度告诉我们局部哪边上升最快；负梯度给出局部下降方向。它并不保证一次更新就能找到全局最优点。</div></section>
+<section class="article-section" id="batch"><div class="section-index">03 / BGD · SGD · MINI-BATCH</div><h2>三种梯度估计方式</h2>
+<table class="trpo-compare"><thead><tr><th>METHOD</th><th>每次使用的数据</th><th>特点</th></tr></thead><tbody><tr><td>Batch GD</td><td>整个数据集</td><td>梯度稳定，但一次更新计算量大。</td></tr><tr><td>SGD</td><td>一个样本</td><td>更新频繁、噪声较大，可在线学习。</td></tr><tr><td>Mini-batch GD</td><td>一小批样本</td><td>在计算效率与梯度方差之间折中。</td></tr></tbody></table>
+<div class="trpo-equation">$$g_{\mathcal B}(\theta)=\frac{1}{|\mathcal B|}\sum_{i\in\mathcal B}\nabla_\theta\ell_i(\theta),\qquad\theta\leftarrow\theta-\alpha g_{\mathcal B}(\theta)$$</div>
+<p>Mini-batch 的关键是：它并不改变优化目标，只是用一小批样本估计整个数据集的梯度。</p></section>
+<section class="article-section" id="stochastic"><div class="section-index">04 / STOCHASTIC APPROXIMATION</div><h2>Stochastic Approximation：为什么随机梯度也能工作？</h2>
+<p>随机梯度可以看作真实梯度的带噪声估计：</p>
+<div class="trpo-equation">$$\hat g_k=\nabla J(\theta_k)+\varepsilon_k$$</div>
+<p>如果噪声在合适条件下均值为零，随机更新仍然能够在期望意义上指向下降方向。Robbins–Monro 型更新使用随迭代变化的步长：</p>
+<div class="trpo-equation">$$\theta_{k+1}=\theta_k-\alpha_k\hat g_k$$</div>
+<p>常见的理论条件会要求步长满足 $\sum_k\alpha_k=\infty$ 且 $\sum_k\alpha_k^2&lt;\infty$。直觉上，步长不能太快衰减到零，但平方和需要可控，以便逐渐降低噪声影响。</p></section>
+<section class="article-section" id="rl-connection"><div class="section-index">05 / RL CONNECTION</div><h2>它怎样连接后续算法？</h2>
+<ul><li>Policy Gradient：最小化负的策略目标，使用 Monte Carlo 或 Advantage 估计梯度。</li><li>Value Function：最小化预测 Value 与目标 Value 之间的误差。</li><li>DQN：使用 Mini-batch 从 Replay Buffer 采样，优化 TD Loss。</li><li>PPO：在 Mini-batch 上执行多轮梯度更新，但先通过 Probability Ratio 与 Clip Objective 控制策略改变量。</li></ul>
+<div class="trpo-note"><strong>需要区分：</strong>SGD 的随机性来自梯度数据采样；PPO 的 Clipping 是对策略优化目标的限制；Gradient Norm Clipping 则是对反向传播得到的梯度整体范数进行限制。三者不是一回事。</div></section>
+<section class="article-section" id="my-understanding"><div class="section-index">06 / MY UNDERSTANDING</div><h2>我的理解：优化器不等于学习目标</h2>
+<p>算法先决定“希望参数往哪里变好”，也就是定义目标函数与梯度估计方式；Optimizer 再决定如何利用这些梯度更新参数。比如 PPO 的 Clip Objective 属于算法目标设计，Adam 属于参数优化器。</p>
+<p>因此，不能只看到 Adam / SGD 就判断算法类型。真正决定方法差异的，往往是目标函数、数据分布、梯度估计与更新约束。</p></section>
+<section class="article-section" id="self-check"><div class="section-index">07 / SELF CHECK</div><h2>Check your understanding</h2>
+<div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Batch GD、SGD 与 Mini-batch GD 的核心区别是什么？</h3><button class="answer-toggle" data-answer="opt-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a1" hidden>每次更新用于估计梯度的数据量不同：整个数据集、单个样本、一小批样本。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>为什么 Learning Rate 过大可能让优化不稳定？</h3><button class="answer-toggle" data-answer="opt-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a2" hidden>更新步长可能跨过低谷或在陡峭区域来回震荡，导致目标无法稳定下降。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>PPO 的 Clipping 和 Gradient Clipping 有什么区别？</h3><button class="answer-toggle" data-answer="opt-a3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a3" hidden>PPO Clipping 作用于 Probability Ratio 对应的策略目标；Gradient Clipping 作用于反向传播的梯度范数。</div></div></section>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Optimization Foundations</strong><p>本章以个人手写强化学习笔记为主线，公式与章节结构按原始页码整理；补充解释用于连接定义、推导与算法实现。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer></article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
