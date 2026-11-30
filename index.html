@@ -206,209 +206,169 @@
             <div>
               <span class="section-eyebrow">THE STRUCTURE BEHIND THE ALGORITHMS</span>
               <h2>A map of reinforcement learning</h2>
-              <p>Start with the decision-making problem, then follow how value estimation, learning from experience and policy optimization develop into modern methods.</p>
+              <p>Follow the connections between value learning, model-free methods, policy optimization and continuous control.</p>
             </div>
-            <span class="roadmap-stamp">RL<br>MAP · 01</span>
+            <div class="roadmap-stamp">RL<br>MAP · 01</div>
           </div>
 
-          <div class="roadmap-origin">
-            <span class="roadmap-origin-number">00</span>
-            <div class="roadmap-origin-copy">
-              <span class="roadmap-kicker">START HERE · P. 1–10</span>
-              <strong>Basic Concepts</strong>
-              <small>Agent · Environment · State · Action · Reward · Return · MDP</small>
+          <div class="rl-map-shell">
+            <div class="rl-map-caption">
+              <span><i class="map-caption-dot"></i> CLICK A NODE TO OPEN ITS CHAPTER</span>
+              <span>CONCEPTUAL RELATIONSHIPS · NOT A STRICT TIMELINE</span>
             </div>
-            <button class="roadmap-open" data-open-notes="foundations">Open chapter ↗</button>
-          </div>
+            <div class="rl-map-scroll" role="region" aria-label="Interactive reinforcement learning knowledge map" tabindex="0">
+              <svg class="rl-knowledge-map" viewBox="0 0 1120 1120" role="img" aria-labelledby="rlMapTitle rlMapDesc">
+                <title id="rlMapTitle">Reinforcement Learning Knowledge Map</title>
+                <desc id="rlMapDesc">A flow diagram from basic concepts and Bellman value functions through dynamic programming, model-free learning, function approximation, DQN, policy gradient, actor-critic, continuous control, TRPO, PPO and SAC.</desc>
+                <defs>
+                  <marker id="rlMapArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6" fill="none" stroke="#b4936d" stroke-width="1.1"/>
+                  </marker>
+                  <marker id="rlMapArrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6" fill="none" stroke="#829ba4" stroke-width="1.1"/>
+                  </marker>
+                  <pattern id="rlMapGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                    <circle cx="1" cy="1" r="1" fill="#e9e0d2"/>
+                  </pattern>
+                </defs>
 
-          <div class="roadmap-spine-label">
-            <span>FROM FUNDAMENTALS TO METHODS</span>
-            <i></i>
-            <span>ORIGINAL NOTEBOOK · P. 1–150</span>
-          </div>
+                <rect x="10" y="10" width="1100" height="1095" rx="18" fill="#fffdf8"/>
+                <rect x="10" y="10" width="1100" height="1095" rx="18" fill="url(#rlMapGrid)" opacity=".43"/>
 
-          <div class="roadmap-grid">
-            <article class="roadmap-card roadmap-card-value">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">01</span>
-                <span class="roadmap-category">VALUE FUNCTION THEORY</span>
-              </div>
-              <h3>Value Functions & Bellman Equations</h3>
-              <p>How do we describe the long-term value of a State under a Policy — and how does optimality change that relation?</p>
-              <div class="roadmap-branches">
-                <button class="roadmap-branch" data-open-notes="bellman">
-                  <span class="roadmap-branch-page">P. 11–24</span>
-                  <strong>Bellman Expectation Equation</strong>
-                  <small>State Value · Action Value · Matrix Form</small>
-                  <span class="roadmap-branch-arrow">↗</span>
-                </button>
-                <button class="roadmap-branch" data-open-notes="bellman-optimality">
-                  <span class="roadmap-branch-page">P. 25–30</span>
-                  <strong>Bellman Optimality Equation</strong>
-                  <small>Optimal Value · Greedy Policy · Multiple Optimal Policies</small>
-                  <span class="roadmap-branch-arrow">↗</span>
-                </button>
-              </div>
-            </article>
+                <!-- Connectors are intentionally drawn behind nodes. -->
+                <g class="rl-map-connectors" fill="none" stroke="#b99a76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#rlMapArrow)">
+                  <path d="M560 100 V142"/>
+                  <path d="M560 235 V258 H185 V290"/>
+                  <path d="M560 258 V290"/>
+                  <path d="M560 258 H935 V290"/>
+                  <path d="M185 388 V420 H420 V452"/>
+                  <path d="M560 388 V452"/>
+                  <path d="M935 388 V420 H700 V452"/>
+                  <path d="M560 542 V570 H245 V610"/>
+                  <path d="M560 542 V570 H845 V610"/>
+                  <path d="M245 705 V742"/>
+                  <path d="M845 705 V742"/>
+                  <path d="M845 827 V858 H190 V894"/>
+                  <path d="M845 827 V858 H560 V894"/>
+                  <path d="M845 827 V858 H930 V894"/>
+                  <path d="M560 235 C560 405 560 420 560 452" stroke-dasharray="5 7" opacity=".55"/>
+                </g>
+                <g class="rl-map-side-labels">
+                  <text x="372" y="278">MODEL-BASED</text>
+                  <text x="610" y="278">MODEL-FREE</text>
+                  <text x="775" y="436">SUPPORTING TOOLKIT</text>
+                  <text x="545" y="580">FUNCTION APPROXIMATION</text>
+                  <text x="375" y="875">POLICY / VALUE LEARNING</text>
+                </g>
 
-            <article class="roadmap-card roadmap-card-planning">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">02</span>
-                <span class="roadmap-category">MODEL-BASED</span>
-              </div>
-              <h3>Dynamic Programming</h3>
-              <p>Use the known MDP model to evaluate and improve a Policy through repeated backups.</p>
-              <button class="roadmap-single-link" data-open-notes="dynamic-programming">
-                <span>P. 31–40</span>
-                <strong>Policy Evaluation · Policy Improvement · Policy Iteration · Value Iteration · GPI</strong>
-                <b>↗</b>
-              </button>
-              <div class="roadmap-footnote">Model-based planning · Requires transition and reward model</div>
-            </article>
+                <!-- Foundation -->
+                <a class="rl-map-node map-node-foundation" href="#notes" data-open-notes="foundations" aria-label="Open Basic Concepts chapter">
+                  <rect x="410" y="28" width="300" height="72" rx="13"/>
+                  <text class="map-node-kicker" x="560" y="51" text-anchor="middle">START HERE · P. 1–10</text>
+                  <text class="map-node-title" x="560" y="76" text-anchor="middle">Basic Concepts · MDP</text>
+                </a>
 
-            <article class="roadmap-card roadmap-card-model-free">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">03</span>
-                <span class="roadmap-category">MODEL-FREE LEARNING</span>
-              </div>
-              <h3>Learn from Experience</h3>
-              <p>Estimate value directly from sampled interaction, without requiring the environment model.</p>
-              <div class="roadmap-branches">
-                <button class="roadmap-branch" data-open-notes="monte-carlo">
-                  <span class="roadmap-branch-page">P. 41–46</span>
-                  <strong>Monte Carlo Methods</strong>
-                  <small>Episode Return · First-Visit · Every-Visit · Exploring Starts</small>
-                  <span class="roadmap-branch-arrow">↗</span>
-                </button>
-                <button class="roadmap-branch" data-open-notes="td-learning">
-                  <span class="roadmap-branch-page">P. 58–80</span>
-                  <strong>Temporal-Difference Learning</strong>
-                  <small>TD Target · TD Error · Bootstrapping · SARSA · Q-Learning</small>
-                  <span class="roadmap-branch-arrow">↗</span>
-                </button>
-              </div>
-              <div class="roadmap-footnote">Two complementary routes: complete sampled Return vs. one-step bootstrapping</div>
-            </article>
+                <!-- Bellman / value function -->
+                <a class="rl-map-node map-node-value" href="#notes" data-open-notes="bellman" aria-label="Open Bellman Equations chapter">
+                  <rect x="365" y="142" width="390" height="93" rx="14"/>
+                  <text class="map-node-kicker" x="560" y="166" text-anchor="middle">VALUE FUNCTION THEORY · P. 11–30</text>
+                  <text class="map-node-title" x="560" y="192" text-anchor="middle">Value Functions & Bellman Equations</text>
+                  <text class="map-node-subtitle" x="560" y="214" text-anchor="middle">State Value · Action Value · Expectation · Optimality</text>
+                </a>
 
-            <article class="roadmap-card roadmap-card-toolkit">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">04</span>
-                <span class="roadmap-category">MATHEMATICAL TOOLKIT</span>
-              </div>
-              <h3>Optimization & Function Approximation</h3>
-              <p>Move beyond a lookup table: optimize parameters and represent value functions with features or neural networks.</p>
-              <button class="roadmap-single-link" data-open-notes="optimization">
-                <span>P. 47–57</span>
-                <strong>Gradient Descent · BGD · SGD · Mini-batch · Robbins–Monro</strong>
-                <b>↗</b>
-              </button>
-              <button class="roadmap-single-link" data-open-notes="function-approximation">
-                <span>P. 82–90</span>
-                <strong>Function Approximation · Linear Features · Value Estimation</strong>
-                <b>↗</b>
-              </button>
-              <div class="roadmap-footnote">Optimization is a supporting mathematical tool, not a model-free RL algorithm family</div>
-            </article>
+                <!-- Three methodological families -->
+                <a class="rl-map-node map-node-planning" href="#notes" data-open-notes="dynamic-programming" aria-label="Open Dynamic Programming chapter">
+                  <rect x="45" y="290" width="280" height="98" rx="12"/>
+                  <text class="map-node-kicker" x="185" y="315" text-anchor="middle">MODEL-BASED · P. 31–40</text>
+                  <text class="map-node-title" x="185" y="343" text-anchor="middle">Dynamic Programming</text>
+                  <text class="map-node-subtitle" x="185" y="365" text-anchor="middle">Policy / Value Iteration · GPI</text>
+                </a>
+                <a class="rl-map-node map-node-model-free" href="#notes" data-open-notes="monte-carlo" aria-label="Open Monte Carlo and Temporal Difference chapters">
+                  <rect x="420" y="290" width="280" height="98" rx="12"/>
+                  <text class="map-node-kicker" x="560" y="315" text-anchor="middle">MODEL-FREE · P. 41–80</text>
+                  <text class="map-node-title" x="560" y="343" text-anchor="middle">Learn from Experience</text>
+                  <text class="map-node-subtitle" x="560" y="365" text-anchor="middle">Monte Carlo · TD · SARSA · Q-Learning</text>
+                </a>
+                <a class="rl-map-node map-node-toolkit" href="#notes" data-open-notes="optimization" aria-label="Open Optimization Foundations chapter">
+                  <rect x="795" y="290" width="280" height="98" rx="12"/>
+                  <text class="map-node-kicker" x="935" y="315" text-anchor="middle">MATHEMATICAL TOOLKIT</text>
+                  <text class="map-node-title" x="935" y="343" text-anchor="middle">Optimization</text>
+                  <text class="map-node-subtitle" x="935" y="365" text-anchor="middle">Robbins–Monro · BGD · SGD · Mini-batch</text>
+                </a>
 
-            <article class="roadmap-card roadmap-card-deep">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">05</span>
-                <span class="roadmap-category">DEEP VALUE-BASED LEARNING</span>
-              </div>
-              <h3>Deep Q-Network</h3>
-              <p>Represent Action Value with a neural network and stabilize learning with replay and target networks.</p>
-              <button class="roadmap-single-link" data-open-notes="dqn">
-                <span>P. 91–103</span>
-                <strong>DQN · Double DQN · Dueling DQN · Noisy DQN · PER · Rainbow</strong>
-                <b>↗</b>
-              </button>
-            </article>
+                <!-- Function approximation -->
+                <a class="rl-map-node map-node-approx" href="#notes" data-open-notes="function-approximation" aria-label="Open Function Approximation chapter">
+                  <rect x="390" y="452" width="340" height="90" rx="13"/>
+                  <text class="map-node-kicker" x="560" y="477" text-anchor="middle">REPRESENTATION LEARNING · P. 82–90</text>
+                  <text class="map-node-title" x="560" y="503" text-anchor="middle">Function Approximation</text>
+                  <text class="map-node-subtitle" x="560" y="525" text-anchor="middle">Tabular → Features → Parametric Functions</text>
+                </a>
 
-            <article class="roadmap-card roadmap-card-policy">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">06</span>
-                <span class="roadmap-category">POLICY GRADIENT</span>
-              </div>
-              <h3>Optimize the Policy Directly</h3>
-              <p>Parameterize the Policy itself and use the Policy Gradient to improve expected performance.</p>
-              <button class="roadmap-single-link" data-open-notes="policy-gradient">
-                <span>P. 104–117</span>
-                <strong>Policy Gradient · REINFORCE · Baseline · Importance Sampling</strong>
-                <b>↗</b>
-              </button>
-            </article>
+                <!-- Deep value and policy gradient split -->
+                <a class="rl-map-node map-node-dqn" href="#notes" data-open-notes="dqn" aria-label="Open DQN chapter">
+                  <rect x="75" y="610" width="340" height="95" rx="13"/>
+                  <text class="map-node-kicker" x="245" y="635" text-anchor="middle">DEEP VALUE-BASED LEARNING · P. 91–103</text>
+                  <text class="map-node-title" x="245" y="662" text-anchor="middle">Deep Q-Network</text>
+                  <text class="map-node-subtitle" x="245" y="684" text-anchor="middle">DQN · Double · Dueling · Noisy · PER · Rainbow</text>
+                </a>
+                <a class="rl-map-node map-node-pg" href="#notes" data-open-notes="policy-gradient" aria-label="Open Policy Gradient chapter">
+                  <rect x="675" y="610" width="340" height="95" rx="13"/>
+                  <text class="map-node-kicker" x="845" y="635" text-anchor="middle">DIRECT POLICY OPTIMIZATION · P. 104–117</text>
+                  <text class="map-node-title" x="845" y="662" text-anchor="middle">Policy Gradient</text>
+                  <text class="map-node-subtitle" x="845" y="684" text-anchor="middle">REINFORCE · Objective · Baseline</text>
+                </a>
 
-            <article class="roadmap-card roadmap-card-ac">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">07</span>
-                <span class="roadmap-category">ACTOR–CRITIC</span>
-              </div>
-              <h3>Actor-Critic Methods</h3>
-              <p>Separate the roles: Actor improves the Policy; Critic evaluates states or state-action pairs.</p>
-              <button class="roadmap-single-link" data-open-notes="actor-critic">
-                <span>P. 118–127</span>
-                <strong>QAC · A2C · Advantage · On-policy / Off-policy Actor-Critic</strong>
-                <b>↗</b>
-              </button>
-            </article>
+                <a class="rl-map-node map-node-dqn-extensions" href="#notes" data-open-notes="dqn-extensions" aria-label="Open DQN Extensions chapter">
+                  <rect x="75" y="742" width="340" height="85" rx="12"/>
+                  <text class="map-node-kicker" x="245" y="767" text-anchor="middle">VALUE-BASED IMPROVEMENTS</text>
+                  <text class="map-node-title" x="245" y="794" text-anchor="middle">DQN Extensions</text>
+                  <text class="map-node-subtitle" x="245" y="814" text-anchor="middle">Better Estimation · Architecture · Replay</text>
+                </a>
+                <a class="rl-map-node map-node-ac" href="#notes" data-open-notes="actor-critic" aria-label="Open Actor-Critic chapter">
+                  <rect x="675" y="742" width="340" height="85" rx="12"/>
+                  <text class="map-node-kicker" x="845" y="767" text-anchor="middle">POLICY + VALUE ESTIMATION · P. 118–127</text>
+                  <text class="map-node-title" x="845" y="794" text-anchor="middle">Actor-Critic</text>
+                  <text class="map-node-subtitle" x="845" y="814" text-anchor="middle">QAC · A2C · Advantage</text>
+                </a>
 
-            <article class="roadmap-card roadmap-card-control">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">08</span>
-                <span class="roadmap-category">CONTINUOUS CONTROL</span>
-              </div>
-              <h3>Deterministic Policy & Continuous Actions</h3>
-              <p>Make the Actor output continuous actions, then address critic bias and unstable updates.</p>
-              <div class="roadmap-branches">
-                <button class="roadmap-branch" data-open-notes="ddpg">
-                  <span class="roadmap-branch-page">P. 128–129 / 130–135</span>
-                  <strong>Deterministic Policy Gradient · DDPG</strong>
-                  <small>Deterministic Actor · Critic · Target Networks</small>
-                  <span class="roadmap-branch-arrow">↗</span>
-                </button>
-                <button class="roadmap-branch" data-open-notes="td3">
-                  <span class="roadmap-branch-page">P. 130–136</span>
-                  <strong>TD3</strong>
-                  <small>Twin Critics · Delayed Policy Update · Target Policy Smoothing</small>
-                  <span class="roadmap-branch-arrow">↗</span>
-                </button>
-              </div>
-            </article>
+                <!-- Modern branches -->
+                <a class="rl-map-node map-node-continuous" href="#notes" data-open-notes="ddpg" aria-label="Open DDPG and TD3 chapters">
+                  <rect x="35" y="894" width="310" height="126" rx="13"/>
+                  <text class="map-node-kicker" x="190" y="920" text-anchor="middle">DETERMINISTIC CONTROL · P. 128–136</text>
+                  <text class="map-node-title" x="190" y="950" text-anchor="middle">DPG · DDPG · TD3</text>
+                  <text class="map-node-subtitle" x="190" y="974" text-anchor="middle">Deterministic Actor</text>
+                  <text class="map-node-subtitle" x="190" y="994" text-anchor="middle">Twin Critics · Delayed Update</text>
+                  <text class="map-node-linkhint" x="190" y="1010" text-anchor="middle">OPEN CHAPTER ↗</text>
+                </a>
+                <a class="rl-map-node map-node-trpo" href="#notes" data-open-notes="trpo" aria-label="Open TRPO chapter">
+                  <rect x="405" y="894" width="310" height="126" rx="13"/>
+                  <text class="map-node-kicker" x="560" y="920" text-anchor="middle">TRUST-REGION POLICY UPDATE · P. 152–161</text>
+                  <text class="map-node-title" x="560" y="950" text-anchor="middle">TRPO → PPO</text>
+                  <text class="map-node-subtitle" x="560" y="974" text-anchor="middle">KL Constraint · Surrogate Objective</text>
+                  <text class="map-node-subtitle" x="560" y="994" text-anchor="middle">Natural Gradient · Clipped Objective</text>
+                  <text class="map-node-linkhint" x="560" y="1010" text-anchor="middle">OPEN TRPO ↗</text>
+                </a>
+                <a class="rl-map-node map-node-sac" href="#notes" data-open-notes="sac" aria-label="Open SAC chapter">
+                  <rect x="775" y="894" width="310" height="126" rx="13"/>
+                  <text class="map-node-kicker" x="930" y="920" text-anchor="middle">STOCHASTIC CONTROL · P. 162–173</text>
+                  <text class="map-node-title" x="930" y="950" text-anchor="middle">Soft Actor-Critic</text>
+                  <text class="map-node-subtitle" x="930" y="974" text-anchor="middle">Maximum Entropy · Off-policy</text>
+                  <text class="map-node-subtitle" x="930" y="994" text-anchor="middle">Stochastic Actor · Twin Q</text>
+                  <text class="map-node-linkhint" x="930" y="1010" text-anchor="middle">OPEN CHAPTER ↗</text>
+                </a>
 
-            <article class="roadmap-card roadmap-card-ppo">
-              <div class="roadmap-card-top">
-                <span class="roadmap-number">09</span>
-                <span class="roadmap-category">POLICY OPTIMIZATION · OWN TRACK</span>
-              </div>
-              <h3>Proximal Policy Optimization</h3>
-              <p>A separate policy-optimization family: constrain policy updates with a probability ratio and clipped objective.</p>
-              <button class="roadmap-single-link" data-open-notes="ppo">
-                <span>P. 137–150</span>
-                <strong>GAE · Old / New Policy · Importance Sampling · PPO-Clip · Losses</strong>
-                <b>↗</b>
-              </button>
-              <div class="roadmap-footnote">PPO is not grouped under DDPG / TD3 continuous-control methods</div>
-            </article>
-          </div>
-
-          <div class="roadmap-extension">
-            <div class="roadmap-extension-mark">+</div>
-            <div class="roadmap-extension-copy">
-              <span class="roadmap-kicker">BEYOND THE ORIGINAL NOTEBOOK · SUPPLEMENTARY EXTENSION</span>
-              <h3>Soft Actor-Critic (SAC)</h3>
-              <p>Connects off-policy Actor-Critic and continuous control through maximum-entropy reinforcement learning.</p>
-              <span class="roadmap-extension-note">Not included in the scanned handwritten notes · Added as a new learning chapter</span>
+                <text class="rl-map-footer" x="560" y="1065" text-anchor="middle">VALUE-BASED  ·  POLICY-BASED  ·  MODEL-BASED  ·  MODEL-FREE</text>
+              </svg>
             </div>
-            <button class="roadmap-extension-link" data-open-notes="sac">Explore SAC ↗</button>
-          </div>
-
-          <div class="roadmap-legend">
-            <span><i class="legend-dot legend-original"></i> Original handwritten notes</span>
-            <span><i class="legend-dot legend-math"></i> Supporting mathematical tools</span>
-            <span><i class="legend-dot legend-extension"></i> New extension</span>
+            <div class="rl-map-scroll-hint">On smaller screens, scroll horizontally to explore the full diagram.</div>
+            <div class="roadmap-legend">
+              <span><i class="legend-dot legend-planning"></i> Model-based planning</span>
+              <span><i class="legend-dot legend-model-free"></i> Model-free learning</span>
+              <span><i class="legend-dot legend-policy"></i> Policy optimization</span>
+              <span><i class="legend-dot legend-control"></i> Continuous control</span>
+            </div>
           </div>
         </section>
-
 
         <section class="content-section home-learning-section">
           <div class="section-heading">
@@ -517,9 +477,31 @@
                 <p>GAE, Importance Sampling, Probability Ratio, Old / New Policy and PPO-Clip.</p>
                 <div class="timeline-topics"><span>GAE</span><span>Clip</span><span>Entropy</span></div>
               </div>
-              <span class="timeline-pages">P. 137–150</span>
+              <span class="timeline-pages">P. 137–151</span>
             </article>
-          </div>
+          
+            <article class="timeline-item">
+              <div class="timeline-marker marker-olive">10</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART X · TRUST REGION POLICY OPTIMIZATION</div>
+                <h3>Constrain policy updates with a trust region</h3>
+                <p>TRPO uses a KL-divergence constraint to keep the new Policy near the old Policy while improving the surrogate objective.</p>
+                <div class="timeline-topics"><span>TRPO</span><span>KL-Divergence</span><span>Natural Gradient</span><span>Line Search</span></div>
+              </div>
+              <span class="timeline-pages">P. 152–161</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-rust">11</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART XI · OFF-POLICY STOCHASTIC CONTROL</div>
+                <h3>Balance return and policy entropy</h3>
+                <p>SAC combines a stochastic Actor, twin Q-functions, off-policy replay and maximum-entropy policy optimization.</p>
+                <div class="timeline-topics"><span>SAC</span><span>Maximum Entropy</span><span>Stochastic Actor</span><span>Twin Q</span></div>
+              </div>
+              <span class="timeline-pages">P. 162–173</span>
+            </article>
+</div>
         </section>
 
         
@@ -679,9 +661,10 @@
             <button class="filter-button" data-note-filter="actor-critic">Actor-Critic</button>
             <button class="filter-button" data-note-filter="continuous-control">Continuous Control</button>
             <button class="filter-button" data-note-filter="ppo">PPO</button>
-            <button class="filter-button" data-note-filter="extension">Extensions</button>
+            <button class="filter-button" data-note-filter="trust-region">TRPO</button>
+            <button class="filter-button" data-note-filter="sac">SAC</button>
           </div>
-          <span class="notes-count" id="notesCount">15 original chapters + 1 extension</span>
+          <span class="notes-count" id="notesCount">17 learning chapters</span>
         </div>
 
 
@@ -803,21 +786,32 @@
             <div class="notes-group-heading">
               <span class="group-number">IX</span>
               <div><small>PART IX</small><h2>Proximal Policy Optimization</h2></div>
-              <span class="group-source">P. 137–150</span>
+              <span class="group-source">P. 137–151</span>
             </div>
             <article class="note-row" data-category="ppo" data-keywords="ppo proximal policy optimization gae advantage importance sampling probability ratio clip entropy old new policy">
-              <span class="note-number">15</span><div class="note-row-main"><h3>Proximal Policy Optimization</h3><p>GAE · Importance Sampling · Probability Ratio · Old / New Policy · Clipped Objective · Entropy</p></div><span class="note-page">P. 137–150</span><button class="note-open" data-open-chapter="ppo">Read <span>→</span></button>
+              <span class="note-number">15</span><div class="note-row-main"><h3>Proximal Policy Optimization</h3><p>GAE · Importance Sampling · Probability Ratio · Old / New Policy · Clipped Objective · Entropy</p></div><span class="note-page">P. 137–151</span><button class="note-open" data-open-chapter="ppo">Read <span>→</span></button>
             </article>
           </section>
 
-          <section class="notes-group notes-group-extension">
+          <section class="notes-group">
             <div class="notes-group-heading">
-              <span class="group-number">+</span>
-              <div><small>SUPPLEMENTARY EXTENSION</small><h2>Beyond the Original Notebook</h2></div>
-              <span class="group-source">NO ORIGINAL PDF PAGES</span>
+              <span class="group-number">X</span>
+              <div><small>PART X</small><h2>Trust Region Policy Optimization</h2></div>
+              <span class="group-source">P. 152–161</span>
             </div>
-            <article class="note-row note-row-extension" data-category="extension" data-keywords="sac soft actor critic maximum entropy off policy stochastic actor continuous control">
-              <span class="note-number">S</span><div class="note-row-main"><h3>Soft Actor-Critic (SAC)</h3><p>Maximum Entropy · Off-policy Actor-Critic · Stochastic Policy · Twin Q-functions</p></div><span class="note-page">EXTENSION</span><button class="note-open" data-open-chapter="sac">Explore <span>↗</span></button>
+            <article class="note-row" data-category="trust-region" data-keywords="trpo trust region policy optimization kl divergence surrogate objective natural gradient conjugate gradient line search">
+              <span class="note-number">16</span><div class="note-row-main"><h3>Trust Region Policy Optimization (TRPO)</h3><p>Surrogate Objective · KL Constraint · Natural Gradient · Conjugate Gradient · Backtracking Line Search</p></div><span class="note-page">P. 152–161</span><button class="note-open" data-open-chapter="trpo">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">XI</span>
+              <div><small>PART XI</small><h2>Off-policy Stochastic Control</h2></div>
+              <span class="group-source">P. 162–173</span>
+            </div>
+            <article class="note-row" data-category="sac" data-keywords="sac soft actor critic maximum entropy off policy stochastic actor twin q temperature">
+              <span class="note-number">17</span><div class="note-row-main"><h3>Soft Actor-Critic (SAC)</h3><p>Maximum Entropy · Stochastic Policy · Twin Q-functions · Temperature · Reparameterization</p></div><span class="note-page">P. 162–173</span><button class="note-open" data-open-chapter="sac">Read <span>→</span></button>
             </article>
           </section>
         </div>
@@ -828,7 +822,7 @@
 
         <div class="notes-source-note">
           <span>✳</span>
-          Original chapter groups and page references follow the handwritten notebook. SAC is a separately labeled supplementary extension, not part of the scanned notes.
+          The learning chapters follow the mathematical progression of reinforcement learning. Page references continue in sequence through the added TRPO and SAC chapters.
         </div>
       </section>
 
