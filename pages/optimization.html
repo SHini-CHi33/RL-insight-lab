@@ -4,6 +4,12 @@
 <div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Supporting Mathematics · Optimization Foundations</strong></div>
 <main class="article-layout"><aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a><a href="#gradient" class="toc-link">02. Gradient Descent</a><a href="#batch" class="toc-link">03. BGD · SGD · Mini-batch</a><a href="#stochastic" class="toc-link">04. Stochastic Approximation</a><a href="#rl-connection" class="toc-link">05. RL Connection</a><a href="#my-understanding" class="toc-link">06. My Understanding</a><a href="#self-check" class="toc-link">07. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Optimization Foundations</strong><small>P. 47–57</small></div></aside>
 <article class="article-content"><header class="article-hero"><div class="article-meta"><span class="article-category">SUPPORTING MATHEMATICS · P. 47–57</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Optimization <em>Foundations</em></h1><p class="article-subtitle">How do objective functions become parameter updates?</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 47–57</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./monte-carlo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Monte Carlo Methods · 蒙特卡洛方法</strong></a>
+  <div class="chapter-switcher-index"><strong>05 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./td-learning.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Temporal-Difference Learning · 时序差分学习</strong></a>
+</nav>
+
 
 <section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION</div><h2>为什么强化学习需要 Optimization？</h2>
 <p>当状态或动作空间变大时，我们通常不再直接枚举每个状态的 Value，而是定义一个带参数的函数。Optimization 的任务就是：给定一个目标函数，寻找能让目标变好的参数。</p>
@@ -30,8 +36,14 @@
 <section class="article-section" id="my-understanding"><div class="section-index">06 / MY UNDERSTANDING</div><h2>我的理解：优化器不等于学习目标</h2>
 <p>算法先决定“希望参数往哪里变好”，也就是定义目标函数与梯度估计方式；Optimizer 再决定如何利用这些梯度更新参数。比如 PPO 的 Clip Objective 属于算法目标设计，Adam 属于参数优化器。</p>
 <p>因此，不能只看到 Adam / SGD 就判断算法类型。真正决定方法差异的，往往是目标函数、数据分布、梯度估计与更新约束。</p></section>
-<section class="article-section" id="self-check"><div class="section-index">07 / SELF CHECK</div><h2>Check your understanding</h2>
+<section class="article-section" id="self-check"><div class="section-index">07 / SELF CHECK</div><h2>检验本节理解</h2>
 <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Batch GD、SGD 与 Mini-batch GD 的核心区别是什么？</h3><button class="answer-toggle" data-answer="opt-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a1" hidden>每次更新用于估计梯度的数据量不同：整个数据集、单个样本、一小批样本。</div></div>
 <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>为什么 Learning Rate 过大可能让优化不稳定？</h3><button class="answer-toggle" data-answer="opt-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a2" hidden>更新步长可能跨过低谷或在陡峭区域来回震荡，导致目标无法稳定下降。</div></div>
 <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>PPO 的 Clipping 和 Gradient Clipping 有什么区别？</h3><button class="answer-toggle" data-answer="opt-a3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a3" hidden>PPO Clipping 作用于 Probability Ratio 对应的策略目标；Gradient Clipping 作用于反向传播的梯度范数。</div></div></section>
+
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./monte-carlo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Monte Carlo Methods · 蒙特卡洛方法</strong></a>
+  <div class="chapter-switcher-index"><strong>05 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./td-learning.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Temporal-Difference Learning · 时序差分学习</strong></a>
+</nav>
 <footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Optimization Foundations</strong><p>本章以个人手写强化学习笔记为主线，公式与章节结构按原始页码整理；补充解释用于连接定义、推导与算法实现。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer></article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
