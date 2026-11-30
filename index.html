@@ -199,12 +199,223 @@
         </div>
 
         <!-- Learning structure -->
+
+        <!-- REINFORCEMENT LEARNING KNOWLEDGE MAP -->
+        <section class="content-section roadmap-section" id="knowledge-map">
+          <div class="section-heading roadmap-heading">
+            <div>
+              <span class="section-eyebrow">THE STRUCTURE BEHIND THE ALGORITHMS</span>
+              <h2>A map of reinforcement learning</h2>
+              <p>Start with the decision-making problem, then follow how value estimation, learning from experience and policy optimization develop into modern methods.</p>
+            </div>
+            <span class="roadmap-stamp">RL<br>MAP · 01</span>
+          </div>
+
+          <div class="roadmap-origin">
+            <span class="roadmap-origin-number">00</span>
+            <div class="roadmap-origin-copy">
+              <span class="roadmap-kicker">START HERE · P. 1–10</span>
+              <strong>Basic Concepts</strong>
+              <small>Agent · Environment · State · Action · Reward · Return · MDP</small>
+            </div>
+            <button class="roadmap-open" data-open-notes="foundations">Open chapter ↗</button>
+          </div>
+
+          <div class="roadmap-spine-label">
+            <span>FROM FUNDAMENTALS TO METHODS</span>
+            <i></i>
+            <span>ORIGINAL NOTEBOOK · P. 1–150</span>
+          </div>
+
+          <div class="roadmap-grid">
+            <article class="roadmap-card roadmap-card-value">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">01</span>
+                <span class="roadmap-category">VALUE FUNCTION THEORY</span>
+              </div>
+              <h3>Value Functions & Bellman Equations</h3>
+              <p>How do we describe the long-term value of a State under a Policy — and how does optimality change that relation?</p>
+              <div class="roadmap-branches">
+                <button class="roadmap-branch" data-open-notes="bellman">
+                  <span class="roadmap-branch-page">P. 11–24</span>
+                  <strong>Bellman Expectation Equation</strong>
+                  <small>State Value · Action Value · Matrix Form</small>
+                  <span class="roadmap-branch-arrow">↗</span>
+                </button>
+                <button class="roadmap-branch" data-open-notes="bellman-optimality">
+                  <span class="roadmap-branch-page">P. 25–30</span>
+                  <strong>Bellman Optimality Equation</strong>
+                  <small>Optimal Value · Greedy Policy · Multiple Optimal Policies</small>
+                  <span class="roadmap-branch-arrow">↗</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="roadmap-card roadmap-card-planning">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">02</span>
+                <span class="roadmap-category">MODEL-BASED</span>
+              </div>
+              <h3>Dynamic Programming</h3>
+              <p>Use the known MDP model to evaluate and improve a Policy through repeated backups.</p>
+              <button class="roadmap-single-link" data-open-notes="dynamic-programming">
+                <span>P. 31–40</span>
+                <strong>Policy Evaluation · Policy Improvement · Policy Iteration · Value Iteration · GPI</strong>
+                <b>↗</b>
+              </button>
+              <div class="roadmap-footnote">Model-based planning · Requires transition and reward model</div>
+            </article>
+
+            <article class="roadmap-card roadmap-card-model-free">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">03</span>
+                <span class="roadmap-category">MODEL-FREE LEARNING</span>
+              </div>
+              <h3>Learn from Experience</h3>
+              <p>Estimate value directly from sampled interaction, without requiring the environment model.</p>
+              <div class="roadmap-branches">
+                <button class="roadmap-branch" data-open-notes="monte-carlo">
+                  <span class="roadmap-branch-page">P. 41–46</span>
+                  <strong>Monte Carlo Methods</strong>
+                  <small>Episode Return · First-Visit · Every-Visit · Exploring Starts</small>
+                  <span class="roadmap-branch-arrow">↗</span>
+                </button>
+                <button class="roadmap-branch" data-open-notes="td-learning">
+                  <span class="roadmap-branch-page">P. 58–80</span>
+                  <strong>Temporal-Difference Learning</strong>
+                  <small>TD Target · TD Error · Bootstrapping · SARSA · Q-Learning</small>
+                  <span class="roadmap-branch-arrow">↗</span>
+                </button>
+              </div>
+              <div class="roadmap-footnote">Two complementary routes: complete sampled Return vs. one-step bootstrapping</div>
+            </article>
+
+            <article class="roadmap-card roadmap-card-toolkit">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">04</span>
+                <span class="roadmap-category">MATHEMATICAL TOOLKIT</span>
+              </div>
+              <h3>Optimization & Function Approximation</h3>
+              <p>Move beyond a lookup table: optimize parameters and represent value functions with features or neural networks.</p>
+              <button class="roadmap-single-link" data-open-notes="optimization">
+                <span>P. 47–57</span>
+                <strong>Gradient Descent · BGD · SGD · Mini-batch · Robbins–Monro</strong>
+                <b>↗</b>
+              </button>
+              <button class="roadmap-single-link" data-open-notes="function-approximation">
+                <span>P. 82–90</span>
+                <strong>Function Approximation · Linear Features · Value Estimation</strong>
+                <b>↗</b>
+              </button>
+              <div class="roadmap-footnote">Optimization is a supporting mathematical tool, not a model-free RL algorithm family</div>
+            </article>
+
+            <article class="roadmap-card roadmap-card-deep">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">05</span>
+                <span class="roadmap-category">DEEP VALUE-BASED LEARNING</span>
+              </div>
+              <h3>Deep Q-Network</h3>
+              <p>Represent Action Value with a neural network and stabilize learning with replay and target networks.</p>
+              <button class="roadmap-single-link" data-open-notes="dqn">
+                <span>P. 91–103</span>
+                <strong>DQN · Double DQN · Dueling DQN · Noisy DQN · PER · Rainbow</strong>
+                <b>↗</b>
+              </button>
+            </article>
+
+            <article class="roadmap-card roadmap-card-policy">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">06</span>
+                <span class="roadmap-category">POLICY GRADIENT</span>
+              </div>
+              <h3>Optimize the Policy Directly</h3>
+              <p>Parameterize the Policy itself and use the Policy Gradient to improve expected performance.</p>
+              <button class="roadmap-single-link" data-open-notes="policy-gradient">
+                <span>P. 104–117</span>
+                <strong>Policy Gradient · REINFORCE · Baseline · Importance Sampling</strong>
+                <b>↗</b>
+              </button>
+            </article>
+
+            <article class="roadmap-card roadmap-card-ac">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">07</span>
+                <span class="roadmap-category">ACTOR–CRITIC</span>
+              </div>
+              <h3>Actor-Critic Methods</h3>
+              <p>Separate the roles: Actor improves the Policy; Critic evaluates states or state-action pairs.</p>
+              <button class="roadmap-single-link" data-open-notes="actor-critic">
+                <span>P. 118–127</span>
+                <strong>QAC · A2C · Advantage · On-policy / Off-policy Actor-Critic</strong>
+                <b>↗</b>
+              </button>
+            </article>
+
+            <article class="roadmap-card roadmap-card-control">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">08</span>
+                <span class="roadmap-category">CONTINUOUS CONTROL</span>
+              </div>
+              <h3>Deterministic Policy & Continuous Actions</h3>
+              <p>Make the Actor output continuous actions, then address critic bias and unstable updates.</p>
+              <div class="roadmap-branches">
+                <button class="roadmap-branch" data-open-notes="ddpg">
+                  <span class="roadmap-branch-page">P. 128–129 / 130–135</span>
+                  <strong>Deterministic Policy Gradient · DDPG</strong>
+                  <small>Deterministic Actor · Critic · Target Networks</small>
+                  <span class="roadmap-branch-arrow">↗</span>
+                </button>
+                <button class="roadmap-branch" data-open-notes="td3">
+                  <span class="roadmap-branch-page">P. 130–136</span>
+                  <strong>TD3</strong>
+                  <small>Twin Critics · Delayed Policy Update · Target Policy Smoothing</small>
+                  <span class="roadmap-branch-arrow">↗</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="roadmap-card roadmap-card-ppo">
+              <div class="roadmap-card-top">
+                <span class="roadmap-number">09</span>
+                <span class="roadmap-category">POLICY OPTIMIZATION · OWN TRACK</span>
+              </div>
+              <h3>Proximal Policy Optimization</h3>
+              <p>A separate policy-optimization family: constrain policy updates with a probability ratio and clipped objective.</p>
+              <button class="roadmap-single-link" data-open-notes="ppo">
+                <span>P. 137–150</span>
+                <strong>GAE · Old / New Policy · Importance Sampling · PPO-Clip · Losses</strong>
+                <b>↗</b>
+              </button>
+              <div class="roadmap-footnote">PPO is not grouped under DDPG / TD3 continuous-control methods</div>
+            </article>
+          </div>
+
+          <div class="roadmap-extension">
+            <div class="roadmap-extension-mark">+</div>
+            <div class="roadmap-extension-copy">
+              <span class="roadmap-kicker">BEYOND THE ORIGINAL NOTEBOOK · SUPPLEMENTARY EXTENSION</span>
+              <h3>Soft Actor-Critic (SAC)</h3>
+              <p>Connects off-policy Actor-Critic and continuous control through maximum-entropy reinforcement learning.</p>
+              <span class="roadmap-extension-note">Not included in the scanned handwritten notes · Added as a new learning chapter</span>
+            </div>
+            <button class="roadmap-extension-link" data-open-notes="sac">Explore SAC ↗</button>
+          </div>
+
+          <div class="roadmap-legend">
+            <span><i class="legend-dot legend-original"></i> Original handwritten notes</span>
+            <span><i class="legend-dot legend-math"></i> Supporting mathematical tools</span>
+            <span><i class="legend-dot legend-extension"></i> New extension</span>
+          </div>
+        </section>
+
+
         <section class="content-section home-learning-section">
           <div class="section-heading">
             <div>
               <span class="section-eyebrow">A CONNECTED KNOWLEDGE SYSTEM</span>
               <h2>Explore the learning path</h2>
-              <p>From the foundations of reinforcement learning to policy optimization and continuous control.</p>
+              <p>The material is organized by learning families — not by forcing unrelated algorithms into the same Part.</p>
             </div>
             <button class="inline-link" data-open-page="notes">All learning notes <span>→</span></button>
           </div>
@@ -213,145 +424,145 @@
             <article class="timeline-item">
               <div class="timeline-marker marker-amber">01</div>
               <div class="timeline-body">
-                <div class="timeline-meta">PART I · FOUNDATIONS</div>
-                <h3>Understand the problem</h3>
-                <p>Agent, Environment, MDP, Return, Value Functions and Bellman Equations.</p>
-                <div class="timeline-topics">
-                  <span>MDP</span><span>Return</span><span>Bellman Equation</span>
-                </div>
+                <div class="timeline-meta">PART I · FOUNDATIONS & VALUE FUNCTIONS</div>
+                <h3>Define the problem and measure value</h3>
+                <p>Basic Concepts, Markov Decision Process, Bellman Expectation and Bellman Optimality.</p>
+                <div class="timeline-topics"><span>MDP</span><span>State Value</span><span>Action Value</span><span>Bellman</span></div>
               </div>
-              <span class="timeline-pages">P. 1–24</span>
+              <span class="timeline-pages">P. 1–30</span>
             </article>
 
             <article class="timeline-item">
               <div class="timeline-marker marker-orange">02</div>
               <div class="timeline-body">
-                <div class="timeline-meta">PART II · PLANNING & MODEL-FREE LEARNING</div>
-                <h3>Learn from models and experience</h3>
-                <p>Dynamic Programming, Monte Carlo, Temporal-Difference Learning, SARSA and Q-Learning.</p>
-                <div class="timeline-topics">
-                  <span>Policy Iteration</span><span>MC</span><span>TD</span><span>Q-Learning</span>
-                </div>
+                <div class="timeline-meta">PART II · MODEL-BASED PLANNING</div>
+                <h3>Plan with an explicit environment model</h3>
+                <p>Policy Evaluation, Policy Improvement, Policy Iteration, Value Iteration and GPI.</p>
+                <div class="timeline-topics"><span>Dynamic Programming</span><span>Policy Iteration</span><span>Value Iteration</span></div>
               </div>
-              <span class="timeline-pages">P. 25–90</span>
+              <span class="timeline-pages">P. 31–40</span>
             </article>
 
             <article class="timeline-item">
               <div class="timeline-marker marker-rust">03</div>
               <div class="timeline-body">
-                <div class="timeline-meta">PART III · DEEP REINFORCEMENT LEARNING</div>
-                <h3>Scale value learning with neural networks</h3>
-                <p>Function Approximation, DQN and its architectural and replay-based improvements.</p>
-                <div class="timeline-topics">
-                  <span>DQN</span><span>Double DQN</span><span>Dueling DQN</span><span>PER</span>
-                </div>
+                <div class="timeline-meta">PART III · MODEL-FREE LEARNING</div>
+                <h3>Learn from sampled experience</h3>
+                <p>Monte Carlo and Temporal-Difference Learning are two distinct routes inside the same model-free family.</p>
+                <div class="timeline-topics"><span>MC</span><span>TD</span><span>SARSA</span><span>Q-Learning</span></div>
               </div>
-              <span class="timeline-pages">P. 82–103</span>
+              <span class="timeline-pages">P. 41–46 · 58–80</span>
             </article>
 
             <article class="timeline-item">
               <div class="timeline-marker marker-yellow">04</div>
               <div class="timeline-body">
-                <div class="timeline-meta">PART IV · POLICY OPTIMIZATION</div>
-                <h3>Optimize the policy directly</h3>
-                <p>Policy Gradient, REINFORCE, Baseline, Actor-Critic and Advantage Estimation.</p>
-                <div class="timeline-topics">
-                  <span>REINFORCE</span><span>Actor-Critic</span><span>A2C</span>
-                </div>
+                <div class="timeline-meta">PART IV · OPTIMIZATION & FUNCTION APPROXIMATION</div>
+                <h3>Replace tables with trainable representations</h3>
+                <p>Optimization foundations support parameter learning; Function Approximation extends value estimation beyond tabular states.</p>
+                <div class="timeline-topics"><span>BGD / SGD</span><span>Linear Features</span><span>Value Approximation</span></div>
               </div>
-              <span class="timeline-pages">P. 104–129</span>
+              <span class="timeline-pages">P. 47–57 · 82–90</span>
             </article>
 
             <article class="timeline-item">
               <div class="timeline-marker marker-olive">05</div>
               <div class="timeline-body">
-                <div class="timeline-meta">PART V · CONTINUOUS CONTROL</div>
-                <h3>Move from discrete actions to continuous control</h3>
-                <p>Deterministic Policy Gradient, DDPG, TD3 and Proximal Policy Optimization.</p>
-                <div class="timeline-topics">
-                  <span>DDPG</span><span>TD3</span><span>PPO</span><span>GAE</span>
-                </div>
+                <div class="timeline-meta">PART V · DEEP VALUE-BASED LEARNING</div>
+                <h3>Scale value learning with neural networks</h3>
+                <p>DQN and its replay, target-network and architecture-based extensions.</p>
+                <div class="timeline-topics"><span>DQN</span><span>Double DQN</span><span>Dueling DQN</span><span>PER</span></div>
               </div>
-              <span class="timeline-pages">P. 130–151</span>
+              <span class="timeline-pages">P. 91–103</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-amber">06</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART VI · POLICY GRADIENT</div>
+                <h3>Optimize the Policy directly</h3>
+                <p>Policy Function Approximation, Policy Gradient, REINFORCE and Baseline.</p>
+                <div class="timeline-topics"><span>Policy Gradient</span><span>REINFORCE</span><span>Baseline</span></div>
+              </div>
+              <span class="timeline-pages">P. 104–117</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-orange">07</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART VII · ACTOR–CRITIC</div>
+                <h3>Separate Policy improvement from value evaluation</h3>
+                <p>Actor and Critic roles, QAC, A2C, Advantage and off-policy Actor-Critic.</p>
+                <div class="timeline-topics"><span>Actor</span><span>Critic</span><span>A2C</span><span>Advantage</span></div>
+              </div>
+              <span class="timeline-pages">P. 118–127</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-rust">08</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART VIII · CONTINUOUS CONTROL</div>
+                <h3>Learn deterministic continuous actions</h3>
+                <p>Deterministic Policy Gradient, DDPG and TD3, with twin critics and target-policy smoothing.</p>
+                <div class="timeline-topics"><span>DPG</span><span>DDPG</span><span>TD3</span></div>
+              </div>
+              <span class="timeline-pages">P. 128–136</span>
+            </article>
+
+            <article class="timeline-item">
+              <div class="timeline-marker marker-yellow">09</div>
+              <div class="timeline-body">
+                <div class="timeline-meta">PART IX · PROXIMAL POLICY OPTIMIZATION</div>
+                <h3>Control policy updates with a clipped objective</h3>
+                <p>GAE, Importance Sampling, Probability Ratio, Old / New Policy and PPO-Clip.</p>
+                <div class="timeline-topics"><span>GAE</span><span>Clip</span><span>Entropy</span></div>
+              </div>
+              <span class="timeline-pages">P. 137–150</span>
             </article>
           </div>
         </section>
 
-        <!-- Algorithm map -->
+        
+        <!-- ALGORITHM FAMILY PREVIEWS -->
         <section class="content-section algorithm-map-section">
           <div class="section-heading">
             <div>
-              <span class="section-eyebrow">ALGORITHMS, ONE BY ONE</span>
-              <h2>A closer look at the methods</h2>
-              <p>Each algorithm has its own chapter, derivation, personal insights and connection to experiments.</p>
+              <span class="section-eyebrow">ALGORITHMS, ONE FAMILY AT A TIME</span>
+              <h2>Choose a learning family</h2>
+              <p>Open a chapter from the map, or browse its original handwritten-note pages.</p>
             </div>
             <button class="inline-link" data-open-page="notes">Browse chapters <span>→</span></button>
           </div>
 
           <div class="algorithm-preview-list">
             <button class="algorithm-preview" data-open-notes="bellman">
-              <span class="algorithm-id">01</span>
-              <span class="algorithm-info">
-                <strong>Bellman Equations</strong>
-                <small>Value functions · Recursive structure · Optimality</small>
-              </span>
-              <span class="algorithm-type">FOUNDATIONS</span>
-              <span class="algorithm-arrow">↗</span>
+              <span class="algorithm-id">01</span><span class="algorithm-info"><strong>Value Functions & Bellman</strong><small>Expectation Equation · Optimality · Value Relationships</small></span><span class="algorithm-type">VALUE THEORY</span><span class="algorithm-arrow">↗</span>
             </button>
-
-            <button class="algorithm-preview" data-open-notes="dynamic-programming">
-              <span class="algorithm-id">02</span>
-              <span class="algorithm-info">
-                <strong>Dynamic Programming</strong>
-                <small>Policy Evaluation · Policy Improvement · GPI</small>
-              </span>
-              <span class="algorithm-type">PLANNING</span>
-              <span class="algorithm-arrow">↗</span>
+            <button class="algorithm-preview" data-open-notes="monte-carlo">
+              <span class="algorithm-id">02</span><span class="algorithm-info"><strong>Model-Free Learning</strong><small>Monte Carlo · Temporal Difference · Bootstrapping</small></span><span class="algorithm-type">MODEL-FREE</span><span class="algorithm-arrow">↗</span>
             </button>
-
-            <button class="algorithm-preview" data-open-notes="td-learning">
-              <span class="algorithm-id">03</span>
-              <span class="algorithm-info">
-                <strong>Temporal-Difference Learning</strong>
-                <small>TD Target · TD Error · Bootstrapping</small>
-              </span>
-              <span class="algorithm-type">MODEL-FREE</span>
-              <span class="algorithm-arrow">↗</span>
-            </button>
-
             <button class="algorithm-preview" data-open-notes="dqn">
-              <span class="algorithm-id">04</span>
-              <span class="algorithm-info">
-                <strong>Deep Q-Network</strong>
-                <small>Replay Buffer · Target Network · Double DQN</small>
-              </span>
-              <span class="algorithm-type">DEEP RL</span>
-              <span class="algorithm-arrow">↗</span>
+              <span class="algorithm-id">03</span><span class="algorithm-info"><strong>Deep Value-Based Learning</strong><small>DQN · Double DQN · Dueling DQN · PER</small></span><span class="algorithm-type">DEEP RL</span><span class="algorithm-arrow">↗</span>
             </button>
-
+            <button class="algorithm-preview" data-open-notes="policy-gradient">
+              <span class="algorithm-id">04</span><span class="algorithm-info"><strong>Policy Gradient</strong><small>Policy Parameterization · REINFORCE · Baseline</small></span><span class="algorithm-type">POLICY GRADIENT</span><span class="algorithm-arrow">↗</span>
+            </button>
             <button class="algorithm-preview" data-open-notes="actor-critic">
-              <span class="algorithm-id">05</span>
-              <span class="algorithm-info">
-                <strong>Actor-Critic</strong>
-                <small>Policy · Value Estimation · Advantage</small>
-              </span>
-              <span class="algorithm-type">POLICY</span>
-              <span class="algorithm-arrow">↗</span>
+              <span class="algorithm-id">05</span><span class="algorithm-info"><strong>Actor-Critic</strong><small>Actor · Critic · QAC · A2C · Advantage</small></span><span class="algorithm-type">ACTOR–CRITIC</span><span class="algorithm-arrow">↗</span>
             </button>
-
+            <button class="algorithm-preview" data-open-notes="ddpg">
+              <span class="algorithm-id">06</span><span class="algorithm-info"><strong>Continuous Control</strong><small>Deterministic Policy Gradient · DDPG · TD3</small></span><span class="algorithm-type">CONTINUOUS</span><span class="algorithm-arrow">↗</span>
+            </button>
             <button class="algorithm-preview" data-open-notes="ppo">
-              <span class="algorithm-id">06</span>
-              <span class="algorithm-info">
-                <strong>Proximal Policy Optimization</strong>
-                <small>GAE · Importance Sampling · Clipped Objective</small>
-              </span>
-              <span class="algorithm-type">POLICY</span>
-              <span class="algorithm-arrow">↗</span>
+              <span class="algorithm-id">07</span><span class="algorithm-info"><strong>Proximal Policy Optimization</strong><small>GAE · Importance Sampling · Clipped Objective</small></span><span class="algorithm-type">PPO</span><span class="algorithm-arrow">↗</span>
+            </button>
+            <button class="algorithm-preview" data-open-notes="sac">
+              <span class="algorithm-id">+</span><span class="algorithm-info"><strong>Soft Actor-Critic</strong><small>Maximum Entropy · Off-policy · Stochastic Actor</small></span><span class="algorithm-type">EXTENSION</span><span class="algorithm-arrow">↗</span>
             </button>
           </div>
         </section>
 
-        <!-- Interactive lab introduction -->
+                <!-- Interactive lab introduction -->
         <section class="lab-feature-section">
           <div class="lab-feature-copy">
             <span class="section-eyebrow">LEARN BY EXPERIMENTING</span>
@@ -455,18 +666,164 @@
           </div>
         </div>
 
+
         <div class="notes-toolbar">
           <div class="notes-filter">
             <button class="filter-button active" data-note-filter="all">All Topics</button>
             <button class="filter-button" data-note-filter="foundation">Foundations</button>
+            <button class="filter-button" data-note-filter="planning">Planning</button>
             <button class="filter-button" data-note-filter="model-free">Model-Free</button>
-            <button class="filter-button" data-note-filter="deep-rl">Deep RL</button>
-            <button class="filter-button" data-note-filter="policy">Policy & Control</button>
+            <button class="filter-button" data-note-filter="optimization">Optimization</button>
+            <button class="filter-button" data-note-filter="value-approx">Function Approximation</button>
+            <button class="filter-button" data-note-filter="deep-rl">Deep Value-Based</button>
+            <button class="filter-button" data-note-filter="policy-gradient">Policy Gradient</button>
+            <button class="filter-button" data-note-filter="actor-critic">Actor-Critic</button>
+            <button class="filter-button" data-note-filter="continuous-control">Continuous Control</button>
+            <button class="filter-button" data-note-filter="ppo">PPO</button>
+            <button class="filter-button" data-note-filter="extension">Extensions</button>
           </div>
-          <span class="notes-count" id="notesCount">12 core sections</span>
+          <span class="notes-count" id="notesCount">16 original chapters + 1 extension</span>
         </div>
 
+
         <div class="notes-groups" id="notesGroups">
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">I</span>
+              <div><small>PART I</small><h2>Foundations & Value Functions</h2></div>
+              <span class="group-source">P. 1–30</span>
+            </div>
+
+            <article class="note-row" data-category="foundation" data-keywords="reinforcement learning basics agent environment state action reward policy trajectory return">
+              <span class="note-number">01</span><div class="note-row-main"><h3>Reinforcement Learning Foundations</h3><p>Agent · Environment · State · Action · Reward · Trajectory · Return</p></div><span class="note-page">P. 1–10</span><button class="note-open" data-open-chapter="foundations">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="foundation" data-keywords="mdp markov decision process transition probability policy">
+              <span class="note-number">02</span><div class="note-row-main"><h3>Markov Decision Process</h3><p>State Space · Action Space · Reward · Transition Probability · Markov Property</p></div><span class="note-page">P. 1–10</span><button class="note-open" data-open-chapter="mdp">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="foundation" data-keywords="bellman equation state value action value expectation">
+              <span class="note-number">03</span><div class="note-row-main"><h3>Bellman Equations</h3><p>State Value · Action Value · Expectation Equation · Matrix Form</p></div><span class="note-page">P. 11–24</span><button class="note-open" data-open-chapter="bellman">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="foundation" data-keywords="bellman optimality optimal value optimal policy greedy policy">
+              <span class="note-number">04</span><div class="note-row-main"><h3>Bellman Optimality Equation</h3><p>Optimal State Value · Optimal Action Value · Greedy Policy · Multiple Optimal Policies</p></div><span class="note-page">P. 25–30</span><button class="note-open" data-open-chapter="bellman-optimality">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">II</span>
+              <div><small>PART II</small><h2>Model-Based Planning</h2></div>
+              <span class="group-source">P. 31–40</span>
+            </div>
+            <article class="note-row" data-category="planning" data-keywords="dynamic programming policy iteration policy evaluation policy improvement value iteration gpi model based">
+              <span class="note-number">05</span><div class="note-row-main"><h3>Dynamic Programming</h3><p>Policy Evaluation · Policy Improvement · Policy Iteration · Value Iteration · GPI</p></div><span class="note-page">P. 31–40</span><button class="note-open" data-open-chapter="dynamic-programming">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">III</span>
+              <div><small>PART III</small><h2>Model-Free Learning</h2></div>
+              <span class="group-source">P. 41–46 · 58–80</span>
+            </div>
+            <article class="note-row" data-category="model-free" data-keywords="monte carlo mc exploring starts epsilon greedy episode return model free">
+              <span class="note-number">06</span><div class="note-row-main"><h3>Monte Carlo Methods</h3><p>MC Basic · Exploring Starts · First Visit · Every Visit · ε-Greedy</p></div><span class="note-page">P. 41–46</span><button class="note-open" data-open-chapter="monte-carlo">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="model-free" data-keywords="temporal difference td learning td error bootstrapping sarsa q learning expected sarsa">
+              <span class="note-number">07</span><div class="note-row-main"><h3>Temporal-Difference Learning</h3><p>TD Target · TD Error · Bootstrapping · SARSA · Q-Learning · Expected SARSA</p></div><span class="note-page">P. 58–80</span><button class="note-open" data-open-chapter="td-learning">Read <span>→</span></button>
+            </article>
+            <div class="notes-supporting-note">
+              <span>SUPPORTING MATHEMATICS · ORIGINAL NOTEBOOK SEQUENCE</span>
+              <strong>Optimization Foundations · P. 47–57</strong>
+              <p>Stochastic Approximation · Robbins–Monro · Gradient Descent · BGD · SGD · Mini-batch. These tools support later function approximation; they are not classified as a standalone model-free RL algorithm.</p>
+              <button class="note-supporting-link" data-open-chapter="optimization">Read supporting notes ↗</button>
+            </div>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">IV</span>
+              <div><small>PART IV</small><h2>Function Approximation</h2></div>
+              <span class="group-source">P. 82–90</span>
+            </div>
+            <article class="note-row" data-category="value-approx" data-keywords="function approximation linear feature representation tabular value function">
+              <span class="note-number">08</span><div class="note-row-main"><h3>Function Approximation</h3><p>Tabular Representation · Feature Representation · Linear Approximation · Value Estimation</p></div><span class="note-page">P. 82–90</span><button class="note-open" data-open-chapter="function-approximation">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">V</span>
+              <div><small>PART V</small><h2>Deep Value-Based Learning</h2></div>
+              <span class="group-source">P. 91–103</span>
+            </div>
+            <article class="note-row" data-category="deep-rl" data-keywords="dqn deep q network replay buffer target network">
+              <span class="note-number">09</span><div class="note-row-main"><h3>Deep Q-Network</h3><p>Q-Network · Target Network · Experience Replay · TD Loss</p></div><span class="note-page">P. 91–95</span><button class="note-open" data-open-chapter="dqn">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="deep-rl" data-keywords="double dqn dueling noisy prioritized experience replay distributional rainbow">
+              <span class="note-number">10</span><div class="note-row-main"><h3>Double DQN & DQN Extensions</h3><p>Double DQN · Dueling DQN · Noisy DQN · PER · Distributional DQN · Rainbow</p></div><span class="note-page">P. 94–103</span><button class="note-open" data-open-chapter="dqn-extensions">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">VI</span>
+              <div><small>PART VI</small><h2>Policy Gradient Methods</h2></div>
+              <span class="group-source">P. 104–117</span>
+            </div>
+            <article class="note-row" data-category="policy-gradient" data-keywords="policy gradient objective reinforce baseline importance sampling">
+              <span class="note-number">11</span><div class="note-row-main"><h3>Policy Gradient & REINFORCE</h3><p>Policy Parameterization · Objective · Gradient Theorem · REINFORCE · Baseline</p></div><span class="note-page">P. 104–117</span><button class="note-open" data-open-chapter="policy-gradient">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">VII</span>
+              <div><small>PART VII</small><h2>Actor-Critic Methods</h2></div>
+              <span class="group-source">P. 118–127</span>
+            </div>
+            <article class="note-row" data-category="actor-critic" data-keywords="actor critic qac a2c advantage off policy actor critic baseline">
+              <span class="note-number">12</span><div class="note-row-main"><h3>Actor-Critic Methods</h3><p>Actor · Critic · QAC · A2C · Advantage · Off-policy Actor-Critic</p></div><span class="note-page">P. 118–127</span><button class="note-open" data-open-chapter="actor-critic">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">VIII</span>
+              <div><small>PART VIII</small><h2>Continuous Control</h2></div>
+              <span class="group-source">P. 128–136</span>
+            </div>
+            <article class="note-row" data-category="continuous-control" data-keywords="deterministic policy gradient ddpg continuous action exploration noise target network">
+              <span class="note-number">13</span><div class="note-row-main"><h3>Deterministic Policy Gradient & DDPG</h3><p>Deterministic Actor · Critic · Exploration Noise · Target Networks</p></div><span class="note-page">P. 128–135</span><button class="note-open" data-open-chapter="ddpg">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="continuous-control" data-keywords="td3 twin delayed deterministic policy gradient twin critics target policy smoothing">
+              <span class="note-number">14</span><div class="note-row-main"><h3>TD3</h3><p>Twin Critics · Delayed Policy Update · Target Policy Smoothing</p></div><span class="note-page">P. 130–136</span><button class="note-open" data-open-chapter="td3">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">IX</span>
+              <div><small>PART IX</small><h2>Proximal Policy Optimization</h2></div>
+              <span class="group-source">P. 137–150</span>
+            </div>
+            <article class="note-row" data-category="ppo" data-keywords="ppo proximal policy optimization gae advantage importance sampling probability ratio clip entropy old new policy">
+              <span class="note-number">15</span><div class="note-row-main"><h3>Proximal Policy Optimization</h3><p>GAE · Importance Sampling · Probability Ratio · Old / New Policy · Clipped Objective · Entropy</p></div><span class="note-page">P. 137–150</span><button class="note-open" data-open-chapter="ppo">Read <span>→</span></button>
+            </article>
+          </section>
+
+          <section class="notes-group notes-group-extension">
+            <div class="notes-group-heading">
+              <span class="group-number">+</span>
+              <div><small>SUPPLEMENTARY EXTENSION</small><h2>Beyond the Original Notebook</h2></div>
+              <span class="group-source">NO ORIGINAL PDF PAGES</span>
+            </div>
+            <article class="note-row note-row-extension" data-category="extension" data-keywords="sac soft actor critic maximum entropy off policy stochastic actor continuous control">
+              <span class="note-number">S</span><div class="note-row-main"><h3>Soft Actor-Critic (SAC)</h3><p>Maximum Entropy · Off-policy Actor-Critic · Stochastic Policy · Twin Q-functions</p></div><span class="note-page">EXTENSION</span><button class="note-open" data-open-chapter="sac">Explore <span>↗</span></button>
+            </article>
+          </section>
+        </div>
+
+
 
           <section class="notes-group">
             <div class="notes-group-heading">
@@ -676,7 +1033,7 @@
 
         <div class="notes-source-note">
           <span>✳</span>
-          Chapter organization is based on the original handwritten notebook. The page ranges refer to the scanned PDF pages.
+          Original chapter groups and page references follow the handwritten notebook. SAC is a separately labeled supplementary extension, not part of the scanned notes.
         </div>
       </section>
 
