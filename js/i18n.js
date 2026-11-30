@@ -675,6 +675,12 @@ const EN_TO_ZH = {
   "Limit policy changes using a KL constraint and a natural-gradient trust-region update.": "利用 KL Constraint 和 Natural Gradient Trust Region Update 限制 Policy 变化。",
   "SOFT ACTOR-CRITIC · P. 162–173": "Soft Actor-Critic · P. 162–173",
   "Balance expected return and entropy with a stochastic Actor and twin Q-functions.": "通过 Stochastic Actor 与 Twin Q-Functions 平衡 Expected Return 和 Entropy。"
+,
+  "RL INSIGHT LAB · CONNECTED KNOWLEDGE MAP": "RL INSIGHT LAB · 强化学习知识地图",
+  "Follow the branches to see how the main ideas and algorithm families connect. Select any star to expand its notes beside the node.": "沿着分支查看核心思想与算法家族之间的联系。点击任意星星，在节点旁展开对应笔记。",
+  "REINFORCEMENT LEARNING · CONCEPTUAL CONNECTIONS": "强化学习 · 概念关联",
+  "From value learning to policy optimization and continuous control.": "从 Value Learning 到 Policy Optimization 与 Continuous Control。",
+  "On smaller screens, scroll horizontally to explore the full map.": "在较小屏幕上，可横向滚动查看完整知识地图。"
 
 };
 
