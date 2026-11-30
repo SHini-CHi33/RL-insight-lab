@@ -88,6 +88,12 @@
           <div class="article-info"><span>POLICY OPTIMIZATION</span><span>TRPO SUPPLEMENT · P. 152–161</span><span>PPO NOTES · P. 137–151</span></div>
           <div class="article-accent-line"></div>
         </header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Deep Q-Network · 深度 Q 网络</strong></a>
+  <div class="chapter-switcher-index"><strong>09 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./sac.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Soft Actor-Critic · 拓展篇</strong></a>
+</nav>
+
 
         <section class="article-section" id="motivation">
           <div class="section-index">01 / MOTIVATION</div>
@@ -188,7 +194,7 @@
         <section class="article-section" id="gae">
           <div class="section-index">09 / GENERALIZED ADVANTAGE ESTIMATION</div>
           <h2>GAE：把不同时间尺度的 TD Error 加权起来</h2>
-          <p>你的手写笔记从 Advantage 开始。对于状态价值 Critic，先定义一步 TD Residual：</p>
+          <p>我的手写笔记从 Advantage 开始。对于状态价值 Critic，先定义一步 TD Residual：</p>
           <div class="trpo-equation">$\delta_t=r_t+\gamma V_{\phi_{\mathrm{old}}}(s_{t+1})-V_{\phi_{\mathrm{old}}}(s_t)$</div>
           <p>把连续多个 TD Residual 累加，可以得到 n-step Advantage 估计：</p>
           <div class="trpo-equation">$\hat A_t^{(n)}=\sum_{l=0}^{n-1}\gamma^l\delta_{t+l}$</div>
@@ -196,7 +202,7 @@
           <div class="trpo-equation"><span class="trpo-equation-label">GENERALIZED ADVANTAGE ESTIMATION</span>$\begin{aligned}\hat A_t^{\mathrm{GAE}(\gamma,\lambda)}&=(1-\lambda)\sum_{n=1}^{\infty}\lambda^{n-1}\hat A_t^{(n)}\\&=\sum_{l=0}^{\infty}(\gamma\lambda)^l\delta_{t+l}\end{aligned}$</div>
           <p>实际 rollout 有限，求和会在终止状态或 rollout 边界处截断，并按 bootstrap 规则处理最后一个状态。</p>
           <div class="trpo-note"><strong>两个端点：</strong>$\lambda=0$ 时只保留一步 TD Residual；$\lambda\to1$ 时更接近使用长时间回报的 Monte Carlo 风格估计。中间取值在 Bias 与 Variance 之间折中。</div>
-          <p>这也解释了你笔记中“把不同 n-step Advantage 加权”的理解：GAE 不是另一个 Critic，而是用一串 TD Residual 构造更平滑的 Advantage Learning Signal。</p>
+          <p>这也对应我在笔记中“把不同 n-step Advantage 加权”的理解：GAE 不是另一个 Critic，而是用一串 TD Residual 构造更平滑的 Advantage Learning Signal。</p>
         </section>
 
         <section class="article-section" id="importance-sampling">
@@ -205,7 +211,7 @@
           <p>一批 rollout 数据由旧策略 $\pi_{\theta_{\mathrm{old}}}$ 采集，但优化时当前参数已经变成 $\theta$。为了评价当前策略对已采样动作的相对偏好，引入 Probability Ratio：</p>
           <div class="trpo-equation">$r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)}$</div>
           <p>$r_t(\theta)>1$ 表示当前策略在状态 $s_t$ 下比旧策略更倾向于动作 $a_t$；小于 1 则表示当前策略降低了该动作的相对概率。这个比率也是 TRPO Surrogate Objective 与 PPO-Clip 的共同基础。</p>
-          <p>你的笔记还特别追问了：为什么 PPO 可以对同一批数据进行多个 Epoch / Mini-batch 更新？做法是，在这一轮更新中固定 Old Policy 作为分母，反复用当前 Policy 计算新的 Ratio；当这批数据用完后，再用更新后的 Policy 重新采样下一批 rollout。</p>
+          <p>我在笔记中还特别追问了：为什么 PPO 可以对同一批数据进行多个 Epoch / Mini-batch 更新？做法是，在这一轮更新中固定 Old Policy 作为分母，反复用当前 Policy 计算新的 Ratio；当这批数据用完后，再用更新后的 Policy 重新采样下一批 rollout。</p>
           <div class="trpo-note"><strong>On-policy 不等于每条数据只能用一次。</strong>PPO 会在有限轮数内复用最近策略采集的数据，但它不依靠长期 Replay Buffer 持续混合很久以前的行为策略数据。因此，使用 Importance Sampling Ratio 本身并不会让 PPO 变成 DDPG、TD3 或 SAC 那样的 Off-policy 算法。</div>
         </section>
 
@@ -270,7 +276,7 @@
 
         <section class="article-section" id="self-check">
           <div class="section-index">15 / SELF CHECK</div>
-          <h2>Check your understanding</h2>
+          <h2>检验本节理解</h2>
           <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>TRPO 为什么约束 KL-Divergence，而不是直接约束参数距离？</h3><button class="answer-toggle" data-answer="policy-answer-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="policy-answer-1" hidden>参数空间中的距离不能直接代表策略分布的变化。TRPO 使用 KL-Divergence 衡量新旧 Policy 的分布差异，并以此定义 Trust Region。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>GAE 中 λ=0 和 λ 接近 1 分别意味着什么？</h3><button class="answer-toggle" data-answer="policy-answer-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="policy-answer-2" hidden>λ=0 只保留一步 TD Residual；λ 越接近 1，估计会整合更长时间范围的信息，更接近 Monte Carlo 风格，但方差通常也会增大。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>PPO 使用 Importance Sampling Ratio，为什么仍然属于 On-policy 方法？</h3><button class="answer-toggle" data-answer="policy-answer-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="policy-answer-3" hidden>Ratio 用于比较当前 Policy 与采集这批 rollout 的 Old Policy。PPO 只在有限轮数内复用最近策略的数据，随后用更新后的策略重新采样，而不是长期依赖旧数据 Replay Buffer。</div></div>
@@ -282,7 +288,13 @@
           <a class="next-placeholder" href="./sac.html">Continue to SAC ↗</a>
         </section>
 
-        <footer class="article-source">
+        
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Deep Q-Network · 深度 Q 网络</strong></a>
+  <div class="chapter-switcher-index"><strong>09 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./sac.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Soft Actor-Critic · 拓展篇</strong></a>
+</nav>
+<footer class="article-source">
           <span>ALGORITHM REFERENCES</span>
           <strong>Policy Optimization: TRPO → PPO</strong>
           <p>PPO sections are organized from the original handwritten notes (P. 137–151); TRPO is retained as the supplementary trust-region foundation (P. 152–161). The chapter follows the original PPO and TRPO papers and the practical algorithm notes below.</p>
