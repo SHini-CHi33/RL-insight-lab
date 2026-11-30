@@ -118,6 +118,12 @@
 
           <div class="article-accent-line"></div>
         </header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./foundations.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Reinforcement Learning Foundations · 强化学习基础</strong></a>
+  <div class="chapter-switcher-index"><strong>02 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./dynamic-programming.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Dynamic Programming · 动态规划</strong></a>
+</nav>
+
 
         <!-- MOTIVATION -->
         <section class="article-section" id="motivation">
@@ -408,7 +414,7 @@
           <h2>Why can value functions be updated recursively?</h2>
 
           <p>
-            在原始笔记第 11、15 页，你使用一个由四个状态构成的循环例子，
+            在原始笔记第 11、15 页，我使用一个由四个状态构成的循环例子，
             展示了 State Value 如何相互依赖。
           </p>
 
@@ -484,7 +490,7 @@
           <p>
             当状态空间有限时，可以把所有状态价值放进一个向量，
             将转移概率整理成状态转移矩阵。
-            这对应你原始笔记第 13–14 页以及第 20–21 页的推导。
+            这对应我的原始笔记第 13–14 页以及第 20–21 页的推导。
           </p>
 
           <h3>6.1 构造向量和矩阵</h3>
@@ -678,7 +684,7 @@
           <h3>7.4 如果 Policy 从来不选择某个动作，它还有 Action Value 吗？</h3>
 
           <p>
-            这是你原始笔记第 24 页提出的问题。
+            这是我在原始笔记第 24 页提出的问题。
             假设当前 Policy 在状态 $s_1$ 下始终选择动作 $a_2$：
           </p>
 
@@ -917,16 +923,20 @@
         <section class="next-chapter">
           <div>
             <span>NEXT CONCEPT</span>
-            <h2>Bellman Optimality Equation</h2>
-            <p>从给定 Policy 的状态价值，进一步理解最优状态价值与最优策略。</p>
+            <h2>Dynamic Programming</h2>
+            <p>从 Bellman 方程出发，进入 Policy Evaluation、Policy Improvement 与 GPI。</p>
           </div>
-          <button class="next-placeholder" type="button" disabled>
-            Coming next
-          </button>
+          <a class="next-placeholder" href="./dynamic-programming.html">Continue ↗</a>
         </section>
 
         <!-- SOURCE -->
-        <footer class="article-source">
+        
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./foundations.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Reinforcement Learning Foundations · 强化学习基础</strong></a>
+  <div class="chapter-switcher-index"><strong>02 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./dynamic-programming.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Dynamic Programming · 动态规划</strong></a>
+</nav>
+<footer class="article-source">
           <span>ORIGINAL SOURCE</span>
           <strong>强化学习笔记.pdf · Pages 11–24</strong>
           <p>
