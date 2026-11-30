@@ -283,9 +283,9 @@
 
                 <button class="map-star star-continuous" type="button" data-map-star="continuous" data-map-title="Continuous Control" data-map-description="Extend policy learning to continuous action spaces. Deterministic Policy Gradient leads to DDPG and TD3, with target networks, twin critics and delayed policy updates." data-map-pages="P. 128–136" data-map-topics="DPG|DDPG|TD3|Deterministic Actor|Twin Critics" data-map-target="ddpg" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Continuous Control</span><span class="map-star-page">P. 128–136</span></button>
 
-                <button class="map-star star-trpo" type="button" data-map-star="trpo" data-map-title="Trust Region Policy Optimization" data-map-description="Constrain each policy update with a KL-divergence trust region. The method uses a surrogate objective, natural-gradient direction, conjugate gradient and line search." data-map-pages="P. 152–161" data-map-topics="Surrogate Objective|KL Constraint|Natural Gradient|Conjugate Gradient|Line Search" data-map-target="trpo" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">TRPO</span><span class="map-star-page">P. 152–161</span></button>
+                <button class="map-star star-trpo" type="button" data-map-star="trpo" data-map-title="Trust Region Policy Optimization" data-map-description="Constrain each policy update with a KL-divergence trust region. The method uses a surrogate objective, natural-gradient direction, conjugate gradient and line search." data-map-pages="P. 152–161" data-map-topics="Surrogate Objective|KL Constraint|Natural Gradient|Conjugate Gradient|Line Search" data-map-target="policy-optimization" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">TRPO</span><span class="map-star-page">P. 152–161</span></button>
 
-                <button class="map-star star-ppo" type="button" data-map-star="ppo" data-map-title="Proximal Policy Optimization" data-map-description="Build on the conservative policy-update idea behind TRPO with a clipped surrogate objective. PPO replaces TRPO's explicit KL-constrained, second-order update with a simpler first-order clipped objective that is easier to use in practice. GAE estimates Advantage, while the probability ratio compares the current Policy with the old Policy." data-map-pages="P. 137–151" data-map-topics="GAE|Importance Sampling|Probability Ratio|PPO-Clip|Entropy" data-map-target="ppo" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">PPO</span><span class="map-star-page">P. 137–151</span></button>
+                <button class="map-star star-ppo" type="button" data-map-star="ppo" data-map-title="Proximal Policy Optimization" data-map-description="Build on the conservative policy-update idea behind TRPO with a clipped surrogate objective. PPO replaces TRPO's explicit KL-constrained, second-order update with a simpler first-order clipped objective that is easier to use in practice. GAE estimates Advantage, while the probability ratio compares the current Policy with the old Policy." data-map-pages="P. 137–151" data-map-topics="GAE|Importance Sampling|Probability Ratio|PPO-Clip|Entropy" data-map-target="policy-optimization" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">PPO</span><span class="map-star-page">P. 137–151</span></button>
 
                 <button class="map-star star-sac" type="button" data-map-star="sac" data-map-title="Soft Actor-Critic" data-map-description="Optimize expected return together with policy entropy. A stochastic Actor, twin Q-functions, target networks and automatic temperature adjustment make SAC an off-policy maximum-entropy method." data-map-pages="P. 162–173" data-map-topics="Maximum Entropy|Stochastic Actor|Twin Q|Replay Buffer|Temperature α" data-map-target="sac" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">SAC</span><span class="map-star-page">P. 162–173</span></button>
 
@@ -344,8 +344,8 @@
             <button class="algorithm-preview" data-open-notes="ddpg">
               <span class="algorithm-id">06</span><span class="algorithm-info"><strong>Continuous Control</strong><small>Deterministic Policy Gradient · DDPG · TD3</small></span><span class="algorithm-type">CONTINUOUS</span><span class="algorithm-arrow">↗</span>
             </button>
-            <button class="algorithm-preview" data-open-notes="ppo">
-              <span class="algorithm-id">07</span><span class="algorithm-info"><strong>Proximal Policy Optimization</strong><small>GAE · Importance Sampling · Clipped Objective</small></span><span class="algorithm-type">PPO</span><span class="algorithm-arrow">↗</span>
+            <button class="algorithm-preview" data-open-notes="policy-optimization">
+              <span class="algorithm-id">07</span><span class="algorithm-info"><strong>Policy Optimization: TRPO → PPO</strong><small>KL Trust Region · GAE · Importance Sampling · PPO-Clip</small></span><span class="algorithm-type">TRPO → PPO</span><span class="algorithm-arrow">↗</span>
             </button>
             <button class="algorithm-preview" data-open-notes="sac">
               <span class="algorithm-id">+</span><span class="algorithm-info"><strong>Soft Actor-Critic</strong><small>Maximum Entropy · Off-policy · Stochastic Actor</small></span><span class="algorithm-type">EXTENSION</span><span class="algorithm-arrow">↗</span>
@@ -469,11 +469,10 @@
             <button class="filter-button" data-note-filter="policy-gradient">Policy Gradient</button>
             <button class="filter-button" data-note-filter="actor-critic">Actor-Critic</button>
             <button class="filter-button" data-note-filter="continuous-control">Continuous Control</button>
-            <button class="filter-button" data-note-filter="ppo">PPO</button>
-            <button class="filter-button" data-note-filter="trust-region">TRPO</button>
+            <button class="filter-button" data-note-filter="policy-optimization">Policy Optimization</button>
             <button class="filter-button" data-note-filter="sac">SAC</button>
           </div>
-          <span class="notes-count" id="notesCount">18 learning chapters</span>
+          <span class="notes-count" id="notesCount">17 learning chapters</span>
         </div>
 
 
@@ -594,33 +593,24 @@
           <section class="notes-group">
             <div class="notes-group-heading">
               <span class="group-number">IX</span>
-              <div><small>PART IX</small><h2>Proximal Policy Optimization</h2></div>
-              <span class="group-source">P. 137–151</span>
+              <div><small>PART IX</small><h2>Policy Optimization: TRPO → PPO</h2></div>
+              <span class="group-source">PPO P. 137–151 · TRPO P. 152–161</span>
             </div>
-            <article class="note-row" data-category="ppo" data-keywords="ppo proximal policy optimization gae advantage importance sampling probability ratio clip entropy old new policy">
-              <span class="note-number">15</span><div class="note-row-main"><h3>Proximal Policy Optimization</h3><p>GAE · Importance Sampling · Probability Ratio · Old / New Policy · Clipped Objective · Entropy</p></div><span class="note-page">P. 137–151</span><button class="note-open" data-open-chapter="ppo">Read <span>→</span></button>
+            <article class="note-row" data-category="policy-optimization" data-keywords="policy optimization trpo trust region policy optimization ppo proximal policy optimization kl divergence surrogate objective natural gradient conjugate gradient line search gae generalized advantage estimation importance sampling probability ratio old new policy clipping clipped objective actor critic entropy">
+              <span class="note-number">15</span><div class="note-row-main"><h3>Policy Optimization: TRPO → PPO</h3><p>TRPO · Surrogate Objective · KL Trust Region · Natural Gradient · Conjugate Gradient · PPO · GAE · Importance Sampling · Probability Ratio · Clipped Objective · Actor-Critic Loss · Entropy</p></div><span class="note-page">PPO P. 137–151 · TRPO P. 152–161</span><button class="note-open" data-open-chapter="policy-optimization">Read <span>→</span></button>
             </article>
           </section>
+
+          
 
           <section class="notes-group">
             <div class="notes-group-heading">
               <span class="group-number">X</span>
-              <div><small>PART X</small><h2>Trust Region Policy Optimization</h2></div>
-              <span class="group-source">P. 152–161</span>
-            </div>
-            <article class="note-row" data-category="trust-region" data-keywords="trpo trust region policy optimization kl divergence surrogate objective natural gradient conjugate gradient line search">
-              <span class="note-number">16</span><div class="note-row-main"><h3>Trust Region Policy Optimization (TRPO)</h3><p>Surrogate Objective · KL Constraint · Natural Gradient · Conjugate Gradient · Backtracking Line Search</p></div><span class="note-page">P. 152–161</span><button class="note-open" data-open-chapter="trpo">Read <span>→</span></button>
-            </article>
-          </section>
-
-          <section class="notes-group">
-            <div class="notes-group-heading">
-              <span class="group-number">XI</span>
-              <div><small>PART XI</small><h2>Off-policy Stochastic Control</h2></div>
+              <div><small>PART X</small><h2>Off-policy Stochastic Control</h2></div>
               <span class="group-source">P. 162–173</span>
             </div>
             <article class="note-row" data-category="sac" data-keywords="sac soft actor critic maximum entropy off policy stochastic actor twin q temperature">
-              <span class="note-number">17</span><div class="note-row-main"><h3>Soft Actor-Critic (SAC)</h3><p>Maximum Entropy · Stochastic Policy · Twin Q-functions · Temperature · Reparameterization</p></div><span class="note-page">P. 162–173</span><button class="note-open" data-open-chapter="sac">Read <span>→</span></button>
+              <span class="note-number">16</span><div class="note-row-main"><h3>Soft Actor-Critic (SAC)</h3><p>Maximum Entropy · Stochastic Policy · Twin Q-functions · Temperature · Reparameterization</p></div><span class="note-page">P. 162–173</span><button class="note-open" data-open-chapter="sac">Read <span>→</span></button>
             </article>
           </section>
         </div>
