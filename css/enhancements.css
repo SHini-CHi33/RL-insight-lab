@@ -575,3 +575,39 @@ body.dark .learning-path-arrow {color:#d5b27b}
   .learning-path-number {width:36px;height:36px;font-size:17px}
   .learning-path-content strong {font-size:13px}
 }
+
+/* SOURCE-GROUNDED INTERACTIVE EXPERIMENTS */
+.lab-method-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:13px;padding:14px 15px;margin-bottom:13px;border:1px solid #ece3d5;border-radius:8px;background:#fcfaf5}
+.lab-method-toolbar.compact{margin-top:-3px;background:#fffdf9}.lab-method-control{display:flex;min-width:0;flex-direction:column;gap:8px}
+.lab-method-control label,.lab-top-select{display:flex;justify-content:space-between;gap:8px;color:#6f6a60;font-size:10px;font-weight:700}
+.lab-method-control output{color:#9d7041;font-variant-numeric:tabular-nums}.lab-method-control input[type=range]{width:100%;accent-color:#c58b4d}
+.lab-method-toolbar select,.lab-select-control select{width:100%;min-height:34px;padding:6px 9px;border:1px solid #e5d8c4;border-radius:5px;background:#fff;color:#454b50;font-size:11px}
+.lab-top-select{display:flex;min-width:0;flex-direction:column;gap:7px}.lab-method-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+.lab-action-button{padding:8px 11px;border:1px solid #d9c8ad;border-radius:5px;background:#fffaf1;color:#76552e;font-size:9px;font-weight:800}
+.lab-action-button.primary{border-color:#b17a40;background:#b17a40;color:#fff}.lab-action-button.subtle{border-color:#e8e0d4;background:transparent;color:#7d776c}
+.gridworld-lab-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:15px}
+.gridworld-board-wrap,.gridworld-readout{padding:14px;border:1px solid #ece3d5;border-radius:8px;background:#fffdf8}
+.gridworld-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;max-width:470px;margin:0 auto}
+.grid-cell{display:flex;min-height:76px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #e8dfd1;border-radius:6px;background:#f7f2e9;color:#5d625f}
+.grid-cell .gw-coord{color:#a6a092;font-size:8px}.grid-cell .gw-value{font:600 17px Georgia,serif}.grid-cell .gw-action{color:#b07b43;font-size:18px;line-height:1}
+.grid-cell.goal{border-color:#9eb99b;background:#edf5e9;color:#416c4f}.grid-cell.pit{border-color:#d6a5a0;background:#faeeec;color:#9b5049}
+.grid-cell.wall{border-color:#6b6e70;background:repeating-linear-gradient(135deg,#626a6f,#626a6f 5px,#7b8388 5px,#7b8388 10px);color:#fff}
+.gridworld-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:13px;margin-top:12px;color:#817b70;font-size:9px}
+.lab-stat-row{display:flex;justify-content:space-between;gap:9px;padding:10px 0;border-bottom:1px solid #eee7dc;color:#817a6d;font-size:10px}.lab-stat-row strong{color:#414b50}
+.lab-insight-text{margin:14px 0 0;color:#66675f;font-size:11px;line-height:1.8}.lab-equation-note{padding:13px 15px;margin-top:13px;border-left:3px solid #c18c4f;border-radius:0 6px 6px 0;background:#faf4e9;color:#655d51;font-size:11px;line-height:1.8}
+.lab-footnote{margin:11px 2px 0;color:#8b8477;font-size:9px;line-height:1.7}.lab-comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lab-compare-card{min-width:0;padding:15px;border:1px solid #e8e0d4;border-radius:8px;background:#fffdf8}.lab-compare-kicker{display:block;margin-bottom:7px;color:#a27d4e;font-size:8px;font-weight:850;letter-spacing:.8px}
+.lab-compare-card h3{margin:0 0 5px;color:#39454b;font:600 18px Georgia,serif;overflow-wrap:anywhere}.lab-compare-card p{margin:0;color:#827c70;font-size:10px;line-height:1.7}
+.lab-compare-result{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:10px;margin-top:10px;border-top:1px solid #eee6d9;color:#847d70;font-size:9px}.lab-compare-result strong{color:#4a6651;font:600 17px Georgia,serif}
+.lab-select-control{display:flex;min-width:0;flex-direction:column;gap:7px;color:#6f6a60;font-size:10px;font-weight:700}
+.lab-q-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:13px 15px;margin:0 0 13px;border:1px solid #ece3d5;border-radius:8px;background:#fcfaf5}
+.gae-delta-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.lab-gae-visual{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.gae-term{flex:1 1 110px;padding:9px;border:1px solid #e8e0d4;border-radius:6px;background:#fffdf8;text-align:center}.gae-term span{display:block;color:#938a7a;font-size:8px}.gae-term strong{display:block;margin-top:4px;color:#43575e;font:600 15px Georgia,serif}
+.lab-ppo-objective{display:flex;flex-direction:column;gap:5px;padding:17px;margin-top:13px;border:1px solid #e7d8c2;border-radius:8px;background:#faf4e9}.lab-ppo-objective span{color:#a17a4c;font-size:8px;font-weight:850;letter-spacing:.8px}.lab-ppo-objective strong{color:#3c4e52;font:600 22px Georgia,serif}.lab-ppo-objective small{color:#7b7468;font-size:10px}
+body.dark .lab-method-toolbar,body.dark .lab-method-toolbar.compact,body.dark .gridworld-board-wrap,body.dark .gridworld-readout,body.dark .lab-compare-card,body.dark .gae-term{border-color:var(--line);background:#2c2e2d;color:#d9d2c6}
+body.dark .lab-method-control label,body.dark .lab-select-control,body.dark .lab-compare-card p,body.dark .lab-stat-row,body.dark .lab-insight-text{color:#c0b9ad}
+body.dark .lab-stat-row strong,body.dark .lab-compare-card h3,body.dark .gae-term strong,body.dark .lab-ppo-objective strong{color:#e7d6b8}
+body.dark .lab-method-toolbar select,body.dark .lab-select-control select{border-color:#5b5549;background:#222726;color:#e5dfd4}
+body.dark .lab-equation-note,body.dark .lab-ppo-objective{border-color:#695840;background:#332f27;color:#d9cbb4}
+@media(max-width:780px){.lab-method-toolbar{grid-template-columns:1fr 1fr}.lab-method-actions{grid-column:1/-1;justify-content:flex-start}.gridworld-lab-layout{grid-template-columns:1fr}.gridworld-board{max-width:400px}.grid-cell{min-height:62px}.gae-delta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.lab-method-toolbar{grid-template-columns:1fr}.lab-comparison-grid{grid-template-columns:1fr}.lab-q-grid,.gae-delta-grid{grid-template-columns:1fr 1fr}.lab-method-actions{grid-column:auto}.grid-cell{min-height:54px}.grid-cell .gw-value{font-size:14px}}
