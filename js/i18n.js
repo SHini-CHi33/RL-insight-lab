@@ -676,6 +676,8 @@ const EN_TO_ZH = {
   "SOFT ACTOR-CRITIC · P. 162–173": "Soft Actor-Critic · P. 162–173",
   "Balance expected return and entropy with a stochastic Actor and twin Q-functions.": "通过 Stochastic Actor 与 Twin Q-Functions 平衡 Expected Return 和 Entropy。"
 ,
+  "TRPO P. 152–161 · PPO P. 137–151": "TRPO 补充笔记 P. 152–161 · PPO 手写笔记 P. 137–151",
+  "TRPO supplement 152–161 · PPO notes 137–151": "TRPO 补充内容 152–161 · PPO 手写笔记 137–151",
   "Policy Optimization": "策略优化",
   "Policy Optimization: TRPO → PPO": "策略优化：TRPO → PPO",
   "PART IX · POLICY OPTIMIZATION": "第九部分 · Policy Optimization",
