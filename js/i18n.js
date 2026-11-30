@@ -2,6 +2,11 @@ const LANGUAGE_KEY = "rl-insight-lab-language";
 
 const EN_TO_ZH = {
   "RL Insight Lab | Reinforcement Learning Notebook": "RL Insight Lab | 强化学习学习笔记",
+  "GUIDING THE LEARNING PATH": "指引学习路径",
+  "POLARIS · NORTH STAR": "北极星 · 指引方向",
+  "Each stage builds on the previous ideas, from defining value to optimizing modern policies.": "每个阶段都建立在前一阶段的基础上，从价值定义逐步走向现代 Policy 优化。",
+  "Follow the learning sequence": "沿着学习路径逐步深入",
+  "THE CURRICULUM · CHAPTERS 01–11": "课程结构 · 第 01–11 章",
   "P. 162–173": "第 162–173 页",
   "P. 152–161": "第 152–161 页",
   "P. 137–151": "第 137–151 页",
