@@ -457,3 +457,6 @@ body.dark .rl-map-side-labels text,body.dark .rl-map-footer { fill:#a99e8e; }
 /* Numbered chapters 10 and 11 */
 .timeline-marker.marker-olive { background:#e9efe5;color:#6b8167; }
 .timeline-marker.marker-rust { background:#f3e8df;color:#ad7755; }
+
+.map-node-ppo rect { fill:#f7eeed;stroke:#d9b9b3; }
+body.dark .map-node-ppo rect { fill:#433636;stroke:#86615d; }
