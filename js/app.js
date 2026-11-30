@@ -196,12 +196,13 @@ document.querySelectorAll("[data-open-page]").forEach((button) => {
 })
 
 // --------------------------------------------------
-// INTERACTIVE STAR MAP
+// INTERACTIVE STAR MAP · INLINE NODE DETAILS
 // --------------------------------------------------
 
 const starMap = document.getElementById("rlStarMap");
 
 if (starMap) {
+  const stage = starMap.querySelector(".star-map-stage");
   const starButtons = Array.from(starMap.querySelectorAll("[data-map-star]"));
   const detail = document.getElementById("rlStarDetail");
   const detailKicker = document.getElementById("rlStarDetailKicker");
@@ -209,36 +210,94 @@ if (starMap) {
   const detailDescription = document.getElementById("rlStarDetailDescription");
   const detailTopics = document.getElementById("rlStarDetailTopics");
   const detailPages = document.getElementById("rlStarDetailPages");
+  const detailClose = document.getElementById("rlStarDetailClose");
   const openChapterButton = document.getElementById("rlMapOpenChapter");
+  let selectedStar = null;
+
+  function closeStarDetail() {
+    selectedStar = null;
+    detail?.setAttribute("hidden", "");
+    detail?.classList.remove("is-visible");
+    starButtons.forEach((item) => {
+      item.classList.remove("is-selected");
+      item.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function positionStarDetail(star) {
+    if (!stage || !detail || !star) return;
+
+    const stageRect = stage.getBoundingClientRect();
+    const starRect = star.getBoundingClientRect();
+    const panelWidth = detail.offsetWidth;
+    const panelHeight = detail.offsetHeight;
+    const centerX = starRect.left - stageRect.left + starRect.width / 2;
+    const left = Math.max(12, Math.min(stage.clientWidth - panelWidth - 12, centerX - panelWidth / 2));
+
+    let top = starRect.bottom - stageRect.top + 8;
+    if (top + panelHeight > stage.clientHeight - 10) {
+      top = starRect.top - stageRect.top - panelHeight - 8;
+    }
+    top = Math.max(12, Math.min(stage.clientHeight - panelHeight - 12, top));
+
+    detail.style.left = left + "px";
+    detail.style.top = top + "px";
+  }
+
+  function openStarDetail(star) {
+    if (!detail || !stage) return;
+
+    selectedStar = star;
+    starButtons.forEach((item) => {
+      const active = item === star;
+      item.classList.toggle("is-selected", active);
+      item.setAttribute("aria-expanded", active ? "true" : "false");
+    });
+
+    if (detailKicker) detailKicker.textContent = "KNOWLEDGE NODE";
+    if (detailTitle) detailTitle.textContent = star.dataset.mapTitle || star.querySelector(".map-star-title")?.textContent || "";
+    if (detailDescription) detailDescription.textContent = star.dataset.mapDescription || "";
+    if (detailPages) detailPages.textContent = star.dataset.mapPages || "";
+    if (detailTopics) {
+      detailTopics.replaceChildren();
+      (star.dataset.mapTopics || "").split("|").filter(Boolean).forEach((topic) => {
+        const tag = document.createElement("span");
+        tag.textContent = topic;
+        detailTopics.appendChild(tag);
+      });
+    }
+    if (openChapterButton) openChapterButton.dataset.openNotes = star.dataset.mapTarget || "foundations";
+
+    detail.style.setProperty("--detail-accent", getComputedStyle(star).getPropertyValue("--star-color").trim() || "#e7c27f");
+    detail.hidden = false;
+    detail.classList.remove("is-visible");
+    positionStarDetail(star);
+    requestAnimationFrame(() => detail.classList.add("is-visible"));
+  }
 
   starButtons.forEach((star) => {
     star.addEventListener("click", () => {
-      starButtons.forEach((item) => {
-        const active = item === star;
-        item.classList.toggle("is-selected", active);
-        item.setAttribute("aria-expanded", active ? "true" : "false");
-      });
-      if (detailKicker) detailKicker.textContent = "KNOWLEDGE NODE";
-      if (detailTitle) detailTitle.textContent = star.dataset.mapTitle || star.querySelector(".map-star-title")?.textContent || "";
-      if (detailDescription) detailDescription.textContent = star.dataset.mapDescription || "";
-      if (detailPages) detailPages.textContent = star.dataset.mapPages || "";
-      if (detailTopics) {
-        detailTopics.replaceChildren();
-        (star.dataset.mapTopics || "").split("|").filter(Boolean).forEach((topic) => {
-          const tag = document.createElement("span");
-          tag.textContent = topic;
-          detailTopics.appendChild(tag);
-        });
-      }
-      if (openChapterButton) {
-        openChapterButton.dataset.openNotes = star.dataset.mapTarget || "foundations";
-        openChapterButton.hidden = false;
-      }
-      if (detail) {
-        detail.classList.add("is-open");
-        detail.dataset.selected = star.dataset.mapStar || "";
+      if (selectedStar === star) {
+        closeStarDetail();
+      } else {
+        openStarDetail(star);
       }
     });
+  });
+
+  detailClose?.addEventListener("click", closeStarDetail);
+
+  stage?.addEventListener("click", (event) => {
+    if (event.target.closest(".map-star") || event.target.closest(".star-inline-detail")) return;
+    closeStarDetail();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && selectedStar) closeStarDetail();
+  });
+
+  window.addEventListener("resize", () => {
+    if (selectedStar) positionStarDetail(selectedStar);
   });
 }
 
