@@ -1,6 +1,17 @@
 const LANGUAGE_KEY = "rl-insight-lab-language";
 
 const EN_TO_ZH = {
+  "MC waits for the complete sampled suffix (": "MC 等待完整采样回报（",
+  "). TD(0) bootstraps after one transition (": "）。TD(0) 在一次状态转移后就进行自举（",
+  ").": "）。",
+  "Online Q selects action": "Online Q 选择动作",
+  ". Double DQN evaluates that action with Target Q; vanilla DQN takes the maximum Target Q directly.": "。Double DQN 使用 Target Q 评估选中的动作；Vanilla DQN 则直接取 Target Q 中的最大值。",
+  "Positive Advantage ·": "正 Advantage ·",
+  "Negative Advantage ·": "负 Advantage ·",
+  "CLIPPED SURROGATE OBJECTIVE": "截断后的替代目标函数",
+  "CONSERVATIVE UPDATE": "保守更新",
+  "rₜ(θ) · Âₜ =": "rₜ(θ) · Âₜ =",
+  "clip(rₜ, 1−ε, 1+ε) · Âₜ =": "clip(rₜ, 1−ε, 1+ε) · Âₜ =",
   "Value Iteration · Policy Iteration · GPI": "价值迭代 · 策略迭代 · 广义策略迭代",
   "GridWorld · Value Iteration & Policy Iteration": "GridWorld · 价值迭代与策略迭代",
   "Compare Bellman backups with Policy Evaluation and Improvement.": "比较 Bellman 备份，以及策略评估与策略改进。",
