@@ -1,6 +1,10 @@
 const LANGUAGE_KEY = "rl-insight-lab-language";
 
 const EN_TO_ZH = {
+  ", PPO-Clip caps the gain from further increasing the probability of that action. When": "时，PPO-Clip 会限制继续提高该动作概率所能获得的目标收益。当",
+  ", PPO-Clip caps the gain from reducing its probability too far.": "时，PPO-Clip 会限制过度降低该动作概率所能获得的目标收益。",
+  "Positive Advantage clipped objective curve": "正 Advantage 的截断目标函数曲线",
+  "Negative Advantage clipped objective curve": "负 Advantage 的截断目标函数曲线",
   "MC waits for the complete sampled suffix (": "MC 等待完整采样回报（",
   "). TD(0) bootstraps after one transition (": "）。TD(0) 在一次状态转移后就进行自举（",
   ").": "）。",
@@ -102,7 +106,6 @@ const EN_TO_ZH = {
   "CONSERVATIVE UPDATE · 保守更新": "保守更新 · CONSERVATIVE UPDATE",
   "PPO-Clip limits the improvement credited to an overly large probability increase when": "当",
   ", and limits the gain from an overly large probability decrease when": "，PPO-Clip 会限制过度提高动作概率所能带来的目标收益；当",
-  ".": "。",
   "Important:": "重要提示：",
   "clipping limits the surrogate objective; it does not hard-project every probability ratio into the interval and does not guarantee a small KL-Divergence.": "Clip 限制的是 Surrogate Objective，而不是把每个 Probability Ratio 硬投影到区间内，也不能保证 KL-Divergence 一定很小。",
   "The shaded band is the ratio interval": "阴影区域表示概率比率区间",
