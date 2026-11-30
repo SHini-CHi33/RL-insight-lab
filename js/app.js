@@ -103,7 +103,7 @@ const CHAPTERS = {
     title: "Proximal Policy Optimization",
     category: "PART IX · PROXIMAL POLICY OPTIMIZATION",
     description: "Generalized Advantage Estimation, Importance Sampling, Probability Ratio, Old / New Policy and PPO-Clip.",
-    pages: "ORIGINAL NOTES · PAGES 137–150",
+    pages: "ORIGINAL NOTES · PAGES 137–151",
   },
   sac: {
     title: "Soft Actor-Critic",
