@@ -60,29 +60,29 @@
           <div class="section-index">01 / MOTIVATION</div>
           <h2>Bellman Equation 告诉我们如何评估，DP 进一步告诉我们如何优化</h2>
           
-      <p>Bellman Expectation Equation 给定一个 Policy $\\pi$，可以描述它对应的 State Value。Dynamic Programming（DP）进一步利用已知的 Environment Model，反复执行 Value Update 与 Policy Update，寻找更好的策略。</p>
-      <div class="equation-card equation-primary">$$V^\\pi=T^\\pi V^\\pi,\\qquad V^*=T^*V^*$$</div>
-      <p>这里 $T^\\pi$ 是固定 Policy 下的 Bellman Expectation Operator；$T^*$ 是 Bellman Optimality Operator。二者解决的问题不同：前者评价一个给定 Policy，后者直接朝最优 Value 推进。</p>
+      <p>Bellman Expectation Equation 给定一个 Policy $\pi$，可以描述它对应的 State Value。Dynamic Programming（DP）进一步利用已知的 Environment Model，反复执行 Value Update 与 Policy Update，寻找更好的策略。</p>
+      <div class="equation-card equation-primary">$$V^\pi=T^\pi V^\pi,\qquad V^*=T^*V^*$$</div>
+      <p>这里 $T^\pi$ 是固定 Policy 下的 Bellman Expectation Operator；$T^*$ 是 Bellman Optimality Operator。二者解决的问题不同：前者评价一个给定 Policy，后者直接朝最优 Value 推进。</p>
         </section>
 
         <section class="article-section" id="evaluation">
           <div class="section-index">02 / POLICY EVALUATION</div>
           <h2>Policy Evaluation：给定 π，求它到底有多好</h2>
           
-      <p>固定 Policy $\\pi$，其 Bellman Expectation Equation 为：</p>
-      <div class="equation-card equation-primary">$$V^\\pi(s)=\\sum_a\\pi(a\\mid s)\\sum_{s'}p(s'\\mid s,a)\\left[r(s,a,s')+\\gamma V^\\pi(s')\\right]$$</div>
-      <p>因为右侧仍包含未知的 $V^\\pi$，所以可以从一个初始值 $V_0$ 出发，反复做同步更新：</p>
-      <div class="equation-card">$$V_{k+1}=T^\\pi V_k$$</div>
-      <p>在有限 MDP、$\\gamma<1$ 等标准条件下，反复应用这个收缩算子会收敛到唯一固定点 $V^\\pi$。你的笔记用一个小 GridWorld 手工计算不同 State 的 Value，正是在做这件事。</p>
+      <p>固定 Policy $\pi$，其 Bellman Expectation Equation 为：</p>
+      <div class="equation-card equation-primary">$$V^\pi(s)=\sum_a\pi(a\mid s)\sum_{s'}p(s'\mid s,a)\left[r(s,a,s')+\gamma V^\pi(s')\right]$$</div>
+      <p>因为右侧仍包含未知的 $V^\pi$，所以可以从一个初始值 $V_0$ 出发，反复做同步更新：</p>
+      <div class="equation-card">$$V_{k+1}=T^\pi V_k$$</div>
+      <p>在有限 MDP、$\gamma<1$ 等标准条件下，反复应用这个收缩算子会收敛到唯一固定点 $V^\pi$。你的笔记用一个小 GridWorld 手工计算不同 State 的 Value，正是在做这件事。</p>
         </section>
 
         <section class="article-section" id="qvalues">
           <div class="section-index">03 / ACTION VALUE</div>
           <h2>从 State Value 计算每个 Action 的价值</h2>
           
-      <p>得到 $V^\\pi$ 后，可以计算某个 State 下每个 Action 的预期回报：</p>
-      <div class="equation-card equation-primary">$$Q^\\pi(s,a)=\\sum_{s'}p(s'\\mid s,a)\\left[r(s,a,s')+\\gamma V^\\pi(s')\\right]$$</div>
-      <p>这一步很关键：Policy Improvement 不能只比较一个 State 的 Value，因为同一个 State 下不同 Action 可能导致不同 Next State。我们需要比较各个 Action 的 $Q^\\pi(s,a)$，再选择价值更高的动作。</p>
+      <p>得到 $V^\pi$ 后，可以计算某个 State 下每个 Action 的预期回报：</p>
+      <div class="equation-card equation-primary">$$Q^\pi(s,a)=\sum_{s'}p(s'\mid s,a)\left[r(s,a,s')+\gamma V^\pi(s')\right]$$</div>
+      <p>这一步很关键：Policy Improvement 不能只比较一个 State 的 Value，因为同一个 State 下不同 Action 可能导致不同 Next State。我们需要比较各个 Action 的 $Q^\pi(s,a)$，再选择价值更高的动作。</p>
       <p>如果多个 Action 的 Q 值并列最大，那么它们都是 greedy action；任意选择其中一个可以得到 deterministic greedy Policy，也可以在这些最优动作之间随机分配概率。</p>
         </section>
 
@@ -90,10 +90,10 @@
           <div class="section-index">04 / POLICY IMPROVEMENT</div>
           <h2>Policy Improvement：根据 Q 值改进当前策略</h2>
           
-      <p>根据当前 $V^\\pi$ 计算 Q 值后，构造新的 greedy Policy：</p>
-      <div class="equation-card equation-primary">$$\\pi'(s)\\in\\arg\\max_a Q^\\pi(s,a)$$</div>
+      <p>根据当前 $V^\pi$ 计算 Q 值后，构造新的 greedy Policy：</p>
+      <div class="equation-card equation-primary">$$\pi'(s)\in\arg\max_a Q^\pi(s,a)$$</div>
       <p>Policy Improvement Theorem 保证，新策略不会比旧策略差：</p>
-      <div class="equation-card">$$V^{\\pi'}(s)\\geq V^\\pi(s),\\qquad \\forall s$$</div>
+      <div class="equation-card">$$V^{\pi'}(s)\geq V^\pi(s),\qquad \forall s$$</div>
       <p>直觉上，在每个 State 选择当前估计下最有价值的 Action，会使策略变好或保持不变。如果所有 State 的 greedy action 都没有改变，策略已经满足相应的 Bellman Optimality 条件。</p>
       <div class="derivation-note"><strong>注意 tie case。</strong><p>若两个 Action 的 Q 值并列最大，策略可以任选其一，也可以在并列动作间分配概率。因此，最优 Policy 不一定唯一；唯一的是标准折扣 MDP 下的最优 State Value Function。</p></div>
         </section>
@@ -103,8 +103,8 @@
           <h2>Policy Iteration：先评估，再改进，循环往复</h2>
           
       <p>Policy Iteration 交替执行两个步骤：</p>
-      <div class="equation-card equation-primary">$$\\underbrace{\\pi_k\\xrightarrow{\\mathrm{Policy\\ Evaluation}}V^{\\pi_k}}_{\\mathrm{PE}}\\xrightarrow{\\mathrm{Policy\\ Improvement}}\\pi_{k+1}$$</div>
-      <ol><li>Policy Evaluation：固定 $\\pi_k$，计算或近似求出 $V^{\\pi_k}$。</li><li>Policy Improvement：根据 $V^{\\pi_k}$ 推导 $Q^{\\pi_k}$，再进行 greedy policy update。</li><li>如果 Policy 不再变化，则停止；否则继续下一轮。</li></ol>
+      <div class="equation-card equation-primary">$$\underbrace{\pi_k\xrightarrow{\mathrm{Policy\ Evaluation}}V^{\pi_k}}_{\mathrm{PE}}\xrightarrow{\mathrm{Policy\ Improvement}}\pi_{k+1}$$</div>
+      <ol><li>Policy Evaluation：固定 $\pi_k$，计算或近似求出 $V^{\pi_k}$。</li><li>Policy Improvement：根据 $V^{\pi_k}$ 推导 $Q^{\pi_k}$，再进行 greedy policy update。</li><li>如果 Policy 不再变化，则停止；否则继续下一轮。</li></ol>
       <p>在笔记的 GridWorld 演算中，你先从一个初始 Policy 出发，算出各个 State 的 Value，再逐个 State 比较 Action，得到新的箭头方向。这正是 PE → PI 的过程。</p>
         </section>
 
@@ -113,9 +113,9 @@
           <h2>Value Iteration：把 Policy Evaluation 与 Improvement 合并</h2>
           
       <p>完整 Policy Iteration 可能在每次 Policy Improvement 前都把当前 Value 评估得很精确。Value Iteration 则直接使用 Bellman Optimality Backup：</p>
-      <div class="equation-card equation-primary">$$V_{k+1}(s)=\\max_a\\sum_{s'}p(s'\\mid s,a)\\left[r(s,a,s')+\\gamma V_k(s')\\right]$$</div>
+      <div class="equation-card equation-primary">$$V_{k+1}(s)=\max_a\sum_{s'}p(s'\mid s,a)\left[r(s,a,s')+\gamma V_k(s')\right]$$</div>
       <p>每次更新都对 Action 做 max，因此它不需要先得到某个固定 Policy 的完整 Value 再改进 Policy。收敛后，可以根据最终 $V^*$ 提取 greedy Policy：</p>
-      <div class="equation-card">$$\\pi^*(s)\\in\\arg\\max_a\\sum_{s'}p(s'\\mid s,a)\\left[r(s,a,s')+\\gamma V^*(s')\\right]$$</div>
+      <div class="equation-card">$$\pi^*(s)\in\arg\max_a\sum_{s'}p(s'\mid s,a)\left[r(s,a,s')+\gamma V^*(s')\right]$$</div>
       <p>Value Iteration 的每一轮可以理解为：用当前 Value 估计，向最优 Bellman Fixed Point 推进一步。</p>
         </section>
 
@@ -124,7 +124,7 @@
           <h2>GPI：Evaluation 与 Improvement 不必完全轮流进行</h2>
           
       <p>Policy Iteration 与 Value Iteration 看起来不同，但都可以放进 Generalized Policy Iteration（GPI）框架：Policy Evaluation 让 Value 更准确地评价当前 Policy；Policy Improvement 让 Policy 更符合当前 Value 所认为的最优动作。</p>
-      <div class="equation-card">$$\\text{Policy Evaluation}\\rightleftarrows\\text{Policy Improvement}$$</div>
+      <div class="equation-card">$$\text{Policy Evaluation}\rightleftarrows\text{Policy Improvement}$$</div>
       <p>二者可以交替，也可以同时推进。Truncated Policy Iteration 则是在没有把 Policy Evaluation 做到完全收敛时，就执行一次 Policy Improvement。Value Iteration 可以看成极端情形：每轮只进行一次 Optimality Backup。</p>
       <div class="understanding-card"><div class="understanding-heading"><span class="understanding-star">✳</span><span>MY UNDERSTANDING · PDF P. 38–40</span></div><h3>算法形式不同，但都在协调“估值”与“改策略”。</h3><p>这就是 GPI 的统一视角。真正需要关注的不是算法名字，而是 Value 估计与 Policy 改进如何互相推动、何时停止，以及更新成本与收敛速度之间如何权衡。</p></div>
         </section>
@@ -133,8 +133,8 @@
           <div class="section-index">08 / CONVERGENCE & MODELING</div>
           <h2>收敛、建模与实验中需要留意的细节</h2>
           
-      <p>对于有限状态、有限动作、折扣因子 $0\\leq\\gamma<1$ 的标准 MDP，Bellman Optimality Operator 是收缩映射：</p>
-      <div class="equation-card">$$\\|T^*V-T^*U\\|_\\infty\\leq\\gamma\\|V-U\\|_\\infty$$</div>
+      <p>对于有限状态、有限动作、折扣因子 $0\leq\gamma<1$ 的标准 MDP，Bellman Optimality Operator 是收缩映射：</p>
+      <div class="equation-card">$$\|T^*V-T^*U\|_\infty\leq\gamma\|V-U\|_\infty$$</div>
       <p>因此 Value Iteration 会收敛到唯一 $V^*$。Policy Iteration 在标准条件下也会在有限次 Policy Improvement 后达到最优策略（若采用精确评估与稳定的 tie-breaking）。</p>
       <p>但“收敛”与“策略是否符合任务设计”是两件事。Reward、障碍物转移和 Terminal State 的定义一旦改变，得到的最优策略也可能改变。实验前应先检查 MDP 是否表达了真实目标。</p>
         </section>
