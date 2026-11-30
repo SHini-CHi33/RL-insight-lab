@@ -351,8 +351,9 @@ body.dark .profile-chinese-name {
 
 
 
+
 /* ==========================================
-   KNOWLEDGE MAP — SVG FLOW DIAGRAM
+   KNOWLEDGE MAP — POLARIS / NORTH STAR PREVIEW
 ========================================== */
 .roadmap-section { padding-top: 12px; }
 .roadmap-heading { align-items: center; }
@@ -362,101 +363,109 @@ body.dark .profile-chinese-name {
   font:700 12px/1.45 Georgia,"Times New Roman",serif;text-align:center;transform:rotate(7deg);
 }
 .rl-map-shell {
-  border:1px solid #e8dfd1;border-radius:12px;background:#fffdf8;
-  box-shadow:0 8px 22px rgba(75,60,38,.045);overflow:hidden;
+  border:1px solid #243a56;border-radius:12px;
+  background:radial-gradient(ellipse at 88% 9%,#173457 0,#0b1a31 42%,#071326 100%);
+  box-shadow:0 13px 35px rgba(16,35,59,.18),inset 0 0 0 1px rgba(189,213,238,.045);
+  overflow:hidden;
 }
 .rl-map-caption {
   display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:12px 17px;border-bottom:1px solid #eee6db;color:#988c7a;
-  font-size:7px;font-weight:850;letter-spacing:.8px;
+  padding:12px 17px;border-bottom:1px solid rgba(160,190,224,.16);
+  color:#8fa5bf;font-size:7px;font-weight:850;letter-spacing:.8px;
 }
-.rl-map-caption span:first-child { display:flex;align-items:center;gap:7px;color:#a47949; }
-.map-caption-dot { width:7px;height:7px;border-radius:50%;background:#bf905b; }
+.rl-map-caption span:first-child { display:flex;align-items:center;gap:7px;color:#e5c58f; }
+.map-caption-dot { width:7px;height:7px;border-radius:50%;background:#f3ca82;box-shadow:0 0 8px #f3ca82; }
 .rl-map-scroll { overflow-x:auto;overscroll-behavior-x:contain; }
 .rl-knowledge-map { display:block;width:100%;min-width:860px;height:auto; }
-.rl-map-connectors path { vector-effect:non-scaling-stroke; }
-.rl-map-side-labels text {
-  fill:#a19481;font-size:9px;font-weight:800;letter-spacing:1px;text-anchor:middle;
+.rl-map-connectors path {
+  vector-effect:non-scaling-stroke;
+  stroke:#6685a8;
+  filter:drop-shadow(0 0 2px rgba(115,170,220,.28));
+  transition:stroke .25s ease,filter .25s ease;
 }
-.rl-map-node { cursor:pointer;outline:none; }
+.rl-map-side-labels text {
+  fill:#8da7c5;font-size:9px;font-weight:800;letter-spacing:1px;text-anchor:middle;
+}
+.rl-map-starfield .star-orbit {
+  fill:none;stroke:#5e7fa3;stroke-width:1;stroke-dasharray:3 7;opacity:.26;
+}
+.rl-map-starfield .star-orbit-inner { stroke:#e0bd86;stroke-dasharray:1 6;opacity:.24; }
+.background-stars { fill:#aac5e4;opacity:.62; }
+.background-sparkles { fill:#e7c58c;opacity:.5; }
+.polaris-halo {
+  fill:#e9c98c;fill-opacity:.04;stroke:#e9c98c;stroke-opacity:.22;stroke-width:1.2;
+}
+.polaris-rays {
+  fill:#eacb91;fill-opacity:.13;stroke:#f2d8a9;stroke-width:1.25;
+  filter:url(#rlStarGlow);
+  transform-origin:center;animation:polarisRotate 45s linear infinite;
+}
+.polaris-core { fill:#f4d79e;fill-opacity:.88;filter:url(#rlStarGlow); }
+.polaris-center { fill:#fff9e9;filter:url(#rlStarGlow); }
+.polaris-label { fill:#f0d6a5;font-size:9px;font-weight:850;letter-spacing:1.3px; }
+.polaris-coordinates { fill:#8ba5c3;font-size:7px;font-weight:700;letter-spacing:.7px; }
+@keyframes polarisRotate { to { transform:rotate(360deg); } }
+.rl-map-node { cursor:pointer;outline:none;transition:filter .2s ease; }
 .rl-map-node rect {
-  fill:#fffaf2;stroke:#e3d5c0;stroke-width:1.5;
-  transition:fill .18s ease,stroke .18s ease,stroke-width .18s ease;
+  fill:#172c47;stroke:#5a7391;stroke-width:1.15;
+  transition:fill .22s ease,stroke .22s ease,stroke-width .22s ease;
   vector-effect:non-scaling-stroke;
 }
+.rl-map-node:hover,.rl-map-node:focus { filter:drop-shadow(0 0 9px rgba(239,199,131,.58)); }
 .rl-map-node:hover rect,.rl-map-node:focus rect {
-  fill:#fff0d9;stroke:#bd8e58;stroke-width:2.4;
+  fill:#294766;stroke:#f0cf93;stroke-width:2.3;
 }
-.rl-map-node:focus-visible rect { stroke:#8f6840;stroke-width:3; }
+.rl-map-node:focus-visible rect { stroke:#fff1cc;stroke-width:3; }
 .rl-map-node text { pointer-events:none;font-family:Inter,Arial,sans-serif; }
-.rl-map-node .map-node-kicker {
-  fill:#a07a50;font-size:9px;font-weight:850;letter-spacing:.65px;
+.rl-map-node .map-node-kicker { fill:#d6b987;font-size:9px;font-weight:850;letter-spacing:.65px; }
+.rl-map-node .map-node-title { fill:#f4f0e7;font-size:17px;font-weight:750; }
+.rl-map-node .map-node-subtitle { fill:#b7c8da;font-size:10px;font-weight:500; }
+.rl-map-node .map-node-linkhint { fill:#f0cf93;font-size:8px;font-weight:850;letter-spacing:.7px; }
+.map-node-star {
+  fill:#f7dcab;opacity:.35;transform-box:fill-box;transform-origin:center;
+  transition:opacity .18s ease,filter .18s ease,transform .18s ease;
 }
-.rl-map-node .map-node-title {
-  fill:#414b4d;font-size:17px;font-weight:750;
+.rl-map-node:hover .map-node-star,.rl-map-node:focus .map-node-star {
+  opacity:1;filter:url(#rlStarGlow);animation:starTwinkle .85s ease-in-out infinite alternate;
 }
-.rl-map-node .map-node-subtitle {
-  fill:#817c71;font-size:10px;font-weight:500;
+@keyframes starTwinkle {
+  from { transform:scale(.82) rotate(0deg); }
+  to { transform:scale(1.4) rotate(45deg); }
 }
-.rl-map-node .map-node-linkhint {
-  fill:#a47748;font-size:8px;font-weight:850;letter-spacing:.7px;
-}
-.map-node-foundation rect { fill:#38464b;stroke:#38464b; }
-.map-node-foundation .map-node-kicker,.map-node-foundation .map-node-title,.map-node-foundation .map-node-subtitle { fill:#fff8ed; }
-.map-node-value rect { fill:#f6ead8;stroke:#d5b88f; }
-.map-node-planning rect { fill:#f4f0e6;stroke:#c9b99d; }
-.map-node-model-free rect { fill:#edf4ef;stroke:#b4cbbd; }
-.map-node-toolkit rect { fill:#f1f0e9;stroke:#c8c6b4; }
-.map-node-approx rect { fill:#f5f0e7;stroke:#d1c0a0; }
-.map-node-dqn rect,.map-node-dqn-extensions rect { fill:#edf1f7;stroke:#b7c2d5; }
-.map-node-pg rect,.map-node-trpo rect { fill:#f7eeed;stroke:#d9b9b3; }
-.map-node-ac rect { fill:#f1edf5;stroke:#c6b7d4; }
-.map-node-continuous rect { fill:#edf3f4;stroke:#b5c9ce; }
-.map-node-sac rect { fill:#f2f0e6;stroke:#c9c2a4; }
-.map-node-continuous .map-node-kicker,.map-node-sac .map-node-kicker { fill:#7c8f91; }
-.rl-map-footer {
-  fill:#a89a86;font-size:9px;font-weight:850;letter-spacing:1.1px;
-}
-.rl-map-scroll-hint { padding:0 16px 10px;color:#a49a8a;font-size:8px; }
+.map-node-foundation rect { fill:#1c4056;stroke:#7c9a9c; }
+.map-node-value rect { fill:#3a3340;stroke:#ad946f; }
+.map-node-planning rect { fill:#243b51;stroke:#8193a4; }
+.map-node-model-free rect { fill:#1e4143;stroke:#79a59a; }
+.map-node-toolkit rect { fill:#3c3a34;stroke:#9a907a; }
+.map-node-approx rect { fill:#2d394c;stroke:#8496b0; }
+.map-node-dqn rect,.map-node-dqn-extensions rect { fill:#243954;stroke:#8098bd; }
+.map-node-pg rect,.map-node-trpo rect,.map-node-ppo rect { fill:#45333f;stroke:#bd8c9c; }
+.map-node-ac rect { fill:#3a3550;stroke:#a69ac1; }
+.map-node-continuous rect { fill:#1e3e4b;stroke:#80a8b0; }
+.map-node-sac rect { fill:#3d3b31;stroke:#c3aa76; }
+.map-node-foundation .map-node-kicker,.map-node-foundation .map-node-title,.map-node-foundation .map-node-subtitle { fill:#fff9ed; }
+.rl-map-footer { fill:#9fb2c6;font-size:9px;font-weight:850;letter-spacing:1.1px; }
+.rl-map-scroll-hint { padding:0 16px 10px;color:#8da2b9;font-size:8px; }
 .roadmap-legend {
   display:flex;flex-wrap:wrap;gap:12px 20px;padding:12px 17px 15px;
-  border-top:1px solid #eee6db;color:#968d80;font-size:8px;
+  border-top:1px solid rgba(160,190,224,.16);color:#a3b2c4;font-size:8px;
 }
 .roadmap-legend span { display:inline-flex;align-items:center;gap:6px; }
-.legend-dot { display:inline-block;width:7px;height:7px;border-radius:50%; }
-.legend-planning { background:#b8a17c; }
-.legend-model-free { background:#87aa96; }
-.legend-policy { background:#c79691; }
-.legend-control { background:#89a9b1; }
-body.dark .rl-map-shell { border-color:var(--line);background:#292e30; }
-body.dark .rl-map-caption,body.dark .roadmap-legend { border-color:var(--line);color:#b9b0a1; }
-body.dark .rl-map-scroll { background:#292e30; }
-body.dark .rl-knowledge-map > rect:first-child { fill:#292e30; }
-body.dark .rl-map-node rect { fill:#34383a;stroke:#62605a; }
-body.dark .map-node-foundation rect { fill:#3d4b50;stroke:#53666c; }
-body.dark .map-node-value rect { fill:#443b30;stroke:#806a4d; }
-body.dark .map-node-planning rect,body.dark .map-node-toolkit rect,body.dark .map-node-approx rect { fill:#3a3831;stroke:#6b624e; }
-body.dark .map-node-model-free rect { fill:#303f39;stroke:#607e70; }
-body.dark .map-node-dqn rect,body.dark .map-node-dqn-extensions rect { fill:#303a48;stroke:#677c9b; }
-body.dark .map-node-pg rect,body.dark .map-node-trpo rect { fill:#433636;stroke:#86615d; }
-body.dark .map-node-ac rect { fill:#3e3845;stroke:#786c87; }
-body.dark .map-node-continuous rect { fill:#304044;stroke:#66838b; }
-body.dark .map-node-sac rect { fill:#403e31;stroke:#827a58; }
-body.dark .rl-map-node .map-node-title { fill:#ece3d5; }
-body.dark .rl-map-node .map-node-subtitle { fill:#c0b7a9; }
-body.dark .rl-map-node .map-node-kicker { fill:#d3ae7c; }
-body.dark .rl-map-node .map-node-linkhint { fill:#d4aa76; }
-body.dark .map-node-foundation .map-node-kicker,body.dark .map-node-foundation .map-node-title,body.dark .map-node-foundation .map-node-subtitle { fill:#fff8ed; }
-body.dark .rl-map-side-labels text,body.dark .rl-map-footer { fill:#a99e8e; }
+.legend-dot { display:inline-block;width:7px;height:7px;border-radius:50%;box-shadow:0 0 7px currentColor; }
+.legend-planning { background:#b8a17c;color:#b8a17c; }
+.legend-model-free { background:#87aa96;color:#87aa96; }
+.legend-policy { background:#c79691;color:#c79691; }
+.legend-control { background:#89a9b1;color:#89a9b1; }
+body.dark .rl-map-shell {
+  border-color:#263b56;
+  background:radial-gradient(ellipse at 88% 9%,#173457 0,#0b1a31 42%,#071326 100%);
+}
+body.dark .rl-map-caption,body.dark .roadmap-legend { border-color:rgba(160,190,224,.16);color:#a3b2c4; }
 @media(max-width:760px) {
   .roadmap-stamp { display:none; }
   .rl-knowledge-map { min-width:860px;width:860px; }
   .rl-map-caption { align-items:flex-start;flex-direction:column;gap:5px; }
 }
-
-/* Numbered chapters 10 and 11 */
-.timeline-marker.marker-olive { background:#e9efe5;color:#6b8167; }
-.timeline-marker.marker-rust { background:#f3e8df;color:#ad7755; }
-
-.map-node-ppo rect { fill:#f7eeed;stroke:#d9b9b3; }
-body.dark .map-node-ppo rect { fill:#433636;stroke:#86615d; }
+@media(prefers-reduced-motion:reduce) {
+  .polaris-rays,.rl-map-node:hover .map-node-star,.rl-map-node:focus .map-node-star { animation:none; }
+}
