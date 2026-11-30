@@ -77,9 +77,9 @@ addPanel("mctd",
     '<div class="lab-method-control"><label for="mcR2">Reward r₂ <output id="mcR2Out">0.50</output></label><input id="mcR2" type="range" min="-2" max="2" step="0.1" value="0.5"></div>' +
     '<div class="lab-method-control"><label for="mcR3">Reward r₃ <output id="mcR3Out">2.00</output></label><input id="mcR3" type="range" min="-2" max="2" step="0.1" value="2"></div>' +
     '<div class="lab-method-control"><label for="mcNext">Bootstrap V(s′) <output id="mcNextOut">0.80</output></label><input id="mcNext" type="range" min="-2" max="2" step="0.1" value="0.8"></div></div>' +
-  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">MONTE CARLO · FULL RETURN</span><h3 id="mcTarget">Gₜ = 3.070</h3><p>Gₜ = r₁ + γr₂ + γ²r₃</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="mcUpdated">1.535</strong></div></article>' +
-  '<article class="lab-compare-card"><span class="lab-compare-kicker">TD(0) · ONE-STEP BOOTSTRAP</span><h3 id="tdTarget">Target = 1.720</h3><p>Target = r₁ + γV(s′)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="tdUpdated">0.860</strong></div></article></div>' +
-  '<div class="lab-equation-note" id="mcExplain">Both use V ← V + α(Target − V). The difference is how the Target is constructed.</div>' +
+  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">MONTE CARLO · FULL RETURN</span><h3 id="mcTarget">Gₜ = 3.070</h3><p class="lab-math-inline">\\(G_t=r_1+\\gamma r_2+\\gamma^2r_3\\)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="mcUpdated">1.535</strong></div></article>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">TD(0) · ONE-STEP BOOTSTRAP</span><h3 id="tdTarget">Target = 1.720</h3><p class="lab-math-inline">\\(G_t^{\\mathrm{TD}}=r_t+\\gamma V(s_{t+1})\\)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="tdUpdated">0.860</strong></div></article></div>' +
+  '<div class="lab-math-inline">\\(V(s_t)\\leftarrow V(s_t)+\\alpha\\,[\\text{Target}-V(s_t)]\\)</div><div class="lab-equation-note" id="mcExplain">Both use the same incremental update. The difference is how the Target is constructed.</div>' +
   '<p class="lab-footnote">Controlled single-sample illustration: MC uses a three-reward sampled suffix; TD(0) uses one reward plus the current next-state estimate.</p>'
 );
 
@@ -95,8 +95,8 @@ addPanel("sarsa-q",
     '<div class="lab-method-control"><label for="sqRight">Q(s′, Right) <output id="sqRightOut">2.00</output></label><input id="sqRight" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
     '<div class="lab-method-control"><label for="sqDown">Q(s′, Down) <output id="sqDownOut">0.50</output></label><input id="sqDown" type="range" min="-2" max="5" step="0.1" value="0.5"></div>' +
     '<div class="lab-method-control"><label for="sqLeft">Q(s′, Left) <output id="sqLeftOut">−0.50</output></label><input id="sqLeft" type="range" min="-2" max="5" step="0.1" value="-0.5"></div></div>' +
-  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">SARSA · ON-POLICY</span><h3 id="sTarget">Target = 2.000</h3><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="sUpdate">1.250</strong></div></article>' +
-  '<article class="lab-compare-card"><span class="lab-compare-kicker">Q-LEARNING · OFF-POLICY</span><h3 id="qTarget">Target = 2.000</h3><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="qUpdate">1.250</strong></div></article></div>' +
+  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">SARSA · ON-POLICY</span><h3 id="sTarget">Target = 2.000</h3><p class="lab-math-inline">\\(y_t^{\\mathrm{SARSA}}=r_t+\\gamma Q(s_{t+1},a_{t+1})\\)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="sUpdate">1.250</strong></div></article>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">Q-LEARNING · OFF-POLICY</span><h3 id="qTarget">Target = 2.000</h3><p class="lab-math-inline">\\(y_t^{\\mathrm{Q}}=r_t+\\gamma\\max_a Q(s_{t+1},a)\\)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="qUpdate">1.250</strong></div></article></div>' +
   '<div class="lab-equation-note" id="sqExplain">SARSA uses Q(s′,a′) for the action actually selected by the behavior Policy. Q-Learning uses maxₐ Q(s′,a).</div>'
 );
 
@@ -111,8 +111,8 @@ addPanel("dqn",
     '<div class="lab-method-control"><label for="dqnOnline2">Online Q(a₂) <output id="dqnOnline2Out">1.00</output></label><input id="dqnOnline2" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
     '<div class="lab-method-control"><label for="dqnTarget1">Target Q(a₁) <output id="dqnTarget1Out">3.00</output></label><input id="dqnTarget1" type="range" min="-2" max="5" step="0.1" value="3"></div>' +
     '<div class="lab-method-control"><label for="dqnTarget2">Target Q(a₂) <output id="dqnTarget2Out">1.50</output></label><input id="dqnTarget2" type="range" min="-2" max="5" step="0.1" value="1.5"></div></div>' +
-  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">DQN · TARGET-NETWORK MAX</span><h3 id="dqnTarget">Target = 3.700</h3><p>r + γ maxₐ Q_target(s′,a)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="dqnUpdated">2.100</strong></div></article>' +
-  '<article class="lab-compare-card"><span class="lab-compare-kicker">DOUBLE DQN · DECOUPLED</span><h3 id="doubleTarget">Target = 2.350</h3><p>r + γ Q_target(s′, argmaxₐ Q_online(s′,a))</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="doubleUpdated">1.425</strong></div></article></div>' +
+  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">DQN · TARGET-NETWORK MAX</span><h3 id="dqnTarget">Target = 3.700</h3><p class="lab-math-inline">\\(y_t=r_t+\\gamma\\max_a Q_{\\mathrm{target}}(s_{t+1},a)\\)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="dqnUpdated">2.100</strong></div></article>' +
+  '<article class="lab-compare-card"><span class="lab-compare-kicker">DOUBLE DQN · DECOUPLED</span><h3 id="doubleTarget">Target = 2.350</h3><p class="lab-math-inline">\\(y_t=r_t+\\gamma Q_{\\mathrm{target}}\\!\\left(s_{t+1},\\arg\\max_a Q_{\\mathrm{online}}(s_{t+1},a)\\right)\\)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="doubleUpdated">1.425</strong></div></article></div>' +
   '<div class="lab-equation-note" id="dqnExplain">DQN chooses and evaluates the maximum using Target Q. Double DQN chooses with Online Q, then evaluates that action with Target Q.</div>' +
   '<p class="lab-footnote">Two-action numerical illustration, not a full neural-network training loop. The target formulas are the standard DQN and Double DQN one-step targets.</p>'
 );
@@ -126,26 +126,38 @@ addPanel("gae",
     '<div class="lab-method-control"><label for="gd2">δₜ₊₂ <output id="gd2Out">−0.20</output></label><input id="gd2" type="range" min="-2" max="2" step="0.1" value="-0.2"></div>' +
     '<div class="lab-method-control"><label for="gd3">δₜ₊₃ <output id="gd3Out">0.30</output></label><input id="gd3" type="range" min="-2" max="2" step="0.1" value="0.3"></div>' +
     '<div class="lab-method-control"><label for="gd4">δₜ₊₄ <output id="gd4Out">0.10</output></label><input id="gd4" type="range" min="-2" max="2" step="0.1" value="0.1"></div></div>' +
-  '<div class="lab-gae-visual" id="gaeTerms"></div><div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">GAE ADVANTAGE</span><h3 id="gaeResult">Âₜ = 1.5400</h3><p>Σₗ (γλ)ˡ δₜ₊ₗ</p></article>' +
+  '<div class="lab-gae-visual" id="gaeTerms"></div><div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">GAE ADVANTAGE</span><h3 id="gaeResult">Âₜ = 1.5400</h3><p class="lab-math-inline">\\(\\hat A_t^{\\mathrm{GAE}(\\gamma,\\lambda)}=\\sum_{l=0}^{T-t-1}(\\gamma\\lambda)^l\\delta_{t+l}\\)</p></article>' +
   '<article class="lab-compare-card"><span class="lab-compare-kicker">INTERPRETATION</span><h3 id="gaeMode">Weighted horizon</h3><p id="gaeExplain">λ controls the contribution of later TD residuals.</p></article></div>' +
   '<p class="lab-footnote">Finite five-residual illustration. Real rollout calculations also handle episode boundaries and bootstrap masks.</p>'
 );
 
 // 08 · PPO clipped surrogate objective.
 addPanel("ppo-clip",
-  '<div class="lab-method-toolbar"><div class="lab-method-control"><label for="ppoRatio">Probability Ratio rₜ <output id="ppoRatioOut">1.35</output></label><input id="ppoRatio" type="range" min="0.5" max="2" step="0.01" value="1.35"></div>' +
-    '<div class="lab-method-control"><label for="ppoAdv">Advantage Âₜ <output id="ppoAdvOut">1.00</output></label><input id="ppoAdv" type="range" min="-3" max="3" step="0.1" value="1"></div>' +
-    '<div class="lab-method-control"><label for="ppoEps">Clip ε <output id="ppoEpsOut">0.20</output></label><input id="ppoEps" type="range" min="0.05" max="0.5" step="0.01" value="0.2"></div></div>' +
-  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">UNCLIPPED SURROGATE</span><h3 id="ppoRaw">rₜ Âₜ = 1.200</h3><p>rₜ Âₜ</p></article>' +
-  '<article class="lab-compare-card"><span class="lab-compare-kicker">CLIPPED SURROGATE</span><h3 id="ppoClipped">clip(rₜ) Âₜ = 1.200</h3><p id="ppoRange">Clip range [0.80, 1.20]</p></article></div>' +
-  '<div class="lab-ppo-objective"><span>CLIPPED OBJECTIVE · MAXIMIZATION FORM</span><strong id="ppoObjective">L_CLIP = 1.200</strong><small id="ppoLoss">Actor loss for minimization = −1.200</small></div>' +
+  '<div class="lab-method-toolbar ppo-controls">' +
+    '<div class="lab-method-control"><label for="ppoRatio">Probability Ratio \\(r_t(\\theta)\\) <output id="ppoRatioOut">1.35</output></label><input id="ppoRatio" type="range" min="0.5" max="2" step="0.01" value="1.35"></div>' +
+    '<div class="lab-method-control"><label for="ppoAdv">Advantage \\(\\hat A_t\\) <output id="ppoAdvOut">1.00</output></label><input id="ppoAdv" type="range" min="-3" max="3" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="ppoEps">Clip Range \\(\\epsilon\\) <output id="ppoEpsOut">0.20</output></label><input id="ppoEps" type="range" min="0.05" max="0.5" step="0.01" value="0.2"></div></div>' +
+  '<div class="ppo-math-block"><span class="ppo-math-kicker">CLIPPED SURROGATE OBJECTIVE</span>' +
+    '<div class="ppo-math-display">\\(L^{\\mathrm{CLIP}}(\\theta)=\\mathbb{E}_t\\left[\\min\\left(r_t(\\theta)\\hat A_t,\\;\\operatorname{clip}\\left(r_t(\\theta),1-\\epsilon,1+\\epsilon\\right)\\hat A_t\\right)\\right]\\)</div>' +
+    '<div class="ppo-math-secondary">\\(r_t(\\theta)=\\dfrac{\\pi_\\theta(a_t\\mid s_t)}{\\pi_{\\theta_{\\mathrm{old}}}(a_t\\mid s_t)}\\)</div></div>' +
+  '<div class="ppo-chart-intro"><strong>How does clipping change the objective?</strong><p>The same ratio produces different one-sided plateaus depending on the sign of Advantage.</p></div>' +
+  '<div class="ppo-chart-grid">' +
+    '<article class="ppo-chart-card is-selected" id="ppoPositiveCard"><div class="ppo-chart-heading"><strong>Positive Advantage · \\(\\hat A_t>0\\)</strong><small>Increasing this action probability is beneficial.</small></div><div id="ppoPositiveChart" class="ppo-chart-host"></div></article>' +
+    '<article class="ppo-chart-card" id="ppoNegativeCard"><div class="ppo-chart-heading"><strong>Negative Advantage · \\(\\hat A_t<0\\)</strong><small>Decreasing this action probability is beneficial.</small></div><div id="ppoNegativeChart" class="ppo-chart-host"></div></article>' +
+  '</div>' +
+  '<div class="ppo-curve-legend"><span><i class="ppo-legend-raw"></i>Unclipped term</span><span><i class="ppo-legend-objective"></i>Clipped objective \\(\\min(\\text{raw},\\text{clipped})\\)</span><span><i class="ppo-legend-cursor"></i>Current ratio</span></div>' +
+  '<div class="lab-comparison-grid ppo-result-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">UNCLIPPED SURROGATE</span><h3 id="ppoRaw">\\(r_t\\hat A_t\\) = 1.350</h3><p>Raw probability-ratio term.</p></article>' +
+    '<article class="lab-compare-card"><span class="lab-compare-kicker">CLIPPED SURROGATE TERM</span><h3 id="ppoClipped">1.200</h3><p id="ppoRange">Clip interval [0.80, 1.20]</p></article></div>' +
+  '<div class="lab-ppo-objective"><span>CLIPPED OBJECTIVE · MAXIMIZATION FORM</span><strong id="ppoObjective">L<sup>CLIP</sup> = 1.200</strong><small id="ppoLoss">Actor loss for minimization = −1.200</small></div>' +
   '<div class="lab-equation-note" id="ppoExplain">The objective is the minimum of the raw and clipped surrogate terms.</div>' +
-  '<p class="lab-footnote">Clipping limits the surrogate objective; it does not hard-project every probability ratio into the interval and is not identical to TRPO’s explicit KL constraint.</p>'
+  '<div class="ppo-conservative-note"><h3>CONSERVATIVE UPDATE · 保守更新</h3><p>PPO-Clip limits the improvement credited to an overly large probability increase when \\(\\hat A_t>0\\), and limits the gain from an overly large probability decrease when \\(\\hat A_t<0\\).</p><p><strong>Important:</strong> clipping limits the surrogate objective; it does not hard-project every probability ratio into the interval and does not guarantee a small KL-Divergence.</p></div>' +
+  '<p class="lab-footnote">The shaded band is the ratio interval \\([1-\\epsilon,1+\\epsilon]\\). The dashed curve is the raw term; the solid curve is the actual minimum in the PPO objective. This is an objective-level safeguard, not a hard constraint on every ratio.</p>'
 );
 
 const byId = (id) => document.getElementById(id);
 const read = (id) => Number(byId(id)?.value ?? 0);
 const write = (id, value) => { const element = byId(id); if (element) element.textContent = value; };
+const writeHTML = (id, value) => { const element = byId(id); if (element) element.innerHTML = value; };
 const fmt = (number, digits = 2) => Number(number).toFixed(digits);
 const bind = (ids, callback) => ids.forEach((id) => {
   const element = byId(id);
@@ -302,7 +314,7 @@ function updateMC() {
   write("tdTarget","Target = "+fmt(tdTarget,3));
   write("mcUpdated",fmt(current+alpha*(mcTarget-current),3));
   write("tdUpdated",fmt(current+alpha*(tdTarget-current),3));
-  write("mcExplain","MC waits for the complete sampled suffix ("+fmt(mcTarget,3)+"). TD(0) bootstraps after one transition ("+fmt(tdTarget,3)+").");
+  writeHTML("mcExplain",'MC waits for the complete sampled suffix (<strong>'+fmt(mcTarget,3)+'</strong>). TD(0) bootstraps after one transition (<strong>'+fmt(tdTarget,3)+'</strong>).');
 }
 bind(mcIds,updateMC); updateMC();
 
@@ -320,7 +332,7 @@ function updateSARSA() {
   write("qTarget","Target = "+fmt(qTarget,3));
   write("sUpdate",fmt(current+alpha*(sarsaTarget-current),3));
   write("qUpdate",fmt(current+alpha*(qTarget-current),3));
-  write("sqExplain","Behavior action a′ = "+chosen+"; greedy action = "+greedy+". SARSA follows the sampled action; Q-Learning uses maxₐ Q(s′,a).");
+  writeHTML("sqExplain",'Behavior action a′ = <strong>'+chosen+'</strong>; greedy action = <strong>'+greedy+'</strong>. SARSA follows the sampled action; Q-Learning uses maxₐ Q(s′,a).');
 }
 bind([...sqIds,"sqAction"],updateSARSA); updateSARSA();
 
@@ -338,7 +350,7 @@ function updateDQN() {
   write("doubleTarget","Target = "+fmt(doubleTarget,3));
   write("dqnUpdated",fmt(current+alpha*(vanillaTarget-current),3));
   write("doubleUpdated",fmt(current+alpha*(doubleTarget-current),3));
-  write("dqnExplain","Online Q selects action a"+(selected+1)+". Double DQN evaluates that action with Target Q; vanilla DQN takes the maximum Target Q directly.");
+  writeHTML("dqnExplain",'Online Q selects action <strong>a'+(selected+1)+'</strong>. Double DQN evaluates that action with Target Q; vanilla DQN takes the maximum Target Q directly.');
 }
 bind(dqnIds,updateDQN); updateDQN();
 
@@ -356,14 +368,54 @@ function updateGAE() {
   });
   gaeIds.forEach((id) => write(id+"Out",fmt(read(id))));
   byId("gaeTerms").innerHTML=terms.join("");
-  write("gaeResult","Âₜ = "+fmt(advantage,4));
+  writeHTML("gaeResult",'Âₜ = <strong>'+fmt(advantage,4)+'</strong>');
   write("gaeMode",lambda===0 ? "One-step TD" : (lambda>0.98 ? "Longer horizon" : "Weighted horizon"));
-  write("gaeExplain",lambda===0 ? "λ = 0 removes all later residuals; GAE equals δₜ." : "Each later TD residual is weighted by a power of γλ. Here γλ = "+fmt(weight,3)+".");
+  if (lambda===0) write("gaeExplain","λ = 0 removes all later residuals; GAE equals δₜ.");
+  else writeHTML("gaeExplain",'Each later TD residual is weighted by a power of γλ. Here γλ = <strong>'+fmt(weight,3)+'</strong>.');
 }
 bind(gaeIds,updateGAE); updateGAE();
 
 // PPO clipped surrogate objective.
 const ppoIds = ["ppoRatio","ppoAdv","ppoEps"];
+function renderPPOChart(sign, ratio, lower, upper, advantage) {
+  const width=360, height=244, left=51, right=18, top=28, bottom=43;
+  const plotWidth=width-left-right, plotHeight=height-top-bottom;
+  const xMin=0.4, xMax=2.0;
+  const yMin=sign>0 ? 0.4 : -2.0;
+  const yMax=sign>0 ? 2.0 : -0.4;
+  const x=(value)=>left+(value-xMin)/(xMax-xMin)*plotWidth;
+  const y=(value)=>top+(yMax-value)/(yMax-yMin)*plotHeight;
+  const raw=[], objective=[];
+  for(let i=0;i<=64;i++){
+    const r=xMin+(xMax-xMin)*i/64;
+    const rawValue=sign*r;
+    const objectiveValue=sign>0 ? Math.min(r,upper) : Math.min(-r,-lower);
+    raw.push((i===0?"M":"L")+x(r).toFixed(2)+","+y(rawValue).toFixed(2));
+    objective.push((i===0?"M":"L")+x(r).toFixed(2)+","+y(objectiveValue).toFixed(2));
+  }
+  const ticks=sign>0 ? [0.5,1,1.5,2] : [-2,-1.5,-1,-0.5];
+  const horizontal=ticks.map(v=>'<line class="ppo-grid-line" x1="'+left+'" y1="'+y(v).toFixed(2)+'" x2="'+(width-right)+'" y2="'+y(v).toFixed(2)+'"/><text class="ppo-tick-label" x="'+(left-8)+'" y="'+(y(v)+3).toFixed(2)+'" text-anchor="end">'+v.toFixed(1)+'</text>').join("");
+  const xTicks=[0.5,1,1.5,2].map(v=>'<line class="ppo-grid-line vertical" x1="'+x(v).toFixed(2)+'" y1="'+top+'" x2="'+x(v).toFixed(2)+'" y2="'+(height-bottom)+'"/><text class="ppo-tick-label" x="'+x(v).toFixed(2)+'" y="'+(height-19)+'" text-anchor="middle">'+v.toFixed(1)+'</text>').join("");
+  const currentValue=sign>0 ? Math.min(ratio,upper) : Math.min(-ratio,-lower);
+  const selected=(sign*advantage)>0;
+  const currentX=x(ratio), currentY=y(currentValue);
+  return '<svg class="ppo-plot-svg '+(sign>0?'ppo-positive':'ppo-negative')+(selected?' is-selected':'')+'" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+(sign>0?'Positive Advantage clipped objective curve':'Negative Advantage clipped objective curve')+'">' +
+    '<rect class="ppo-clip-band" x="'+x(lower).toFixed(2)+'" y="'+top+'" width="'+(x(upper)-x(lower)).toFixed(2)+'" height="'+plotHeight+'"/>' +
+    horizontal+xTicks +
+    '<line class="ppo-axis-line" x1="'+left+'" y1="'+(height-bottom)+'" x2="'+(width-right)+'" y2="'+(height-bottom)+'"/>' +
+    '<line class="ppo-axis-line" x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+(height-bottom)+'"/>' +
+    '<line class="ppo-one-reference" x1="'+x(1).toFixed(2)+'" y1="'+top+'" x2="'+x(1).toFixed(2)+'" y2="'+(height-bottom)+'"/>' +
+    '<line class="ppo-threshold" x1="'+x(lower).toFixed(2)+'" y1="'+top+'" x2="'+x(lower).toFixed(2)+'" y2="'+(height-bottom)+'"/>' +
+    '<line class="ppo-threshold" x1="'+x(upper).toFixed(2)+'" y1="'+top+'" x2="'+x(upper).toFixed(2)+'" y2="'+(height-bottom)+'"/>' +
+    '<path class="ppo-raw-curve" d="'+raw.join(" ")+'"/><path class="ppo-objective-curve" d="'+objective.join(" ")+'"/>' +
+    '<line class="ppo-current-guide" x1="'+currentX.toFixed(2)+'" y1="'+top+'" x2="'+currentX.toFixed(2)+'" y2="'+(height-bottom)+'"/>' +
+    '<circle class="ppo-current-point" cx="'+currentX.toFixed(2)+'" cy="'+currentY.toFixed(2)+'" r="5.8"/>' +
+    '<text class="ppo-threshold-label" x="'+x(lower).toFixed(2)+'" y="17" text-anchor="middle">1−ε</text><text class="ppo-threshold-label" x="'+x(upper).toFixed(2)+'" y="17" text-anchor="middle">1+ε</text>' +
+    '<text class="ppo-axis-label" x="'+((left+width-right)/2).toFixed(2)+'" y="'+(height-3)+'" text-anchor="middle">Probability ratio rₜ(θ)</text>' +
+    '<text class="ppo-current-label" x="'+Math.min(width-right-3,Math.max(left+3,currentX)).toFixed(2)+'" y="'+Math.max(top+12,currentY-11).toFixed(2)+'" text-anchor="middle">rₜ = '+ratio.toFixed(2)+'</text>' +
+  '</svg>';
+}
+
 function updatePPO() {
   const ratio=read("ppoRatio"), advantage=read("ppoAdv"), epsilon=read("ppoEps");
   const lower=1-epsilon, upper=1+epsilon;
@@ -371,14 +423,31 @@ function updatePPO() {
   const raw=ratio*advantage, clipped=clippedRatio*advantage;
   const objective=Math.min(raw,clipped);
   ppoIds.forEach((id) => write(id+"Out",fmt(read(id))));
-  write("ppoRaw","rₜ Âₜ = "+fmt(raw,3));
-  write("ppoClipped","clip(rₜ) Âₜ = "+fmt(clipped,3));
-  write("ppoRange","Clip range ["+fmt(lower,2)+", "+fmt(upper,2)+"]; clipped ratio = "+fmt(clippedRatio,2));
-  write("ppoObjective","L_CLIP = "+fmt(objective,3));
-  write("ppoLoss","Actor loss for minimization = "+fmt(-objective,3));
+  writeHTML("ppoRaw",'rₜ(θ) · Âₜ = <strong>'+fmt(raw,3)+'</strong>');
+  writeHTML("ppoClipped",'clip(rₜ, 1−ε, 1+ε) · Âₜ = <strong>'+fmt(clipped,3)+'</strong>');
+  writeHTML("ppoRange",'Clip interval [<strong>'+fmt(lower,2)+'</strong>, <strong>'+fmt(upper,2)+'</strong>]; clipped ratio = <strong>'+fmt(clippedRatio,2)+'</strong>.');
+  writeHTML("ppoObjective",'L<sup>CLIP</sup> = <strong>'+fmt(objective,3)+'</strong>');
+  writeHTML("ppoLoss",'Actor loss for minimization = <strong>'+fmt(-objective,3)+'</strong>');
   let insight="Advantage is zero, so both surrogate terms are zero.";
-  if (advantage>0) insight=ratio>upper ? "Positive Advantage and rₜ above 1+ε: clipping limits additional gain from increasing this action probability." : "Positive Advantage encourages higher action probability; the upper clip boundary limits further objective gain.";
-  if (advantage<0) insight=ratio<lower ? "Negative Advantage and rₜ below 1−ε: clipping limits additional gain from reducing this action probability." : "Negative Advantage discourages this action; the lower clip boundary limits further objective decrease.";
+  if (advantage>0) insight=ratio>upper
+    ? "Positive Advantage and rₜ above 1+ε: clipping stops the objective from increasing further when this action probability is pushed too high."
+    : "Positive Advantage encourages a higher action probability; after rₜ passes 1+ε, the clipped objective becomes flat.";
+  if (advantage<0) insight=ratio<lower
+    ? "Negative Advantage and rₜ below 1−ε: clipping stops the objective from increasing further when this action probability is pushed too low."
+    : "Negative Advantage discourages this action; below rₜ = 1−ε, the clipped objective becomes flat.";
   write("ppoExplain",insight);
+  byId("ppoPositiveChart").innerHTML=renderPPOChart(1,ratio,lower,upper,advantage);
+  byId("ppoNegativeChart").innerHTML=renderPPOChart(-1,ratio,lower,upper,advantage);
+  byId("ppoPositiveCard").classList.toggle("is-selected",advantage>0);
+  byId("ppoNegativeCard").classList.toggle("is-selected",advantage<0);
 }
 bind(ppoIds,updatePPO); updatePPO();
+
+function typesetLabMath() {
+  const root=document.querySelector(".lab-extension-panels");
+  if(!root) return;
+  const typeset=()=>window.MathJax?.typesetPromise?.([root]).catch((error)=>console.warn("MathJax typesetting failed:",error));
+  if(window.MathJax?.startup?.promise) window.MathJax.startup.promise.then(typeset).catch((error)=>console.warn("MathJax startup failed:",error));
+  else window.addEventListener("load",typeset,{once:true});
+}
+typesetLabMath();
