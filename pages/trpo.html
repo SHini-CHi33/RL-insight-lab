@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trust Region Policy Optimization — surrogate objective, KL constraint and natural-gradient updates.">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>Trust Region Policy Optimization | RL Insight Lab</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/bellman.css">
+  <link rel="stylesheet" href="../css/enhancements.css">
+  <style>
+    .trpo-equation{padding:17px 18px;margin:15px 0;border-left:3px solid #b68c61;border-radius:0 7px 7px 0;background:#faf6ee;overflow-x:auto}
+    .trpo-equation-label{display:block;margin-bottom:9px;color:#9b754b;font-size:9px;font-weight:800;letter-spacing:.8px}
+    .trpo-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+    .trpo-step{padding:12px 9px;border:1px solid #e9dfd0;border-radius:7px;background:#fffdf8;text-align:center}
+    .trpo-step b{display:block;margin-bottom:5px;color:#9b754b;font:600 17px Georgia,serif}
+    .trpo-step span{display:block;color:#716d64;font-size:9px;line-height:1.55}
+    .trpo-note{padding:12px 14px;border:1px solid #e8d9c2;border-radius:7px;background:#fffaf1;color:#716a5f;font-size:11px;line-height:1.8}
+    .trpo-note strong{color:#9a7043}
+    .trpo-compare{width:100%;border-collapse:collapse;margin:14px 0;font-size:11px}
+    .trpo-compare th,.trpo-compare td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    .trpo-compare th{color:#a27649;font-size:9px;letter-spacing:.6px}
+    .trpo-compare td:first-child{font-weight:750;color:var(--text)}
+    .trpo-reference{display:grid;gap:8px;margin:12px 0}
+    .trpo-reference a{color:#9b7042;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+    body.dark .trpo-equation,body.dark .trpo-step,body.dark .trpo-note{border-color:var(--line);background:#302d27;color:#d2c8b8}
+    body.dark .trpo-equation-label,body.dark .trpo-step b,body.dark .trpo-compare th,body.dark .trpo-note strong{color:#d0a574}
+    @media(max-width:760px){.trpo-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.trpo-compare{font-size:9px}.trpo-compare th,.trpo-compare td{padding:8px 5px}}
+  </style>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script type="module" src="../js/bellman.js"></script>
+  <script type="module" src="../js/i18n.js"></script>
+</head>
+<body>
+  <div class="article-site">
+    <header class="site-header article-header">
+      <a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a>
+      <nav class="top-navigation">
+        <a class="top-nav-link" href="../index.html#home">Home</a>
+        <a class="top-nav-link active" href="../index.html#notes">Learning Notes</a>
+        <a class="top-nav-link nav-lab-link" href="../index.html#lab"><span class="nav-lab-dot"></span>Interactive Lab</a>
+        <a class="top-nav-link" href="../index.html#about">About</a>
+      </nav>
+      <div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div>
+    </header>
+
+    <div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part X · Trust Region Policy Optimization</strong></div>
+
+    <main class="article-layout">
+      <aside class="article-toc">
+        <div class="toc-heading">ON THIS PAGE</div>
+        <nav id="articleToc">
+          <a href="#motivation" class="toc-link active">01. Motivation</a>
+          <a href="#surrogate" class="toc-link">02. Surrogate Objective</a>
+          <a href="#trust-region" class="toc-link">03. KL Constraint</a>
+          <a href="#natural-gradient" class="toc-link">04. Natural Gradient</a>
+          <a href="#solver" class="toc-link">05. Conjugate Gradient</a>
+          <a href="#line-search" class="toc-link">06. Line Search</a>
+          <a href="#algorithm" class="toc-link">07. Training Loop</a>
+          <a href="#comparison" class="toc-link">08. TRPO vs PPO</a>
+          <a href="#my-understanding" class="toc-link toc-my-note">09. Key Understanding</a>
+          <a href="#self-check" class="toc-link">10. Self Check</a>
+        </nav>
+        <div class="toc-source"><span>CHAPTER SOURCE</span><strong>Trust Region Methods</strong><small>Pages 152–161</small></div>
+      </aside>
+
+      <article class="article-content">
+        <header class="article-hero">
+          <div class="article-meta"><span class="article-category">PART X · POLICY OPTIMIZATION</span><span class="meta-divider">/</span><span>TRUST REGION</span></div>
+          <h1>Trust Region <em>Policy Optimization</em></h1>
+          <p class="article-subtitle">How can we improve a Policy while controlling how far it moves from the behavior that generated the data?</p>
+          <div class="article-info"><span>POLICY OPTIMIZATION</span><span>PAGES 152–161</span><span>KL-CONSTRAINED UPDATE</span></div>
+          <div class="article-accent-line"></div>
+        </header>
+
+        <section class="article-section" id="motivation">
+          <div class="section-index">01 / MOTIVATION</div>
+          <h2>Why constrain a Policy update?</h2>
+          <p>在 Vanilla Policy Gradient 中，我们沿着目标函数的梯度更新参数：</p>
+          <div class="trpo-equation">$$\theta_{k+1}=\theta_k+\eta\,\nabla_\theta J(\theta)\big|_{\theta=\theta_k}$$</div>
+          <p>问题在于：参数空间中的一个小步，并不保证策略分布只发生很小的变化。特别是策略分布对参数较敏感时，更新过大可能导致性能突然下降。</p>
+          <p>TRPO 的核心思想是：不要只限制参数变化的大小，而是直接限制新旧 Policy 分布之间的差异。</p>
+          <div class="trpo-note"><strong>核心问题：</strong>我们希望新 Policy 带来更高的 surrogate objective，但同时不能离旧 Policy 太远。</div>
+        </section>
+
+        <section class="article-section" id="surrogate">
+          <div class="section-index">02 / SURROGATE OBJECTIVE</div>
+          <h2>用旧 Policy 的数据评价新 Policy</h2>
+          <p>设旧策略为 $\pi_{\theta_{\mathrm{old}}}$，候选新策略为 $\pi_\theta$。利用 Importance Sampling，可以构造 Probability Ratio：</p>
+          <div class="trpo-equation">$$r_\theta(s,a)=\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}$$</div>
+          <p>再结合旧策略下的 Advantage Function，得到 surrogate objective：</p>
+          <div class="trpo-equation"><span class="trpo-equation-label">SURROGATE ADVANTAGE OBJECTIVE</span>$$L_{\theta_{\mathrm{old}}}(\theta)=\mathbb E_{s,a\sim\pi_{\theta_{\mathrm{old}}}}\left[r_\theta(s,a)A^{\pi_{\theta_{\mathrm{old}}}}(s,a)\right]$$</div>
+          <p>当 $\theta=\theta_{\mathrm{old}}$ 时，Probability Ratio 等于 1。此时该目标在旧策略处与原始策略梯度目标具有相同的局部改进方向。</p>
+          <p>但只最大化这个目标仍然不够：如果新策略变化太大，旧数据对新策略的评价可能不再可靠。</p>
+        </section>
+
+        <section class="article-section" id="trust-region">
+          <div class="section-index">03 / TRUST REGION</div>
+          <h2>用 KL-Divergence 定义信任区域</h2>
+          <p>TRPO 在 surrogate objective 之外增加一个约束，限制新旧策略分布之间的平均 KL-Divergence：</p>
+          <div class="trpo-equation"><span class="trpo-equation-label">CONSTRAINED OPTIMIZATION</span>$$\begin{aligned}\max_\theta\quad &L_{\theta_{\mathrm{old}}}(\theta)\\\text{s.t.}\quad &\mathbb E_{s\sim\rho_{\pi_{\mathrm{old}}}}\left[D_{\mathrm{KL}}\left(\pi_{\theta_{\mathrm{old}}}(\cdot|s)\,\|\,\pi_\theta(\cdot|s)\right)\right]\leq\delta\end{aligned}$$</div>
+          <p>$\delta$ 控制 Trust Region 的大小。约束越严格，新旧策略允许的分布差异越小；约束放宽，则允许更大的 Policy Update。</p>
+          <div class="trpo-note"><strong>理解重点：</strong>Trust Region 约束的是策略分布，而不是简单地约束 $\|\theta-\theta_{\mathrm{old}}\|$。这正是 TRPO 与普通 Gradient Ascent 的关键区别。</div>
+        </section>
+
+        <section class="article-section" id="natural-gradient">
+          <div class="section-index">04 / NATURAL GRADIENT</div>
+          <h2>从 KL 约束到 Natural Gradient</h2>
+          <p>在旧参数 $\theta_{\mathrm{old}}$ 附近令 $\theta=\theta_{\mathrm{old}}+\Delta\theta$。对 surrogate objective 做一阶近似：</p>
+          <div class="trpo-equation">$$L(\theta_{\mathrm{old}}+\Delta\theta)\approx L(\theta_{\mathrm{old}})+g^\top\Delta\theta,\qquad g=\nabla_\theta L(\theta)\big|_{\theta_{\mathrm{old}}}$$</div>
+          <p>再对平均 KL-Divergence 做二阶近似：</p>
+          <div class="trpo-equation">$$\overline D_{\mathrm{KL}}\approx\frac12\Delta\theta^\top F\Delta\theta$$</div>
+          <p>其中 $F$ 是 KL-Divergence 在旧策略参数处的 Hessian，也可以理解为 Fisher Information Matrix。局部近似问题变成：</p>
+          <div class="trpo-equation">$$\max_{\Delta\theta}\ g^\top\Delta\theta\quad\text{s.t.}\quad\frac12\Delta\theta^\top F\Delta\theta\leq\delta$$</div>
+          <p>其方向与 $F^{-1}g$ 一致。这个方向就是 Natural Gradient 的核心形式：它使用策略分布的局部几何，而不是只看普通参数空间中的梯度。</p>
+          <div class="trpo-equation"><span class="trpo-equation-label">LOCAL NATURAL-GRADIENT STEP</span>$$\Delta\theta=\sqrt{\frac{2\delta}{g^\top F^{-1}g}}\,F^{-1}g$$</div>
+          <p>注意：这是局部二阶近似下的更新方向与步长，并不意味着实际神经网络优化问题可以被一次精确求解。</p>
+        </section>
+
+        <section class="article-section" id="solver">
+          <div class="section-index">05 / CONJUGATE GRADIENT</div>
+          <h2>为什么需要 Conjugate Gradient？</h2>
+          <p>神经网络参数规模很大，显式构造并求逆 $F$ 通常代价很高。TRPO 实际上只需要求解线性方程：</p>
+          <div class="trpo-equation">$$Fx=g$$</div>
+          <p>可以使用 Conjugate Gradient（CG）迭代求解 $x\approx F^{-1}g$，而不显式构造 Fisher Matrix。实现时通常通过 Hessian-vector product / Fisher-vector product 计算 $Fv$。</p>
+          <div class="trpo-flow">
+            <div class="trpo-step"><b>g</b><span>Surrogate<br>Gradient</span></div>
+            <div class="trpo-step"><b>Fv</b><span>Fisher-Vector<br>Product</span></div>
+            <div class="trpo-step"><b>CG</b><span>Approximate<br>$F^{-1}g$</span></div>
+            <div class="trpo-step"><b>Δθ</b><span>Scaled Search<br>Direction</span></div>
+          </div>
+          <div class="trpo-note"><strong>计算上的关键：</strong>TRPO 不需要显式存储完整的 $F$，而是通过向量积与迭代线性求解获得 Natural Gradient 方向。</div>
+        </section>
+
+        <section class="article-section" id="line-search">
+          <div class="section-index">06 / BACKTRACKING LINE SEARCH</div>
+          <h2>为什么还需要 Line Search？</h2>
+          <p>局部二阶近似只在旧策略附近比较可靠。因此得到候选更新方向后，还需要检查实际更新是否满足 KL 约束，以及 surrogate objective 是否确实改善。</p>
+          <p>从一个较大的候选步长开始，若不满足条件，就不断缩小步长：</p>
+          <div class="trpo-equation">$$\theta_{\mathrm{candidate}}=\theta_{\mathrm{old}}+\beta^j\Delta\theta,\qquad 0&lt;\beta&lt;1$$</div>
+          <p>只有当候选策略同时满足 Trust Region 限制，并带来足够的 surrogate improvement，才接受更新。</p>
+          <p>这一步通常称为 Backtracking Line Search。它是 TRPO 实际算法中非常重要的安全检查。</p>
+        </section>
+
+        <section class="article-section" id="algorithm">
+          <div class="section-index">07 / TRAINING LOOP</div>
+          <h2>把 TRPO 的计算流程串起来</h2>
+          <ol>
+            <li>使用当前 Policy $\pi_{\theta_{\mathrm{old}}}$ 与环境交互，收集一批 Trajectories。</li>
+            <li>利用样本计算 Return、Value Estimate 与 Advantage。</li>
+            <li>构造 Probability Ratio 与 surrogate objective，并计算梯度 $g$。</li>
+            <li>通过 Fisher-vector product 与 Conjugate Gradient 近似求解 $F^{-1}g$。</li>
+            <li>按照 KL 约束缩放 Natural Gradient 更新方向。</li>
+            <li>通过 Backtracking Line Search 检查候选更新。</li>
+            <li>接受更新后的 Policy，并训练 Value Function。</li>
+          </ol>
+        </section>
+
+        <section class="article-section" id="comparison">
+          <div class="section-index">08 / TRPO VS PPO</div>
+          <h2>TRPO 与 PPO 的关系</h2>
+          <table class="trpo-compare">
+            <thead><tr><th>ASPECT</th><th>TRPO</th><th>PPO-CLIP</th></tr></thead>
+            <tbody>
+              <tr><td>Policy Update</td><td>KL-Constrained Optimization</td><td>Clipped Surrogate Objective</td></tr>
+              <tr><td>Trust Region</td><td>Explicit KL Constraint</td><td>Probability Ratio Clipping as a practical surrogate</td></tr>
+              <tr><td>Optimization</td><td>Natural Gradient · CG · Line Search</td><td>First-order SGD / Mini-batch Updates</td></tr>
+              <tr><td>Practical Complexity</td><td>More involved second-order computation</td><td>Usually simpler to implement and tune</td></tr>
+            </tbody>
+          </table>
+          <p>二者都试图避免一次 Policy Update 改变过大。TRPO 直接使用 KL-Divergence 约束；PPO-Clip 则通过限制 Probability Ratio 的优化目标构造一个更简单的近似更新机制。</p>
+          <div class="trpo-note"><strong>记忆路线：</strong>Policy Gradient → TRPO（显式 Trust Region）→ PPO（Clipped Surrogate）。</div>
+        </section>
+
+        <section class="article-section" id="my-understanding">
+          <div class="section-index">09 / KEY UNDERSTANDING</div>
+          <h2>真正应该理解的是什么？</h2>
+          <ul>
+            <li>普通 Gradient Ascent 关注目标函数的梯度，但没有直接约束新旧策略分布差异。</li>
+            <li>TRPO 把 KL-Divergence 变成一个约束，使更新发生在旧策略附近。</li>
+            <li>Natural Gradient 利用 Fisher Information Matrix 反映策略分布的局部几何。</li>
+            <li>Conjugate Gradient 与 Line Search 让这个更新可以在较大模型中近似执行。</li>
+          </ul>
+          <p>因此，TRPO 的关键不是“换了一种梯度下降”，而是改变了 Policy Update 的几何约束方式。</p>
+        </section>
+
+        <section class="article-section" id="self-check">
+          <div class="section-index">10 / SELF CHECK</div>
+          <h2>Check your understanding</h2>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>为什么 TRPO 不直接限制参数变化的欧氏距离？</h3><button class="answer-toggle" data-answer="trpo-answer-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="trpo-answer-1" hidden>因为参数距离并不能直接反映策略分布的变化。TRPO 使用 KL-Divergence 对新旧 Policy 的分布差异进行约束。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>Fisher Information Matrix 在 TRPO 中承担什么作用？</h3><button class="answer-toggle" data-answer="trpo-answer-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="trpo-answer-2" hidden>它来自 KL-Divergence 的局部二阶近似，刻画策略分布的局部几何，并决定 Natural Gradient 的更新方向。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>TRPO 与 PPO 的主要区别是什么？</h3><button class="answer-toggle" data-answer="trpo-answer-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="trpo-answer-3" hidden>TRPO 显式约束平均 KL-Divergence，并使用 Natural Gradient、Conjugate Gradient 和 Line Search；PPO-Clip 则通过 Clipped Surrogate Objective 近似限制策略更新。</div></div>
+        </section>
+
+        <section class="next-chapter">
+          <div><span>NEXT CHAPTER</span><h2>Soft Actor-Critic</h2><p>From constrained policy updates to maximum-entropy off-policy control.</p></div>
+          <a class="next-placeholder" href="./sac.html">Continue to SAC ↗</a>
+        </section>
+
+        <footer class="article-source">
+          <span>ALGORITHM REFERENCES</span>
+          <strong>Trust Region Policy Optimization</strong>
+          <p>This chapter follows the constrained-policy-update formulation and practical optimization procedure described in the references below.</p>
+          <div class="trpo-reference">
+            <a href="https://spinningup.openai.com/en/latest/algorithms/trpo.html" target="_blank" rel="noopener noreferrer">OpenAI Spinning Up — Trust Region Policy Optimization</a>
+            <a href="https://arxiv.org/abs/1502.05477" target="_blank" rel="noopener noreferrer">Schulman et al. — Trust Region Policy Optimization (2015)</a>
+          </div>
+          <a href="../index.html#notes">← Back to Learning Notes</a>
+        </footer>
+      </article>
+    </main>
+    <footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer>
+  </div>
+</body>
+</html>
