@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="description" content="Feature representation, linear approximation and semi-gradient TD learning."><meta name="theme-color" content="#fbf8f1"><title>Function Approximation | RL Insight Lab</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script></head>
+<body><div class="article-site"><header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part IV · Function Approximation</strong></div>
+<main class="article-layout"><aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a><a href="#representation" class="toc-link">02. Feature Representation</a><a href="#objective" class="toc-link">03. Learning Objective</a><a href="#semi-gradient" class="toc-link">04. Semi-gradient TD</a><a href="#tradeoffs" class="toc-link">05. Representation Choices</a><a href="#my-understanding" class="toc-link">06. My Understanding</a><a href="#self-check" class="toc-link">07. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Function Approximation</strong><small>P. 82–90</small></div></aside>
+<article class="article-content"><header class="article-hero"><div class="article-meta"><span class="article-category">PART IV · FUNCTION APPROXIMATION</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Function <em>Approximation</em></h1><p class="article-subtitle">How can a parameterized function generalize value estimates across a large state space?</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 82–90</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION</div><h2>为什么要从 Tabular 转向 Function Approximation？</h2>
+<p>Tabular 方法为每个状态（或状态动作对）存储独立数值。当状态空间连续、维度很高，甚至包含图像时，表格会变得巨大且无法覆盖全部状态。</p>
+<p>Function Approximation 用一个参数化函数共享不同状态之间的信息：</p>
+<div class="trpo-equation">$$\hat V(s;\mathbf w)\approx V^\pi(s),\qquad\hat Q(s,a;\mathbf w)\approx Q^\pi(s,a)$$</div>
+<p>学习不再是直接修改一张表，而是寻找一组参数 $\mathbf w$，让函数在整个状态空间上给出合理估计。</p></section>
+<section class="article-section" id="representation"><div class="section-index">02 / REPRESENTATION</div><h2>Feature Representation：先把状态映射成特征</h2>
+<p>线性函数逼近可以写成：</p><div class="trpo-equation">$$\hat V(s;\mathbf w)=\mathbf w^\top\mathbf x(s)=\sum_{j=1}^{d}w_jx_j(s)$$</div>
+<p>$\mathbf x(s)$ 是状态的特征向量，$\mathbf w$ 是需要学习的参数。特征可以是手工设计的，也可以由神经网络自动提取。</p>
+<p>若某个特征在多个状态中共享，更新它的权重会同时影响这些状态的预测。这就是 Generalization：从有限样本中学到可迁移的规律。</p></section>
+<section class="article-section" id="objective"><div class="section-index">03 / LEARNING OBJECTIVE</div><h2>用预测误差学习参数</h2>
+<p>假设有一个监督目标 $y_t$，可以最小化平方误差：</p>
+<div class="trpo-equation">$$J(\mathbf w)=\frac12\left(y_t-\hat V(s_t;\mathbf w)\right)^2$$</div>
+<p>对于线性函数，梯度为：</p><div class="trpo-equation">$$\nabla_{\mathbf w}J=-\left(y_t-\hat V(s_t;\mathbf w)\right)\mathbf x(s_t)$$</div>
+<p>梯度下降更新：</p><div class="trpo-equation">$$\mathbf w\leftarrow\mathbf w+\alpha\left(y_t-\hat V(s_t;\mathbf w)\right)\mathbf x(s_t)$$</div>
+<p>这说明误差并不是只改一个状态的表格项，而是沿着特征向量调整共享参数。</p></section>
+<section class="article-section" id="semi-gradient"><div class="section-index">04 / SEMI-GRADIENT TD</div><h2>TD + Function Approximation：Semi-gradient 更新</h2>
+<p>在 TD(0) 中，目标为 $r_{t+1}+\gamma\hat V(s_{t+1};\mathbf w)$。若把目标中的当前估计暂时视为常数，定义 TD Error：</p>
+<div class="trpo-equation">$$\delta_t=r_{t+1}+\gamma\hat V(s_{t+1};\mathbf w)-\hat V(s_t;\mathbf w)$$</div>
+<p>线性函数的 Semi-gradient TD 更新：</p><div class="trpo-equation">$$\mathbf w\leftarrow\mathbf w+\alpha\delta_t\nabla_{\mathbf w}\hat V(s_t;\mathbf w)=\mathbf w+\alpha\delta_t\mathbf x(s_t)$$</div>
+<p>称为 Semi-gradient，是因为对预测项求导，但不对 Bootstrapping Target 中的下一状态估计求导。这样做形成了可在线执行的 TD 更新，但它并不等同于对完整平方 Bellman Error 做精确梯度下降。</p></section>
+<section class="article-section" id="tradeoffs"><div class="section-index">05 / REPRESENTATION CHOICES</div><h2>Linear 与 Nonlinear Function Approximation</h2>
+<table class="trpo-compare"><thead><tr><th>TYPE</th><th>表达能力</th><th>训练特征</th></tr></thead><tbody><tr><td>Linear</td><td>受特征组合形式限制</td><td>结构简单，更新易分析</td></tr><tr><td>Neural Network</td><td>可学习复杂非线性映射</td><td>表达能力强，但训练稳定性更具挑战</td></tr></tbody></table>
+<p>神经网络可被理解成自动学习 Feature Representation 的函数逼近器。DQN 正是把 Q-Table 替换成 Neural Network，并额外引入 Replay Buffer 与 Target Network 来缓解训练不稳定。</p></section>
+<section class="article-section" id="my-understanding"><div class="section-index">06 / MY UNDERSTANDING</div><h2>函数逼近改变了更新的影响范围</h2>
+<p>Tabular 更新主要修改被访问到的条目；Function Approximation 更新的是共享参数，因此一次样本更新可能改变许多状态的预测。这带来 Generalization，也带来干扰：某个状态的误差可能影响另一个状态的估计。</p>
+<div class="trpo-note"><strong>进一步补充：</strong>当 Function Approximation、Bootstrapping 与 Off-policy Learning 同时出现时，训练稳定性会变得更复杂。这三个因素的组合常被称为 Deadly Triad，是理解 DQN 稳定化技巧的重要背景。</div></section>
+<section class="article-section" id="self-check"><div class="section-index">07 / SELF CHECK</div><h2>Check your understanding</h2>
+<div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>为什么线性函数逼近能在未访问过的状态上给出预测？</h3><button class="answer-toggle" data-answer="fa-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="fa-a1" hidden>因为参数和特征在多个状态间共享。学习到的权重可以通过这些状态的特征组合，对新状态进行泛化估计。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>Semi-gradient TD 为什么不对下一状态的 Bootstrap 项求导？</h3><button class="answer-toggle" data-answer="fa-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="fa-a2" hidden>它把当前 TD Target 当作暂时固定的目标，只对当前状态预测值求导，因此形成 Semi-gradient 更新。</div></div></section>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Function Approximation</strong><p>本章以个人手写强化学习笔记为主线，公式与章节结构按原始页码整理；补充解释用于连接定义、推导与算法实现。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer></article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
