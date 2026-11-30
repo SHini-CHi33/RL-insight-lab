@@ -99,22 +99,16 @@ const CHAPTERS = {
     description: "Twin Critics, delayed policy updates and target policy smoothing.",
     pages: "ORIGINAL NOTES · PAGES 130–136",
   },
-  ppo: {
-    title: "Proximal Policy Optimization",
-    category: "PART IX · PROXIMAL POLICY OPTIMIZATION",
-    description: "Generalized Advantage Estimation, Importance Sampling, Probability Ratio, Old / New Policy and PPO-Clip.",
-    pages: "ORIGINAL NOTES · PAGES 137–151",
-  },
-  trpo: {
-    title: "Trust Region Policy Optimization",
-    category: "PART X · TRUST REGION POLICY OPTIMIZATION",
-    description: "Surrogate Objective, KL-Divergence constraint, Natural Gradient, Conjugate Gradient and Backtracking Line Search.",
-    pages: "PAGES 152–161",
+  "policy-optimization": {
+    title: "Policy Optimization: TRPO → PPO",
+    category: "PART IX · POLICY OPTIMIZATION",
+    description: "From TRPO's KL-constrained Trust Region, Natural Gradient and Line Search to PPO's GAE, Importance Sampling, clipped objective, Actor-Critic loss and entropy regularization.",
+    pages: "PPO ORIGINAL NOTES · PAGES 137–151 | TRPO SUPPLEMENT · PAGES 152–161",
     url: "./pages/trpo.html",
   },
   sac: {
     title: "Soft Actor-Critic",
-    category: "PART XI · OFF-POLICY STOCHASTIC CONTROL",
+    category: "PART X · OFF-POLICY STOCHASTIC CONTROL",
     description: "Maximum Entropy, stochastic Actor, twin Q-functions, off-policy replay and temperature adjustment.",
     pages: "PAGES 162–173",
     url: "./pages/sac.html",
