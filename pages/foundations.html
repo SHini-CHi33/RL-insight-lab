@@ -62,7 +62,7 @@
           <h2>强化学习首先是一种交互过程</h2>
           
       <p>你的笔记从一个非常重要的判断开始：<strong>Agent 是负责自主决策、通过 Trial and Error 学习的主体</strong>，而不是简单地“代替人执行动作”。Agent 与 Environment 反复交互，逐渐形成更好的行为策略。</p>
-      <div class="equation-card equation-primary"><div class="equation-label">THE BASIC INTERACTION</div>$$S_t\\xrightarrow{\\text{Agent chooses }A_t}R_{t+1},S_{t+1}\\xrightarrow{\\pi}A_{t+1}\\rightarrow\\cdots$$</div>
+      <div class="equation-card equation-primary"><div class="equation-label">THE BASIC INTERACTION</div>$$S_t\xrightarrow{\text{Agent chooses }A_t}R_{t+1},S_{t+1}\xrightarrow{\pi}A_{t+1}\rightarrow\cdots$$</div>
       <p>每个时间步可以拆成四个环节：Agent 接收当前 State；Policy 根据 State 产生 Action；Environment 根据 Action 演化并返回 Reward 与 Next State；Agent 再用新经验改进自己的决策。</p>
       <div class="article-question"><span>THE CENTRAL QUESTION</span><strong>Given what the Agent currently knows, which action should it take to obtain better long-term outcomes?</strong></div>
       <p>这里要注意：Agent 并不直接控制 Environment 的全部内部状态。它通常只能通过 Observation 获取决策所需的信息，再通过 Action 影响外部系统。</p>
@@ -74,10 +74,10 @@
           
       <h3>State：当前决策所依据的状态</h3>
       <p>State 描述 Agent 在某一时刻所处的环境状态。你的 GridWorld 例子里，Agent 的位置就可以作为 State。所有可能 State 的集合构成 State Space：</p>
-      <div class="equation-card">$$\\mathcal S=\\{s_1,s_2,\\ldots,s_n\\}$$</div>
+      <div class="equation-card">$$\mathcal S=\{s_1,s_2,\ldots,s_n\}$$</div>
       <h3>Action：Agent 在当前 State 可以选择的动作</h3>
-      <p>在同一个 GridWorld 中，Agent 可能选择向上、向右、向下、向左或保持不动。动作集合可以随 State 改变，因此更严谨的写法是 $\\mathcal A(s)$：</p>
-      <div class="equation-card">$$\\mathcal A(s)=\\{a_1,a_2,\\ldots,a_{|\\mathcal A(s)|}\\}$$</div>
+      <p>在同一个 GridWorld 中，Agent 可能选择向上、向右、向下、向左或保持不动。动作集合可以随 State 改变，因此更严谨的写法是 $\mathcal A(s)$：</p>
+      <div class="equation-card">$$\mathcal A(s)=\{a_1,a_2,\ldots,a_{|\mathcal A(s)|}\}$$</div>
       <div class="understanding-card"><div class="understanding-heading"><span class="understanding-star">✳</span><span>MODELING INSIGHT</span></div><h3>State Space 不等于 Action Space。</h3><p>State 描述“我现在在哪里 / 系统处于什么状态”；Action 描述“我现在可以做什么”。连续控制中，State 可能是机器人关节角、角速度和机身姿态，而 Action 可能是连续的关节目标或力矩。</p></div>
         </section>
 
@@ -86,9 +86,9 @@
           <h2>State Transition：动作如何改变环境？</h2>
           
       <p>Agent 执行动作后，Environment 会从当前 State 转移到 Next State。若给定 $s$ 与 $a$ 后下一个状态唯一确定，则转移是 deterministic；若存在多种可能结果，则是 stochastic。</p>
-      <div class="equation-card equation-primary"><div class="equation-label">STATE TRANSITION PROBABILITY</div>$$p(s'\\mid s,a)=\\Pr(S_{t+1}=s'\\mid S_t=s,A_t=a)$$</div>
+      <div class="equation-card equation-primary"><div class="equation-label">STATE TRANSITION PROBABILITY</div>$$p(s'\mid s,a)=\Pr(S_{t+1}=s'\mid S_t=s,A_t=a)$$</div>
       <p>对于固定的 $(s,a)$，所有可能下一状态的概率必须归一化：</p>
-      <div class="equation-card">$$\\sum_{s'\\in\\mathcal S}p(s'\\mid s,a)=1$$</div>
+      <div class="equation-card">$$\sum_{s'\in\mathcal S}p(s'\mid s,a)=1$$</div>
       <p>你在笔记中提出了 Forbidden Area 的建模问题：如果 Agent 试图进入禁区，究竟应该“允许进入但给负 Reward”，还是“让这次转移不可达、Agent 留在原地”？两种做法都可以，但会定义出不同的 Environment Dynamics。</p>
       <div class="derivation-note"><strong>建模时必须先讲清楚。</strong><p>Penalty 模型保留该转移，只改变 Reward；Blocked-transition 模型改变转移概率或 Next State。不能在同一个公式里把两者混为一谈。</p></div>
         </section>
@@ -98,10 +98,10 @@
           <h2>Policy：把 State 映射为 Action 的规则</h2>
           
       <p>Policy 决定 Agent 在每个 State 下如何选择 Action。deterministic policy 直接输出一个动作：</p>
-      <div class="equation-card">$$a=\\pi(s)$$</div>
+      <div class="equation-card">$$a=\pi(s)$$</div>
       <p>stochastic policy 则输出动作的概率分布：</p>
-      <div class="equation-card equation-primary">$$\\pi(a\\mid s)=\\Pr(A_t=a\\mid S_t=s),\\qquad \\sum_a\\pi(a\\mid s)=1$$</div>
-      <p>例如 $\\pi(a_1\\mid s)=0.7$、$\\pi(a_2\\mid s)=0.3$，意味着在相同 State 下，策略以 70% 和 30% 的概率选择两个动作。策略是 Agent 的决策规则；转移概率 $p(s'\\mid s,a)$ 则属于 Environment。二者不能混淆。</p>
+      <div class="equation-card equation-primary">$$\pi(a\mid s)=\Pr(A_t=a\mid S_t=s),\qquad \sum_a\pi(a\mid s)=1$$</div>
+      <p>例如 $\pi(a_1\mid s)=0.7$、$\pi(a_2\mid s)=0.3$，意味着在相同 State 下，策略以 70% 和 30% 的概率选择两个动作。策略是 Agent 的决策规则；转移概率 $p(s'\mid s,a)$ 则属于 Environment。二者不能混淆。</p>
         </section>
 
         <section class="article-section" id="reward">
@@ -109,7 +109,7 @@
           <h2>Reward：不是简单的分数，而是目标接口</h2>
           
       <p>Reward 是 Environment 在一次状态转移后反馈给 Agent 的数值信号。通常写作：</p>
-      <div class="equation-card">$$r(s,a,s')=\\mathbb E[R_{t+1}\\mid S_t=s,A_t=a,S_{t+1}=s']$$</div>
+      <div class="equation-card">$$r(s,a,s')=\mathbb E[R_{t+1}\mid S_t=s,A_t=a,S_{t+1}=s']$$</div>
       <p>正 Reward 可以鼓励某类行为，负 Reward 可以抑制某类行为。但 <strong>Reward 的正负号并不直接等于“好 / 坏”的全部语义</strong>，关键是它如何改变长期累计目标。</p>
       <div class="understanding-card"><div class="understanding-heading"><span class="understanding-star">✳</span><span>MY UNDERSTANDING · PDF P. 5</span></div><h3>Reward 是人类目标与机器行为之间的接口。</h3><p>你在笔记中的表述很准确：通过设计 Reward，我们可以引导 Agent 按照期望的方式行动。进一步说，Reward Engineering 的核心是把任务目标转化为可学习的数值信号，同时警惕代理目标与真实目标不一致。</p></div>
       <p>例如，机器人任务可能同时考虑目标跟踪、姿态稳定、能耗和碰撞惩罚。只奖励速度可能让机器人学会“冲得快却不稳定”；Reward 必须反映任务真正关心的多项目标。</p>
@@ -120,9 +120,9 @@
           <h2>Trajectory 是一次经历，Return 是这段经历的累计结果</h2>
           
       <p>Trajectory 是一串状态、动作和奖励构成的交互序列：</p>
-      <div class="equation-card">$$\\tau=(S_0,A_0,R_1,S_1,A_1,R_2,S_2,\\ldots)$$</div>
+      <div class="equation-card">$$\tau=(S_0,A_0,R_1,S_1,A_1,R_2,S_2,\ldots)$$</div>
       <p>Return 把当前之后的奖励汇总起来。有限时域下：</p>
-      <div class="equation-card equation-primary"><div class="equation-label">DISCOUNTED RETURN</div>$$G_t=R_{t+1}+\\gamma R_{t+2}+\\gamma^2R_{t+3}+\\cdots$$</div>
+      <div class="equation-card equation-primary"><div class="equation-label">DISCOUNTED RETURN</div>$$G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots$$</div>
       <p>同一个 Policy 也可能产生不同 Trajectory，因此单次 Return 是一次样本结果；后续定义的 State Value 则是给定 Policy 与 State 后，Return 的条件期望。</p>
         </section>
 
@@ -130,10 +130,10 @@
           <div class="section-index">07 / DISCOUNT FACTOR</div>
           <h2>Discount Factor γ：平衡眼前与长远</h2>
           
-      <p>折扣因子 $\\gamma\\in[0,1]$ 控制未来 Reward 对当前 Return 的贡献。$\\gamma$ 越小，越重视近期 Reward；$\\gamma$ 越接近 1，越重视更远的未来。</p>
-      <div class="equation-card">$$G_t=R_{t+1}+\\gamma R_{t+2}+\\gamma^2R_{t+3}+\\cdots$$</div>
-      <p>如果每一步都获得常数 Reward $r$，且任务无限持续、$0\\leq\\gamma<1$，那么：</p>
-      <div class="equation-card">$$G= r+\\gamma r+\\gamma^2r+\\cdots=\\frac{r}{1-\\gamma}$$</div>
+      <p>折扣因子 $\gamma\in[0,1]$ 控制未来 Reward 对当前 Return 的贡献。$\gamma$ 越小，越重视近期 Reward；$\gamma$ 越接近 1，越重视更远的未来。</p>
+      <div class="equation-card">$$G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots$$</div>
+      <p>如果每一步都获得常数 Reward $r$，且任务无限持续、$0\leq\gamma<1$，那么：</p>
+      <div class="equation-card">$$G= r+\gamma r+\gamma^2r+\cdots=\frac{r}{1-\gamma}$$</div>
       <div class="derivation-note"><strong>不要把 γ 只理解成“远期奖励打折”。</strong><p>它还帮助定义无限时域目标的数学性质。对 continuing task，如果没有折扣、奖励又持续为正，Return 可能发散；discounted Return 则在适当条件下保持有限。</p></div>
         </section>
 
@@ -143,7 +143,7 @@
           
       <p>Episodic task 有 terminal state，一条 Episode 在终止状态处结束。Continuing task 则没有自然终止状态，交互会持续进行。</p>
       <p>你的笔记提出了一个常见处理方式：把 episodic task 的 terminal state 看成 absorbing state。Agent 一旦进入该状态，就不再离开，并且之后的 Reward 通常设为 0。</p>
-      <div class="equation-card">$$p(s_{\\mathrm{terminal}}\\mid s_{\\mathrm{terminal}},a)=1,\\qquad r=0$$</div>
+      <div class="equation-card">$$p(s_{\mathrm{terminal}}\mid s_{\mathrm{terminal}},a)=1,\qquad r=0$$</div>
       <p>这样可以把有限 Episode 放进统一的 MDP 表达中。但要注意：如果终止后仍允许动作或继续产生 Reward，就不再是同一个终止模型。</p>
         </section>
 
@@ -152,11 +152,11 @@
           <h2>把这些元素组合成 Markov Decision Process</h2>
           
       <p>MDP 把 State、Action、Reward 和 Transition Dynamics 组合在一起。常见的定义是：</p>
-      <div class="equation-card equation-primary">$$\\mathcal M=(\\mathcal S,\\mathcal A,P,R,\\gamma)$$</div>
-      <p>其中 $P$ 描述状态转移，$R$ 描述奖励分布或期望奖励，$\\gamma$ 描述未来回报的折扣方式。Policy $\\pi$ 则定义 Agent 如何在 MDP 中行动。</p>
+      <div class="equation-card equation-primary">$$\mathcal M=(\mathcal S,\mathcal A,P,R,\gamma)$$</div>
+      <p>其中 $P$ 描述状态转移，$R$ 描述奖励分布或期望奖励，$\gamma$ 描述未来回报的折扣方式。Policy $\pi$ 则定义 Agent 如何在 MDP 中行动。</p>
       <h3>Markov Property</h3>
       <p>Markov Property 的核心是：给定当前 State 与 Action 后，未来状态分布不再依赖更早的完整历史：</p>
-      <div class="equation-card">$$P(S_{t+1}\\mid S_t,A_t,S_{t-1},\\ldots)=P(S_{t+1}\\mid S_t,A_t)$$</div>
+      <div class="equation-card">$$P(S_{t+1}\mid S_t,A_t,S_{t-1},\ldots)=P(S_{t+1}\mid S_t,A_t)$$</div>
       <p>这不表示过去永远不重要，而是说当前 State 已经包含了预测未来所需的信息。如果当前 State 丢失了重要历史，模型就可能不满足 Markov Property；此时需要扩展 State，或使用能够处理历史的模型。</p>
       <div class="understanding-card"><div class="understanding-heading"><span class="understanding-star">✳</span><span>KEY MODELING QUESTION</span></div><h3>你把什么放进 State，决定了 MDP 是否足够描述系统。</h3><p>例如机器人只用当前关节角作为 State，可能无法区分相同角度下的不同速度状态；加入关节速度、机身姿态等信息，通常能让状态更接近 Markov 表示。</p></div>
         </section>
