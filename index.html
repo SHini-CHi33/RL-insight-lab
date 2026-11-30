@@ -200,394 +200,108 @@
 
         <!-- Learning structure -->
 
-        <!-- REINFORCEMENT LEARNING KNOWLEDGE MAP -->
+        <!-- REINFORCEMENT LEARNING KNOWLEDGE MAP · VERSION 03 -->
         <section class="content-section roadmap-section" id="knowledge-map">
           <div class="section-heading roadmap-heading">
             <div>
-              <span class="section-eyebrow">THE STRUCTURE BEHIND THE ALGORITHMS</span>
-              <h2>A map of reinforcement learning</h2>
-              <p>Follow the connections between value learning, model-free methods, policy optimization and continuous control.</p>
+              <span class="section-eyebrow">RL INSIGHT LAB · KNOWLEDGE CONSTELLATION</span>
+              <h2>RL Knowledge Map</h2>
+              <p>Each star represents a key idea or algorithm family. Select one to reveal its core concepts and original-note pages.</p>
             </div>
-            <div class="roadmap-stamp">RL<br>MAP · 01</div>
+            <div class="roadmap-stamp">RL<br>MAP · 03</div>
           </div>
-
-          <div class="rl-map-shell">
-            <div class="rl-map-caption">
-              <span><i class="map-caption-dot"></i> CLICK A NODE TO OPEN ITS CHAPTER</span>
-              <span>CONCEPTUAL RELATIONSHIPS · NOT A STRICT TIMELINE</span>
+          <div class="star-map-shell" id="rlStarMap">
+            <div class="star-map-header">
+              <span class="star-map-overline">A CONSTELLATION OF REINFORCEMENT LEARNING</span>
+              <p>Explore the connections at your own pace. The stars are independent entry points, not a fixed route.</p>
             </div>
-            <div class="rl-map-scroll" role="region" aria-label="Interactive reinforcement learning knowledge map" tabindex="0">
-              <svg class="rl-knowledge-map" viewBox="0 0 1120 1230" role="img" aria-labelledby="rlMapTitle rlMapDesc">
-                <title id="rlMapTitle">Reinforcement Learning Knowledge Map</title>
-                <desc id="rlMapDesc">A flow diagram from basic concepts and Bellman value functions through dynamic programming, model-free learning, function approximation, DQN, policy gradient, actor-critic, continuous control, TRPO, PPO and SAC.</desc>
-                <defs>
-                  <marker id="rlMapArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                    <path d="M0,0 L6,3 L0,6" fill="none" stroke="#b4936d" stroke-width="1.1"/>
-                  </marker>
-                  <marker id="rlMapArrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                    <path d="M0,0 L6,3 L0,6" fill="none" stroke="#829ba4" stroke-width="1.1"/>
-                  </marker>
-                  <pattern id="rlMapGrid" width="28" height="28" patternUnits="userSpaceOnUse">
-                    <circle cx="1" cy="1" r="1" fill="#304760"/>
-                  </pattern>
-                
-                  <filter id="rlStarGlow" x="-150%" y="-150%" width="400%" height="400%">
-                    <feGaussianBlur stdDeviation="4" result="blur"/>
-                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                  </filter>
-                  <filter id="rlNodeGlow" x="-40%" y="-40%" width="180%" height="180%">
-                    <feGaussianBlur stdDeviation="7" result="blur"/>
-                    <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0.25 0 1 0 0 0.25 0 0 1 0 0.12 0 0 0 0.8 0" result="glow"/>
-                    <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
-                  </filter>
-</defs>
+            <div class="star-map-stage" role="group" aria-label="Interactive reinforcement learning star map">
+              <div class="star-map-background" aria-hidden="true">
+                <span class="map-distant-stars"></span>
+                <i class="map-meteor meteor-one"></i><i class="map-meteor meteor-two"></i>
+                <i class="map-meteor meteor-three"></i><i class="map-meteor meteor-four"></i>
+                <i class="map-twinkle twinkle-one"></i><i class="map-twinkle twinkle-two"></i>
+                <i class="map-twinkle twinkle-three"></i><i class="map-twinkle twinkle-four"></i>
+                <i class="map-twinkle twinkle-five"></i>
+              </div>
 
-                <rect x="10" y="10" width="1100" height="1210" rx="18" fill="#0b1930"/>
+              <button class="map-star star-foundations" type="button" data-map-star="foundations" data-map-title="Basic Concepts & MDP" data-map-description="Begin with the interaction between Agent and Environment, then formalize the problem through State, Action, Reward, Return and the Markov Decision Process." data-map-pages="P. 1–10" data-map-topics="Agent|Environment|State|Action|Reward|Return|MDP" data-map-target="foundations" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Foundations</span><span class="map-star-page">P. 1–10</span></button>
 
-                <g class="rl-map-starfield" aria-hidden="true">
-                  <circle class="star-orbit" cx="1002" cy="165" r="74"/>
-                  <circle class="star-orbit star-orbit-inner" cx="1002" cy="165" r="53"/>
-                  <path class="star-orbit" d="M908 165 H1094 M1002 72 V258 M936 99 L1068 231 M1068 99 L936 231"/>
-                  <g class="background-stars">
-                    <circle cx="70" cy="170" r="1.7"/><circle cx="160" cy="80" r="1.2"/><circle cx="245" cy="208" r="1.3"/>
-                    <circle cx="332" cy="65" r="1.1"/><circle cx="825" cy="55" r="1.5"/><circle cx="890" cy="260" r="1.2"/>
-                    <circle cx="1060" cy="280" r="1.7"/><circle cx="55" cy="505" r="1.4"/><circle cx="180" cy="560" r="1.1"/>
-                    <circle cx="960" cy="520" r="1.4"/><circle cx="1055" cy="640" r="1.2"/><circle cx="520" cy="585" r="1.2"/>
-                    <circle cx="42" cy="840" r="1.2"/><circle cx="380" cy="850" r="1.5"/><circle cx="738" cy="850" r="1.2"/>
-                    <circle cx="1080" cy="850" r="1.6"/><circle cx="350" cy="1085" r="1.1"/><circle cx="750" cy="1095" r="1.4"/>
-                  </g>
-                  <g class="background-sparkles">
-                    <path d="M250 145 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
-                    <path d="M820 185 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5z"/>
-                    <path d="M88 470 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/>
-                    <path d="M1035 760 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5z"/>
-                    <path d="M500 860 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/>
-                  </g>
-                  <g class="polaris-star" transform="translate(1002 165)">
-                    <circle class="polaris-halo" r="38"/>
-                    <path class="polaris-rays" d="M0 -42 L5 -5 L42 0 L5 5 L0 42 L-5 5 L-42 0 L-5 -5 Z"/>
-                    <path class="polaris-core" d="M0 -25 L6 -6 L25 0 L6 6 L0 25 L-6 6 L-25 0 L-6 -6 Z"/>
-                    <circle class="polaris-center" r="5"/>
-                  </g>
-                  <text class="polaris-label" x="1002" y="225" text-anchor="middle">POLARIS · NORTH STAR</text>
-                  <text class="polaris-coordinates" x="1002" y="240" text-anchor="middle">GUIDING THE LEARNING PATH</text>
-                </g>
+              <button class="map-star star-value" type="button" data-map-star="value" data-map-title="Value Functions & Bellman Equations" data-map-description="Understand how State Value and Action Value describe long-term return, and how Bellman Expectation and Optimality Equations express recursive value relationships." data-map-pages="P. 11–30" data-map-topics="State Value|Action Value|Bellman Expectation|Bellman Optimality" data-map-target="bellman" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Value Functions</span><span class="map-star-page">P. 11–30</span></button>
 
-                <rect x="10" y="10" width="1100" height="1210" rx="18" fill="url(#rlMapGrid)" opacity=".43"/>
+              <button class="map-star star-planning" type="button" data-map-star="planning" data-map-title="Dynamic Programming" data-map-description="Use a known environment model to evaluate and improve policies. Policy Iteration, Value Iteration and Generalized Policy Iteration form the core planning framework." data-map-pages="P. 31–40" data-map-topics="Policy Evaluation|Policy Improvement|Policy Iteration|Value Iteration|GPI" data-map-target="dynamic-programming" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Dynamic Programming</span><span class="map-star-page">P. 31–40</span></button>
 
-                <!-- Connectors are intentionally drawn behind nodes. -->
-                <g class="rl-map-connectors" fill="none" stroke="#b99a76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#rlMapArrow)">
-                  <path d="M560 100 V142"/>
-                  <path d="M560 235 V258 H185 V290"/>
-                  <path d="M560 258 V290"/>
-                  <path d="M560 258 H935 V290"/>
-                  <path d="M185 388 V420 H420 V452"/>
-                  <path d="M560 388 V452"/>
-                  <path d="M935 388 V420 H700 V452"/>
-                  <path d="M560 542 V570 H245 V610"/>
-                  <path d="M560 542 V570 H845 V610"/>
-                  <path d="M245 705 V742"/>
-                  <path d="M845 705 V742"/>
-                  <path d="M845 827 V858 H190 V894"/>
-                  <path d="M845 827 V858 H560 V894"/>
-                  <path d="M845 827 V858 H930 V894"/>
-                  <path d="M560 235 C560 405 560 420 560 452" stroke-dasharray="5 7" opacity=".55"/>
-                </g>
-                <g class="rl-map-side-labels">
-                  <text x="372" y="278">MODEL-BASED</text>
-                  <text x="610" y="278">MODEL-FREE</text>
-                  <text x="775" y="436">SUPPORTING TOOLKIT</text>
-                  <text x="545" y="580">FUNCTION APPROXIMATION</text>
-                  <text x="375" y="875">POLICY / VALUE LEARNING</text>
-                </g>
+              <button class="map-star star-model-free" type="button" data-map-star="model-free" data-map-title="Model-Free Learning" data-map-description="Learn value estimates directly from sampled interaction. Monte Carlo learns from complete returns, while TD methods bootstrap from current estimates; SARSA and Q-Learning illustrate on-policy and off-policy updates." data-map-pages="P. 41–46 · 58–80" data-map-topics="Monte Carlo|Temporal Difference|SARSA|Q-Learning|Expected SARSA|On-policy / Off-policy" data-map-target="monte-carlo" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Model-Free Learning</span><span class="map-star-page">P. 41–46 · 58–80</span></button>
 
-                <!-- Foundation -->
-                <a class="rl-map-node map-node-foundation" href="#notes" data-open-notes="foundations" aria-label="Open Basic Concepts chapter">
-                  <rect x="410" y="28" width="300" height="72" rx="13"/>
-                  <text class="map-node-kicker" x="560" y="51" text-anchor="middle">START HERE · P. 1–10</text>
-                  <text class="map-node-title" x="560" y="76" text-anchor="middle">Basic Concepts · MDP</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(691 46)"/>
-                </a>
+              <button class="map-star star-optimization" type="button" data-map-star="optimization" data-map-title="Optimization Foundations" data-map-description="The optimization toolkit connects mathematical objectives to parameter updates, from batch and stochastic gradient descent to mini-batch learning." data-map-pages="P. 47–57" data-map-topics="Robbins–Monro|Gradient Descent|BGD|SGD|Mini-batch" data-map-target="optimization" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Optimization</span><span class="map-star-page">P. 47–57</span></button>
 
-                <!-- Bellman / value function -->
-                <a class="rl-map-node map-node-value" href="#notes" data-open-notes="bellman" aria-label="Open Bellman Equations chapter">
-                  <rect x="365" y="142" width="390" height="93" rx="14"/>
-                  <text class="map-node-kicker" x="560" y="166" text-anchor="middle">VALUE FUNCTION THEORY · P. 11–30</text>
-                  <text class="map-node-title" x="560" y="192" text-anchor="middle">Value Functions & Bellman Equations</text>
-                  <text class="map-node-subtitle" x="560" y="214" text-anchor="middle">State Value · Action Value · Expectation · Optimality</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(736 160)"/>
-                </a>
+              <button class="map-star star-approximation" type="button" data-map-star="approximation" data-map-title="Function Approximation" data-map-description="Move beyond a separate table entry for every state. Feature representations and parameterized functions make value estimation possible in larger state spaces." data-map-pages="P. 82–90" data-map-topics="Feature Representation|Linear Approximation|Parameterization|Value Approximation" data-map-target="function-approximation" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Function Approximation</span><span class="map-star-page">P. 82–90</span></button>
 
-                <!-- Three methodological families -->
-                <a class="rl-map-node map-node-planning" href="#notes" data-open-notes="dynamic-programming" aria-label="Open Dynamic Programming chapter">
-                  <rect x="45" y="290" width="280" height="98" rx="12"/>
-                  <text class="map-node-kicker" x="185" y="315" text-anchor="middle">MODEL-BASED · P. 31–40</text>
-                  <text class="map-node-title" x="185" y="343" text-anchor="middle">Dynamic Programming</text>
-                  <text class="map-node-subtitle" x="185" y="365" text-anchor="middle">Policy / Value Iteration · GPI</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(306 308)"/>
-                </a>
-                <a class="rl-map-node map-node-model-free" href="#notes" data-open-notes="monte-carlo" aria-label="Open Monte Carlo and Temporal Difference chapters">
-                  <rect x="420" y="290" width="280" height="98" rx="12"/>
-                  <text class="map-node-kicker" x="560" y="315" text-anchor="middle">MODEL-FREE · P. 41–80</text>
-                  <text class="map-node-title" x="560" y="343" text-anchor="middle">Learn from Experience</text>
-                  <text class="map-node-subtitle" x="560" y="365" text-anchor="middle">Monte Carlo · TD · SARSA · Q-Learning</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(681 308)"/>
-                </a>
-                <a class="rl-map-node map-node-toolkit" href="#notes" data-open-notes="optimization" aria-label="Open Optimization Foundations chapter">
-                  <rect x="795" y="290" width="280" height="98" rx="12"/>
-                  <text class="map-node-kicker" x="935" y="315" text-anchor="middle">MATHEMATICAL TOOLKIT</text>
-                  <text class="map-node-title" x="935" y="343" text-anchor="middle">Optimization</text>
-                  <text class="map-node-subtitle" x="935" y="365" text-anchor="middle">Robbins–Monro · BGD · SGD · Mini-batch</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(1056 308)"/>
-                </a>
+              <button class="map-star star-dqn" type="button" data-map-star="dqn" data-map-title="Deep Q-Network" data-map-description="Combine Q-learning with neural networks. Experience Replay and a Target Network stabilize learning, while later variants improve value estimation, representation and sampling." data-map-pages="P. 91–103" data-map-topics="DQN|Target Network|Experience Replay|Double DQN|Dueling DQN|PER|Rainbow" data-map-target="dqn" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Deep Value Learning</span><span class="map-star-page">P. 91–103</span></button>
 
-                <!-- Function approximation -->
-                <a class="rl-map-node map-node-approx" href="#notes" data-open-notes="function-approximation" aria-label="Open Function Approximation chapter">
-                  <rect x="390" y="452" width="340" height="90" rx="13"/>
-                  <text class="map-node-kicker" x="560" y="477" text-anchor="middle">REPRESENTATION LEARNING · P. 82–90</text>
-                  <text class="map-node-title" x="560" y="503" text-anchor="middle">Function Approximation</text>
-                  <text class="map-node-subtitle" x="560" y="525" text-anchor="middle">Tabular → Features → Parametric Functions</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(711 470)"/>
-                </a>
+              <button class="map-star star-dqn-extensions" type="button" data-map-star="dqn-extensions" data-map-title="DQN Extensions" data-map-description="A family of improvements that targets overestimation, separates state value and action advantage, changes exploration, prioritizes replay or models return distributions." data-map-pages="P. 94–103" data-map-topics="Double DQN|Dueling DQN|Noisy Networks|Prioritized Replay|Distributional DQN|Rainbow" data-map-target="dqn-extensions" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">DQN Extensions</span><span class="map-star-page">P. 94–103</span></button>
 
-                <!-- Deep value and policy gradient split -->
-                <a class="rl-map-node map-node-dqn" href="#notes" data-open-notes="dqn" aria-label="Open DQN chapter">
-                  <rect x="75" y="610" width="340" height="95" rx="13"/>
-                  <text class="map-node-kicker" x="245" y="635" text-anchor="middle">DEEP VALUE-BASED LEARNING · P. 91–103</text>
-                  <text class="map-node-title" x="245" y="662" text-anchor="middle">Deep Q-Network</text>
-                  <text class="map-node-subtitle" x="245" y="684" text-anchor="middle">DQN · Double · Dueling · Noisy · PER · Rainbow</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(396 628)"/>
-                </a>
-                <a class="rl-map-node map-node-pg" href="#notes" data-open-notes="policy-gradient" aria-label="Open Policy Gradient chapter">
-                  <rect x="675" y="610" width="340" height="95" rx="13"/>
-                  <text class="map-node-kicker" x="845" y="635" text-anchor="middle">DIRECT POLICY OPTIMIZATION · P. 104–117</text>
-                  <text class="map-node-title" x="845" y="662" text-anchor="middle">Policy Gradient</text>
-                  <text class="map-node-subtitle" x="845" y="684" text-anchor="middle">REINFORCE · Objective · Baseline</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(996 628)"/>
-                </a>
+              <button class="map-star star-policy" type="button" data-map-star="policy" data-map-title="Policy Gradient" data-map-description="Optimize a parameterized Policy directly by following the gradient of expected return. REINFORCE provides the basic Monte Carlo estimator, and a baseline can reduce variance." data-map-pages="P. 104–117" data-map-topics="Policy Parameterization|Policy Gradient Theorem|REINFORCE|Baseline" data-map-target="policy-gradient" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Policy Gradient</span><span class="map-star-page">P. 104–117</span></button>
 
-                <a class="rl-map-node map-node-dqn-extensions" href="#notes" data-open-notes="dqn-extensions" aria-label="Open DQN Extensions chapter">
-                  <rect x="75" y="742" width="340" height="85" rx="12"/>
-                  <text class="map-node-kicker" x="245" y="767" text-anchor="middle">VALUE-BASED IMPROVEMENTS</text>
-                  <text class="map-node-title" x="245" y="794" text-anchor="middle">DQN Extensions</text>
-                  <text class="map-node-subtitle" x="245" y="814" text-anchor="middle">Better Estimation · Architecture · Replay</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(396 760)"/>
-                </a>
-                <a class="rl-map-node map-node-ac" href="#notes" data-open-notes="actor-critic" aria-label="Open Actor-Critic chapter">
-                  <rect x="675" y="742" width="340" height="85" rx="12"/>
-                  <text class="map-node-kicker" x="845" y="767" text-anchor="middle">POLICY + VALUE ESTIMATION · P. 118–127</text>
-                  <text class="map-node-title" x="845" y="794" text-anchor="middle">Actor-Critic</text>
-                  <text class="map-node-subtitle" x="845" y="814" text-anchor="middle">QAC · A2C · Advantage</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(996 760)"/>
-                </a>
+              <button class="map-star star-actor-critic" type="button" data-map-star="actor-critic" data-map-title="Actor-Critic" data-map-description="Combine a Policy-learning Actor with a value-estimating Critic. The Critic supplies learning signals such as TD Error and Advantage to guide policy updates." data-map-pages="P. 118–127" data-map-topics="Actor|Critic|QAC|A2C|Advantage" data-map-target="actor-critic" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Actor-Critic</span><span class="map-star-page">P. 118–127</span></button>
 
-                <!-- Modern branches: deterministic control, trust-region policy optimization, PPO and stochastic control. -->
-                <g class="rl-map-connectors" fill="none" stroke="#b99a76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#rlMapArrow)">
-                  <path d="M845 827 V858 H190 V894"/>
-                  <path d="M845 827 V858 H560 V894"/>
-                  <path d="M845 827 V858 H930 V894"/>
-                  <path d="M560 1020 V1045"/>
-                  <path d="M930 1020 C930 1032 930 1038 930 1050" stroke-dasharray="4 5" opacity=".6"/>
-                </g>
-                <a class="rl-map-node map-node-continuous" href="#notes" data-open-notes="ddpg" aria-label="Open DDPG and TD3 chapters">
-                  <rect x="35" y="894" width="310" height="126" rx="13"/>
-                  <text class="map-node-kicker" x="190" y="920" text-anchor="middle">DETERMINISTIC CONTROL · P. 128–136</text>
-                  <text class="map-node-title" x="190" y="950" text-anchor="middle">DPG · DDPG · TD3</text>
-                  <text class="map-node-subtitle" x="190" y="974" text-anchor="middle">Deterministic Actor</text>
-                  <text class="map-node-subtitle" x="190" y="994" text-anchor="middle">Twin Critics · Delayed Update</text>
-                  <text class="map-node-linkhint" x="190" y="1010" text-anchor="middle">OPEN CHAPTER ↗</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(326 912)"/>
-                </a>
-                <a class="rl-map-node map-node-trpo" href="#notes" data-open-notes="trpo" aria-label="Open TRPO chapter">
-                  <rect x="405" y="894" width="310" height="126" rx="13"/>
-                  <text class="map-node-kicker" x="560" y="920" text-anchor="middle">TRUST-REGION UPDATE · P. 152–161</text>
-                  <text class="map-node-title" x="560" y="950" text-anchor="middle">TRPO</text>
-                  <text class="map-node-subtitle" x="560" y="974" text-anchor="middle">KL Constraint · Natural Gradient</text>
-                  <text class="map-node-subtitle" x="560" y="994" text-anchor="middle">Conjugate Gradient · Line Search</text>
-                  <text class="map-node-linkhint" x="560" y="1010" text-anchor="middle">OPEN CHAPTER ↗</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(696 912)"/>
-                </a>
-                <a class="rl-map-node map-node-ppo" href="#notes" data-open-notes="ppo" aria-label="Open PPO chapter">
-                  <rect x="775" y="894" width="310" height="126" rx="13"/>
-                  <text class="map-node-kicker" x="930" y="920" text-anchor="middle">PROXIMAL POLICY OPTIMIZATION · P. 137–151</text>
-                  <text class="map-node-title" x="930" y="950" text-anchor="middle">PPO</text>
-                  <text class="map-node-subtitle" x="930" y="974" text-anchor="middle">GAE · Probability Ratio</text>
-                  <text class="map-node-subtitle" x="930" y="994" text-anchor="middle">Clipped Surrogate Objective</text>
-                  <text class="map-node-linkhint" x="930" y="1010" text-anchor="middle">OPEN CHAPTER ↗</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(1066 912)"/>
-                </a>
-                <a class="rl-map-node map-node-sac" href="#notes" data-open-notes="sac" aria-label="Open SAC chapter">
-                  <rect x="405" y="1050" width="310" height="126" rx="13"/>
-                  <text class="map-node-kicker" x="560" y="1076" text-anchor="middle">STOCHASTIC CONTROL · P. 162–173</text>
-                  <text class="map-node-title" x="560" y="1106" text-anchor="middle">Soft Actor-Critic</text>
-                  <text class="map-node-subtitle" x="560" y="1130" text-anchor="middle">Maximum Entropy · Off-policy</text>
-                  <text class="map-node-subtitle" x="560" y="1150" text-anchor="middle">Stochastic Actor · Twin Q</text>
-                  <text class="map-node-linkhint" x="560" y="1166" text-anchor="middle">OPEN CHAPTER ↗</text>
-                
-                  <path class="map-node-star" d="M0 -6 L1.7 -1.7 L6 0 L1.7 1.7 L0 6 L-1.7 1.7 L-6 0 L-1.7 -1.7 Z" transform="translate(696 1068)"/>
-                </a>
-                <text class="rl-map-footer" x="560" y="1200" text-anchor="middle">VALUE-BASED  ·  POLICY-BASED  ·  MODEL-BASED  ·  MODEL-FREE</text>
-              </svg>
+              <button class="map-star star-continuous" type="button" data-map-star="continuous" data-map-title="Continuous Control" data-map-description="Extend policy learning to continuous action spaces. Deterministic Policy Gradient leads to DDPG and TD3, with target networks, twin critics and delayed policy updates." data-map-pages="P. 128–136" data-map-topics="DPG|DDPG|TD3|Deterministic Actor|Twin Critics" data-map-target="ddpg" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Continuous Control</span><span class="map-star-page">P. 128–136</span></button>
+
+              <button class="map-star star-trpo" type="button" data-map-star="trpo" data-map-title="Trust Region Policy Optimization" data-map-description="Constrain each policy update with a KL-divergence trust region. The method uses a surrogate objective, natural-gradient direction, conjugate gradient and line search." data-map-pages="P. 152–161" data-map-topics="Surrogate Objective|KL Constraint|Natural Gradient|Conjugate Gradient|Line Search" data-map-target="trpo" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">TRPO</span><span class="map-star-page">P. 152–161</span></button>
+
+              <button class="map-star star-ppo" type="button" data-map-star="ppo" data-map-title="Proximal Policy Optimization" data-map-description="Control policy updates through a clipped surrogate objective. GAE estimates Advantage, while the probability ratio compares the current Policy with the old Policy." data-map-pages="P. 137–151" data-map-topics="GAE|Importance Sampling|Probability Ratio|PPO-Clip|Entropy" data-map-target="ppo" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">PPO</span><span class="map-star-page">P. 137–151</span></button>
+
+              <button class="map-star star-sac" type="button" data-map-star="sac" data-map-title="Soft Actor-Critic" data-map-description="Optimize expected return together with policy entropy. A stochastic Actor, twin Q-functions, target networks and automatic temperature adjustment make SAC an off-policy maximum-entropy method." data-map-pages="P. 162–173" data-map-topics="Maximum Entropy|Stochastic Actor|Twin Q|Replay Buffer|Temperature α" data-map-target="sac" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">SAC</span><span class="map-star-page">P. 162–173</span></button>
             </div>
-            <div class="rl-map-scroll-hint">On smaller screens, scroll horizontally to explore the full diagram.</div>
-            <div class="roadmap-legend">
-              <span><i class="legend-dot legend-planning"></i> Model-based planning</span>
-              <span><i class="legend-dot legend-model-free"></i> Model-free learning</span>
-              <span><i class="legend-dot legend-policy"></i> Policy optimization</span>
+            <div class="star-map-detail" id="rlStarDetail" aria-live="polite">
+              <div class="star-detail-copy">
+                <span class="star-detail-kicker" id="rlStarDetailKicker">SELECT A STAR TO EXPLORE</span>
+                <h3 id="rlStarDetailTitle">A small universe of connected ideas</h3>
+                <p id="rlStarDetailDescription">Choose any star above to reveal a short explanation, its original-note pages and the concepts gathered in that chapter.</p>
+                <div class="star-detail-topics" id="rlStarDetailTopics"></div>
+              </div>
+              <div class="star-detail-action">
+                <span class="star-detail-pages" id="rlStarDetailPages">14 knowledge nodes</span>
+                <button class="star-detail-button" id="rlMapOpenChapter" type="button" data-open-notes="foundations" hidden>Open chapter ↗</button>
+              </div>
+            </div>
+            <div class="star-map-legend">
+              <span><i class="legend-dot legend-foundation"></i> Foundations & value</span>
+              <span><i class="legend-dot legend-model"></i> Planning & model-free</span>
+              <span><i class="legend-dot legend-value"></i> Value-based learning</span>
+              <span><i class="legend-dot legend-policy"></i> Policy learning</span>
               <span><i class="legend-dot legend-control"></i> Continuous control</span>
             </div>
           </div>
         </section>
 
-        <section class="content-section home-learning-section">
+        <!-- RESTORED NUMBERED LEARNING PATH · 00–11 -->
+        <section class="content-section home-learning-section" id="learning-path">
           <div class="section-heading">
             <div>
-              <span class="section-eyebrow">THE CURRICULUM · CHAPTERS 01–11</span>
-              <h2>Follow the learning sequence</h2>
-              <p>Each stage builds on the previous ideas, from defining value to optimizing modern policies.</p>
+              <span class="section-eyebrow">YOUR LEARNING ROADMAP · CHAPTERS 00–11</span>
+              <h2>Learning Path</h2>
+              <p>Twelve connected stages, from the foundations of reinforcement learning to modern policy optimization and stochastic control.</p>
             </div>
             <button class="inline-link" data-open-page="notes">All learning notes <span>→</span></button>
           </div>
-
-          <div class="learning-timeline">
-            <article class="timeline-item">
-              <div class="timeline-marker marker-amber">01</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART I · FOUNDATIONS & VALUE FUNCTIONS</div>
-                <h3>Define the problem and measure value</h3>
-                <p>Basic Concepts, Markov Decision Process, Bellman Expectation and Bellman Optimality.</p>
-                <div class="timeline-topics"><span>MDP</span><span>State Value</span><span>Action Value</span><span>Bellman</span></div>
-              </div>
-              <span class="timeline-pages">P. 1–30</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-orange">02</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART II · MODEL-BASED PLANNING</div>
-                <h3>Plan with an explicit environment model</h3>
-                <p>Policy Evaluation, Policy Improvement, Policy Iteration, Value Iteration and GPI.</p>
-                <div class="timeline-topics"><span>Dynamic Programming</span><span>Policy Iteration</span><span>Value Iteration</span></div>
-              </div>
-              <span class="timeline-pages">P. 31–40</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-rust">03</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART III · MODEL-FREE LEARNING</div>
-                <h3>Learn from sampled experience</h3>
-                <p>Monte Carlo and Temporal-Difference Learning are two distinct routes inside the same model-free family.</p>
-                <div class="timeline-topics"><span>MC</span><span>TD</span><span>SARSA</span><span>Q-Learning</span></div>
-              </div>
-              <span class="timeline-pages">P. 41–46 · 58–80</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-yellow">04</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART IV · OPTIMIZATION & FUNCTION APPROXIMATION</div>
-                <h3>Replace tables with trainable representations</h3>
-                <p>Optimization foundations support parameter learning; Function Approximation extends value estimation beyond tabular states.</p>
-                <div class="timeline-topics"><span>BGD / SGD</span><span>Linear Features</span><span>Value Approximation</span></div>
-              </div>
-              <span class="timeline-pages">P. 47–57 · 82–90</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-olive">05</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART V · DEEP VALUE-BASED LEARNING</div>
-                <h3>Scale value learning with neural networks</h3>
-                <p>DQN and its replay, target-network and architecture-based extensions.</p>
-                <div class="timeline-topics"><span>DQN</span><span>Double DQN</span><span>Dueling DQN</span><span>PER</span></div>
-              </div>
-              <span class="timeline-pages">P. 91–103</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-amber">06</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART VI · POLICY GRADIENT</div>
-                <h3>Optimize the Policy directly</h3>
-                <p>Policy Function Approximation, Policy Gradient, REINFORCE and Baseline.</p>
-                <div class="timeline-topics"><span>Policy Gradient</span><span>REINFORCE</span><span>Baseline</span></div>
-              </div>
-              <span class="timeline-pages">P. 104–117</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-orange">07</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART VII · ACTOR–CRITIC</div>
-                <h3>Separate Policy improvement from value evaluation</h3>
-                <p>Actor and Critic roles, QAC, A2C, Advantage and off-policy Actor-Critic.</p>
-                <div class="timeline-topics"><span>Actor</span><span>Critic</span><span>A2C</span><span>Advantage</span></div>
-              </div>
-              <span class="timeline-pages">P. 118–127</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-rust">08</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART VIII · CONTINUOUS CONTROL</div>
-                <h3>Learn deterministic continuous actions</h3>
-                <p>Deterministic Policy Gradient, DDPG and TD3, with twin critics and target-policy smoothing.</p>
-                <div class="timeline-topics"><span>DPG</span><span>DDPG</span><span>TD3</span></div>
-              </div>
-              <span class="timeline-pages">P. 128–136</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-yellow">09</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART IX · PROXIMAL POLICY OPTIMIZATION</div>
-                <h3>Control policy updates with a clipped objective</h3>
-                <p>GAE, Importance Sampling, Probability Ratio, Old / New Policy and PPO-Clip.</p>
-                <div class="timeline-topics"><span>GAE</span><span>Clip</span><span>Entropy</span></div>
-              </div>
-              <span class="timeline-pages">P. 137–151</span>
-            </article>
-          
-            <article class="timeline-item">
-              <div class="timeline-marker marker-olive">10</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART X · TRUST REGION POLICY OPTIMIZATION</div>
-                <h3>Constrain policy updates with a trust region</h3>
-                <p>TRPO uses a KL-divergence constraint to keep the new Policy near the old Policy while improving the surrogate objective.</p>
-                <div class="timeline-topics"><span>TRPO</span><span>KL-Divergence</span><span>Natural Gradient</span><span>Line Search</span></div>
-              </div>
-              <span class="timeline-pages">P. 152–161</span>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-marker marker-rust">11</div>
-              <div class="timeline-body">
-                <div class="timeline-meta">PART XI · OFF-POLICY STOCHASTIC CONTROL</div>
-                <h3>Balance return and policy entropy</h3>
-                <p>SAC combines a stochastic Actor, twin Q-functions, off-policy replay and maximum-entropy policy optimization.</p>
-                <div class="timeline-topics"><span>SAC</span><span>Maximum Entropy</span><span>Stochastic Actor</span><span>Twin Q</span></div>
-              </div>
-              <span class="timeline-pages">P. 162–173</span>
-            </article>
-</div>
+          <div class="learning-path-grid">
+            <button class="learning-path-card" type="button" data-open-notes="foundations"><span class="learning-path-number">00</span><span class="learning-path-content"><span class="learning-path-meta">FOUNDATIONS · P. 1–10</span><strong>Reinforcement Learning Foundations</strong><span class="learning-path-description">Define the Agent–Environment interaction and the Markov Decision Process.</span><span class="learning-path-topics">State · Action · Reward · Return · MDP</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="bellman"><span class="learning-path-number">01</span><span class="learning-path-content"><span class="learning-path-meta">VALUE FUNCTIONS · P. 11–30</span><strong>Value Functions & Bellman Equations</strong><span class="learning-path-description">Measure long-term outcomes and derive the recursive value relationships.</span><span class="learning-path-topics">State Value · Action Value · Bellman Expectation · Optimality</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="dynamic-programming"><span class="learning-path-number">02</span><span class="learning-path-content"><span class="learning-path-meta">MODEL-BASED PLANNING · P. 31–40</span><strong>Dynamic Programming</strong><span class="learning-path-description">Evaluate and improve policies with a known environment model.</span><span class="learning-path-topics">Policy Iteration · Value Iteration · GPI</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="monte-carlo"><span class="learning-path-number">03</span><span class="learning-path-content"><span class="learning-path-meta">MODEL-FREE LEARNING · P. 41–46 · 58–80</span><strong>Learn from Sampled Experience</strong><span class="learning-path-description">Connect Monte Carlo returns with TD bootstrapping, SARSA and Q-Learning.</span><span class="learning-path-topics">Monte Carlo · TD · On-policy · Off-policy</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="function-approximation"><span class="learning-path-number">04</span><span class="learning-path-content"><span class="learning-path-meta">OPTIMIZATION & REPRESENTATION · P. 47–57 · 82–90</span><strong>Optimization & Function Approximation</strong><span class="learning-path-description">Turn objectives into parameter updates and replace tabular values with trainable functions.</span><span class="learning-path-topics">BGD · SGD · Features · Linear Approximation</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="dqn"><span class="learning-path-number">05</span><span class="learning-path-content"><span class="learning-path-meta">DEEP VALUE-BASED LEARNING · P. 91–103</span><strong>Deep Q-Network</strong><span class="learning-path-description">Use neural networks to approximate Q-values and stabilize temporal-difference learning.</span><span class="learning-path-topics">DQN · Target Network · Replay · Rainbow</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="policy-gradient"><span class="learning-path-number">06</span><span class="learning-path-content"><span class="learning-path-meta">POLICY GRADIENT · P. 104–117</span><strong>Policy Gradient & REINFORCE</strong><span class="learning-path-description">Optimize a parameterized Policy directly and understand why a baseline reduces variance.</span><span class="learning-path-topics">Policy Gradient Theorem · REINFORCE · Baseline</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="actor-critic"><span class="learning-path-number">07</span><span class="learning-path-content"><span class="learning-path-meta">ACTOR–CRITIC · P. 118–127</span><strong>Actor-Critic Methods</strong><span class="learning-path-description">Pair policy improvement with value estimation through the Actor and Critic.</span><span class="learning-path-topics">QAC · A2C · TD Error · Advantage</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="ddpg"><span class="learning-path-number">08</span><span class="learning-path-content"><span class="learning-path-meta">CONTINUOUS CONTROL · P. 128–136</span><strong>Deterministic Policy Learning</strong><span class="learning-path-description">Extend Actor-Critic ideas to continuous actions through DPG, DDPG and TD3.</span><span class="learning-path-topics">DPG · DDPG · TD3 · Twin Critics</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="ppo"><span class="learning-path-number">09</span><span class="learning-path-content"><span class="learning-path-meta">PROXIMAL POLICY OPTIMIZATION · P. 137–151</span><strong>Proximal Policy Optimization</strong><span class="learning-path-description">Constrain policy updates with a clipped objective and estimate Advantage using GAE.</span><span class="learning-path-topics">GAE · Importance Sampling · PPO-Clip</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="trpo"><span class="learning-path-number">10</span><span class="learning-path-content"><span class="learning-path-meta">TRUST REGION OPTIMIZATION · P. 152–161</span><strong>Trust Region Policy Optimization</strong><span class="learning-path-description">Limit policy changes using a KL constraint and a natural-gradient trust-region update.</span><span class="learning-path-topics">KL Constraint · Natural Gradient · Line Search</span></span><span class="learning-path-arrow">↗</span></button>
+            <button class="learning-path-card" type="button" data-open-notes="sac"><span class="learning-path-number">11</span><span class="learning-path-content"><span class="learning-path-meta">SOFT ACTOR-CRITIC · P. 162–173</span><strong>Soft Actor-Critic</strong><span class="learning-path-description">Balance expected return and entropy with a stochastic Actor and twin Q-functions.</span><span class="learning-path-topics">Maximum Entropy · Off-policy · Automatic α</span></span><span class="learning-path-arrow">↗</span></button>
+          </div>
         </section>
 
-        
-        <!-- ALGORITHM FAMILY PREVIEWS -->
+                <!-- ALGORITHM FAMILY PREVIEWS -->
         <section class="content-section algorithm-map-section">
           <div class="section-heading">
             <div>
