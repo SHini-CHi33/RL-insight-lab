@@ -105,11 +105,18 @@ const CHAPTERS = {
     description: "Generalized Advantage Estimation, Importance Sampling, Probability Ratio, Old / New Policy and PPO-Clip.",
     pages: "ORIGINAL NOTES · PAGES 137–151",
   },
+  trpo: {
+    title: "Trust Region Policy Optimization",
+    category: "PART X · TRUST REGION POLICY OPTIMIZATION",
+    description: "Surrogate Objective, KL-Divergence constraint, Natural Gradient, Conjugate Gradient and Backtracking Line Search.",
+    pages: "PAGES 152–161",
+    url: "./pages/trpo.html",
+  },
   sac: {
     title: "Soft Actor-Critic",
-    category: "SUPPLEMENTARY EXTENSION · NOT IN ORIGINAL NOTES",
-    description: "An additional maximum-entropy, off-policy Actor-Critic method for continuous control, developed as a new learning chapter.",
-    pages: "SUPPLEMENTARY MATERIAL · NO ORIGINAL PDF PAGES",
+    category: "PART XI · OFF-POLICY STOCHASTIC CONTROL",
+    description: "Maximum Entropy, stochastic Actor, twin Q-functions, off-policy replay and temperature adjustment.",
+    pages: "PAGES 162–173",
     url: "./pages/sac.html",
   },
 }
