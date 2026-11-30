@@ -245,12 +245,10 @@
                     <path class="edge-main" d="M565 585 C640 628 730 638 780 674" marker-end="url(#starMapArrow)"/>
                     <path class="edge-main" d="M180 754 V841" marker-end="url(#starMapArrow)"/>
                     <path class="edge-main" d="M780 754 V841" marker-end="url(#starMapArrow)"/>
-                    <path class="edge-branch" d="M780 926 V962"/>
-                    <path class="edge-branch" d="M140 962 H900"/>
-                    <path class="edge-main" d="M140 962 V998" marker-end="url(#starMapArrow)"/>
-                    <path class="edge-main" d="M390 962 V998" marker-end="url(#starMapArrow)"/>
-                    <path class="edge-main" d="M650 962 V998" marker-end="url(#starMapArrow)"/>
-                    <path class="edge-main" d="M900 962 V998" marker-end="url(#starMapArrow)"/>
+                    <path class="edge-main" d="M780 926 C700 895 610 900 520 930 C360 975 235 982 140 998" marker-end="url(#starMapArrow)"/>
+                    <path class="edge-main" d="M780 926 C740 920 690 918 650 931" marker-end="url(#starMapArrow)"/>
+                    <path class="edge-main" d="M650 1005 V1032" marker-end="url(#starMapArrow)"/>
+                    <path class="edge-main" d="M780 926 C840 948 875 974 900 998" marker-end="url(#starMapArrow)"/>
                   </g>
                   <g class="star-map-edge-labels">
                     <text x="145" y="300" text-anchor="middle">MODEL-BASED</text>
@@ -259,6 +257,7 @@
                     <text x="180" y="645" text-anchor="middle">VALUE-BASED</text>
                     <text x="780" y="645" text-anchor="middle">POLICY GRADIENT</text>
                     <text x="780" y="948" text-anchor="middle">ACTOR–CRITIC BRANCH</text>
+                    <text x="680" y="1022" text-anchor="start">PRACTICAL CLIPPED UPDATE</text>
                   </g>
                 </svg>
 
@@ -286,7 +285,7 @@
 
                 <button class="map-star star-trpo" type="button" data-map-star="trpo" data-map-title="Trust Region Policy Optimization" data-map-description="Constrain each policy update with a KL-divergence trust region. The method uses a surrogate objective, natural-gradient direction, conjugate gradient and line search." data-map-pages="P. 152–161" data-map-topics="Surrogate Objective|KL Constraint|Natural Gradient|Conjugate Gradient|Line Search" data-map-target="trpo" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">TRPO</span><span class="map-star-page">P. 152–161</span></button>
 
-                <button class="map-star star-ppo" type="button" data-map-star="ppo" data-map-title="Proximal Policy Optimization" data-map-description="Control policy updates through a clipped surrogate objective. GAE estimates Advantage, while the probability ratio compares the current Policy with the old Policy." data-map-pages="P. 137–151" data-map-topics="GAE|Importance Sampling|Probability Ratio|PPO-Clip|Entropy" data-map-target="ppo" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">PPO</span><span class="map-star-page">P. 137–151</span></button>
+                <button class="map-star star-ppo" type="button" data-map-star="ppo" data-map-title="Proximal Policy Optimization" data-map-description="Build on the conservative policy-update idea behind TRPO with a clipped surrogate objective. PPO replaces TRPO's explicit KL-constrained, second-order update with a simpler first-order clipped objective that is easier to use in practice. GAE estimates Advantage, while the probability ratio compares the current Policy with the old Policy." data-map-pages="P. 137–151" data-map-topics="GAE|Importance Sampling|Probability Ratio|PPO-Clip|Entropy" data-map-target="ppo" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">PPO</span><span class="map-star-page">P. 137–151</span></button>
 
                 <button class="map-star star-sac" type="button" data-map-star="sac" data-map-title="Soft Actor-Critic" data-map-description="Optimize expected return together with policy entropy. A stochastic Actor, twin Q-functions, target networks and automatic temperature adjustment make SAC an off-policy maximum-entropy method." data-map-pages="P. 162–173" data-map-topics="Maximum Entropy|Stochastic Actor|Twin Q|Replay Buffer|Temperature α" data-map-target="sac" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">SAC</span><span class="map-star-page">P. 162–173</span></button>
 
@@ -312,32 +311,6 @@
               <span><i class="legend-dot legend-policy"></i> Policy learning</span>
               <span><i class="legend-dot legend-control"></i> Continuous control</span>
             </div>
-          </div>
-        </section>
-
-        <!-- RESTORED NUMBERED LEARNING PATH · 00–11 -->
-        <section class="content-section home-learning-section" id="learning-path">
-          <div class="section-heading">
-            <div>
-              <span class="section-eyebrow">YOUR LEARNING ROADMAP · CHAPTERS 00–11</span>
-              <h2>Learning Path</h2>
-              <p>Twelve connected stages, from the foundations of reinforcement learning to modern policy optimization and stochastic control.</p>
-            </div>
-            <button class="inline-link" data-open-page="notes">All learning notes <span>→</span></button>
-          </div>
-          <div class="learning-path-grid">
-            <button class="learning-path-card" type="button" data-open-notes="foundations"><span class="learning-path-number">00</span><span class="learning-path-content"><span class="learning-path-meta">FOUNDATIONS · P. 1–10</span><strong>Reinforcement Learning Foundations</strong><span class="learning-path-description">Define the Agent–Environment interaction and the Markov Decision Process.</span><span class="learning-path-topics">State · Action · Reward · Return · MDP</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="bellman"><span class="learning-path-number">01</span><span class="learning-path-content"><span class="learning-path-meta">VALUE FUNCTIONS · P. 11–30</span><strong>Value Functions & Bellman Equations</strong><span class="learning-path-description">Measure long-term outcomes and derive the recursive value relationships.</span><span class="learning-path-topics">State Value · Action Value · Bellman Expectation · Optimality</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="dynamic-programming"><span class="learning-path-number">02</span><span class="learning-path-content"><span class="learning-path-meta">MODEL-BASED PLANNING · P. 31–40</span><strong>Dynamic Programming</strong><span class="learning-path-description">Evaluate and improve policies with a known environment model.</span><span class="learning-path-topics">Policy Iteration · Value Iteration · GPI</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="monte-carlo"><span class="learning-path-number">03</span><span class="learning-path-content"><span class="learning-path-meta">MODEL-FREE LEARNING · P. 41–46 · 58–80</span><strong>Learn from Sampled Experience</strong><span class="learning-path-description">Connect Monte Carlo returns with TD bootstrapping, SARSA and Q-Learning.</span><span class="learning-path-topics">Monte Carlo · TD · On-policy · Off-policy</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="function-approximation"><span class="learning-path-number">04</span><span class="learning-path-content"><span class="learning-path-meta">OPTIMIZATION & REPRESENTATION · P. 47–57 · 82–90</span><strong>Optimization & Function Approximation</strong><span class="learning-path-description">Turn objectives into parameter updates and replace tabular values with trainable functions.</span><span class="learning-path-topics">BGD · SGD · Features · Linear Approximation</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="dqn"><span class="learning-path-number">05</span><span class="learning-path-content"><span class="learning-path-meta">DEEP VALUE-BASED LEARNING · P. 91–103</span><strong>Deep Q-Network</strong><span class="learning-path-description">Use neural networks to approximate Q-values and stabilize temporal-difference learning.</span><span class="learning-path-topics">DQN · Target Network · Replay · Rainbow</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="policy-gradient"><span class="learning-path-number">06</span><span class="learning-path-content"><span class="learning-path-meta">POLICY GRADIENT · P. 104–117</span><strong>Policy Gradient & REINFORCE</strong><span class="learning-path-description">Optimize a parameterized Policy directly and understand why a baseline reduces variance.</span><span class="learning-path-topics">Policy Gradient Theorem · REINFORCE · Baseline</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="actor-critic"><span class="learning-path-number">07</span><span class="learning-path-content"><span class="learning-path-meta">ACTOR–CRITIC · P. 118–127</span><strong>Actor-Critic Methods</strong><span class="learning-path-description">Pair policy improvement with value estimation through the Actor and Critic.</span><span class="learning-path-topics">QAC · A2C · TD Error · Advantage</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="ddpg"><span class="learning-path-number">08</span><span class="learning-path-content"><span class="learning-path-meta">CONTINUOUS CONTROL · P. 128–136</span><strong>Deterministic Policy Learning</strong><span class="learning-path-description">Extend Actor-Critic ideas to continuous actions through DPG, DDPG and TD3.</span><span class="learning-path-topics">DPG · DDPG · TD3 · Twin Critics</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="ppo"><span class="learning-path-number">09</span><span class="learning-path-content"><span class="learning-path-meta">PROXIMAL POLICY OPTIMIZATION · P. 137–151</span><strong>Proximal Policy Optimization</strong><span class="learning-path-description">Constrain policy updates with a clipped objective and estimate Advantage using GAE.</span><span class="learning-path-topics">GAE · Importance Sampling · PPO-Clip</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="trpo"><span class="learning-path-number">10</span><span class="learning-path-content"><span class="learning-path-meta">TRUST REGION OPTIMIZATION · P. 152–161</span><strong>Trust Region Policy Optimization</strong><span class="learning-path-description">Limit policy changes using a KL constraint and a natural-gradient trust-region update.</span><span class="learning-path-topics">KL Constraint · Natural Gradient · Line Search</span></span><span class="learning-path-arrow">↗</span></button>
-            <button class="learning-path-card" type="button" data-open-notes="sac"><span class="learning-path-number">11</span><span class="learning-path-content"><span class="learning-path-meta">SOFT ACTOR-CRITIC · P. 162–173</span><strong>Soft Actor-Critic</strong><span class="learning-path-description">Balance expected return and entropy with a stochastic Actor and twin Q-functions.</span><span class="learning-path-topics">Maximum Entropy · Off-policy · Automatic α</span></span><span class="learning-path-arrow">↗</span></button>
           </div>
         </section>
 
