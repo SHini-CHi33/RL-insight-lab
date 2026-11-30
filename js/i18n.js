@@ -114,7 +114,7 @@ const EN_TO_ZH = {
   "Surrogate Objective · KL Constraint · Natural Gradient · Conjugate Gradient · Backtracking Line Search": "Surrogate Objective · KL Constraint · Natural Gradient · Conjugate Gradient · Backtracking Line Search",
   "Trust Region Policy Optimization (TRPO)": "Trust Region Policy Optimization (TRPO)",
   "Trust Region Policy Optimization": "Trust Region Policy Optimization",
-  "17 learning chapters": "17 个学习章节",
+  "16 learning chapters": "16 个学习章节",
   "Twin Q": "Twin Q",
   "Stochastic Actor": "Stochastic Actor",
   "Maximum Entropy": "Maximum Entropy",
