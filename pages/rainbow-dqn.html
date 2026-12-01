@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Rainbow DQN · Combine six complementary DQN improvements into one value-based learning agent.">
+<meta name="theme-color" content="#fbf8f1"><title>Rainbow DQN | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head>
+<body><div class="article-site">
+<header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part VI · Deep Value-Based Learning</strong></div>
+<main class="article-layout">
+<aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a>
+<a href="#core-mechanism" class="toc-link">02. Rainbow DQN</a>
+<a href="#component-chapters" class="toc-link">03. Six Components</a>
+<a href="#my-understanding" class="toc-link">04. My Understanding</a>
+<a href="#self-check" class="toc-link">05. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Rainbow DQN</strong><small>P. 103</small></div></aside>
+<article class="article-content">
+<header class="article-hero"><div class="article-meta"><span class="article-category">PART VI · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Rainbow DQN</h1><p class="article-subtitle">Combine six complementary DQN improvements into one value-based learning agent.</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 103</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./n-step-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>N-step Return · 多步回报</strong></a><div class="chapter-switcher-index"><strong>17 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="../index.html#notes"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Policy Gradient & REINFORCE · 策略梯度</strong></a></nav>
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION · P. 103</div><h2>为什么 Rainbow 不是单独替换某一个 DQN 组件？</h2><p>原稿在 P103 将 Double、Dueling、Noisy、PER、Distributional 与 N-step 六类改进汇总到 Rainbow。它们针对的并不是同一个问题：有的改变目标计算，有的改变网络表示，有的改变探索或经验采样，还有的改变回报建模与奖励传播跨度。</p></section>
+
+<section class="article-section" id="core-mechanism"><div class="section-index">02 / CORE MECHANISM · P. 103</div><h2>Rainbow DQN：把多种互补改进组合起来</h2>
+<p>Rainbow 不是一个与前面方法完全割裂的新公式，而是把多种针对不同问题的 DQN 改进组合进同一个 Agent。原稿将前面讨论的六类方法汇总到 Rainbow：</p>
+<div class="dqn-rainbow-grid"><div><span>01</span><strong>Double DQN</strong><small>缓解最大化过估计</small></div><div><span>02</span><strong>Dueling Network</strong><small>分解状态价值与动作优势</small></div><div><span>03</span><strong>NoisyNet</strong><small>参数噪声驱动探索</small></div><div><span>04</span><strong>Prioritized Replay</strong><small>按学习信号分配采样概率</small></div><div><span>05</span><strong>Distributional DQN</strong><small>学习回报分布</small></div><div><span>06</span><strong>N-step Learning</strong><small>累积多步真实奖励</small></div></div>
+<h3>一个容易忽略的实现细节：分布式输出下怎样定义 PER 优先级？</h3>
+<p>原始 PER 依赖标量 TD Error $|\delta_i|$ 来衡量样本优先级；Categorical DQN 输出的却是一个分布。此时如果只看一个标量误差，就可能丢掉两个概率分布之间的差别。</p>
+<p>一种自然做法是用目标分布与预测分布之间的 Cross-Entropy 或 KL Divergence 衡量分布误差，再把它转换成优先级。也可以结合分布误差与期望 Q 值误差：</p>
+<div class="equation-card">$$p_i=\lambda C_i+(1-\lambda)|\delta_i|+\varepsilon$$</div>
+<p>其中 $C_i$ 表示分布层面的误差，$\delta_i$ 表示期望 Q 值上的 TD Error，$\lambda$ 控制两种信号的混合。最终再按 PER 的方式归一化成采样概率。这个细节说明：算法组件组合起来后，原有模块的输入和误差定义也可能需要适配。</p>
+<p>Rainbow 的价值不是“组件越多一定越好”，而是让每种机制分别处理不同的问题：估计偏差、状态表示、探索、样本利用、回报表示和奖励传播。组合以后仍然需要通过消融实验判断每个组件在具体任务中是否有帮助。</p></section>
+
+<section class="article-section" id="component-chapters"><div class="section-index">03 / SIX COMPONENT CHAPTERS</div><h2>Rainbow 的六个组件，各有自己的独立章节</h2><p>以下链接分别进入每个组件的完整章节。Rainbow 本章负责解释组合关系，不替代组件本身的推导。</p><div class="table-scroll"><table><thead><tr><th>组件</th><th>所在章节</th><th>负责的问题</th></tr></thead><tbody>
+<tr><td>Double DQN</td><td><a href="./double-dqn.html">独立章节</a></td><td>最大化过估计</td></tr>
+<tr><td>Dueling Network</td><td><a href="./dueling-dqn.html">独立章节</a></td><td>状态价值与动作优势表示</td></tr>
+<tr><td>NoisyNet</td><td><a href="./noisy-dqn.html">独立章节</a></td><td>参数噪声探索</td></tr>
+<tr><td>Prioritized Replay</td><td><a href="./prioritized-replay.html">独立章节</a></td><td>经验采样分配</td></tr>
+<tr><td>Distributional DQN</td><td><a href="./categorical-dqn.html">独立章节</a></td><td>回报分布建模</td></tr>
+<tr><td>N-step Learning</td><td><a href="./n-step-dqn.html">独立章节</a></td><td>多步奖励传播</td></tr>
+</tbody></table></div></section>
+
+<section class="article-section" id="my-understanding"><div class="section-index">04 / MY UNDERSTANDING</div><h2>我的理解：Rainbow DQN 应该解决哪一个问题？</h2><p>我应该把 Rainbow 理解为一个组合框架，而不是第七种和前面完全无关的单点技巧。读 Rainbow 时，先明确六个组件各自负责什么，再分析组件组合后目标、采样和输出的交互；具体任务中是否每个组件都有贡献，仍需要实验和消融来判断。</p></section>
+
+<section class="article-section" id="self-check"><div class="section-index">05 / SELF CHECK</div><h2>检验本章理解</h2><div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Rainbow DQN 汇总的六类改进分别是什么？</h3><button class="answer-toggle" data-answer="answer-rainbow-dqn">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-rainbow-dqn" hidden>Double DQN、Dueling Network、NoisyNet、Prioritized Experience Replay、Distributional DQN 与 N-step Learning。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./n-step-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>N-step Return · 多步回报</strong></a><div class="chapter-switcher-index"><strong>17 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="../index.html#notes"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Policy Gradient & REINFORCE · 策略梯度</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Rainbow DQN · Page 103</strong><p>本章对应原稿 P103 对 Rainbow 及其六类组成的总结。各组成机制的详细公式与结构分别放在 Double、Dueling、NoisyNet、PER、Categorical DQN 和 N-step Return 独立章节中。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
