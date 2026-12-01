@@ -352,7 +352,7 @@ function renderGridVector() {
     const policyQ=gridActionValue(r,c,policyAction,after);
     const greedy=bestGridAction(r,c,after);
     writeHTML("gridStateComputation",
-      '<strong>Policy Evaluation</strong><span>Vπ(S'+(gridVectorStates.findIndex(x=>x.index===state.index)+1)+') = r + γVπ(s′) = '+fmt(policyQ,3)+'</span><small>π used for evaluation: '+policyAction.arrow+' · '+policyAction.key+'</small>' +
+      '<strong>Policy Evaluation</strong><span>Vπ(S'+stateId+') at ('+(r+1)+','+(c+1)+') = r + γVπ(s′) = '+fmt(policyQ,3)+'</span><small>π used for evaluation: '+policyAction.arrow+' · '+policyAction.key+'</small>' +
       '<strong>Policy Improvement</strong><span>π′(S) = arg maxₐ Qπ(S,a) = '+greedy.best.arrow+'</span>');
     writeHTML("gridActionCalculations",greedy.values.map((item)=>{
       const active=item.action.key===greedy.best.key;
@@ -363,7 +363,7 @@ function renderGridVector() {
     const actionValues=bestGridAction(r,c,base);
     const best=actionValues.bestValue;
     writeHTML("gridStateComputation",
-      '<strong>Bellman Optimality Backup</strong><span>Vₖ₊₁(S) = maxₐ Q(S,a | Vₖ) = '+fmt(best,3)+'</span><small>Each action looks one step ahead and bootstraps from the input vector.</small>');
+      '<strong>Bellman Optimality Backup</strong><span>Vₖ₊₁(S'+stateId+') at ('+(r+1)+','+(c+1)+') = maxₐ Q(S,a | Vₖ) = '+fmt(best,3)+'</span><small>Each action looks one step ahead and bootstraps from the input vector.</small>');
     writeHTML("gridActionCalculations",actionValues.values.map((item)=>{
       const active=item.action.key===actionValues.best.key;
       return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' '+item.action.key+' → ('+(item.next[0]+1)+','+(item.next[1]+1)+')</span><small>r='+fmt(item.reward,2)+' + '+fmt(read("gridGamma"),2)+'×'+fmt(item.bootstrap,2)+'</small><strong>'+fmt(item.value,3)+'</strong></div>';
