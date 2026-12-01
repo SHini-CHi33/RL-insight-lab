@@ -116,13 +116,15 @@
           <div class="section-index">06 / MC VS TD</div>
           <h2>MC 与 TD：一个等完整 Return，一个用一步 Bootstrap</h2>
           
-      <table class="trpo-compare"><thead><tr><th>DIMENSION</th><th>Monte Carlo</th><th>TD(0)</th></tr></thead><tbody>
+      <div class="table-scroll" role="region" aria-label="可横向滚动的数据表格" tabindex="0">
+<table class="trpo-compare"><thead><tr><th>DIMENSION</th><th>Monte Carlo</th><th>TD(0)</th></tr></thead><tbody>
       <tr><td>Target</td><td>Complete sampled Return $G_t$</td><td>$R_{t+1}+\gamma V(S_{t+1})$</td></tr>
       <tr><td>Update time</td><td>Usually after Episode ends</td><td>After each transition</td></tr>
       <tr><td>Bootstrapping</td><td>No</td><td>Yes</td></tr>
       <tr><td>Typical bias / variance</td><td>Unbiased sample target, often high variance</td><td>Biased bootstrap target, often lower variance</td></tr>
       <tr><td>Continuing tasks</td><td>Needs truncation or other handling</td><td>Can update continuously</td></tr>
       </tbody></table>
+</div>
       <p>没有哪一种 Target 在所有场景下都更好。MC 适合完整 Episode 数据可用且我希望避免 Bootstrap Bias 的情况；TD 则适合持续交互、需要在线更新的场景。</p>
         </section>
 
