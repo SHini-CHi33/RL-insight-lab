@@ -186,6 +186,30 @@ const bind = (ids, callback) => ids.forEach((id) => {
   if (element?.tagName === "SELECT") element.addEventListener("change", callback);
 });
 
+
+let gridMathQueue = Promise.resolve();
+let gridMathLoadHooked = false;
+function typesetGridMath() {
+  const root = document.querySelector('[data-lab-panel="gridworld"]');
+  if (!root) return;
+  const mathJax = window.MathJax;
+  if (!mathJax?.typesetPromise) {
+    if (!gridMathLoadHooked) {
+      const script = document.querySelector('script[src*="mathjax"]');
+      if (script) {
+        gridMathLoadHooked = true;
+        script.addEventListener("load", typesetGridMath, {once:true});
+      }
+    }
+    return;
+  }
+  gridMathQueue = gridMathQueue.then(() => {
+    if (!root.isConnected) return;
+    mathJax.typesetClear?.([root]);
+    return mathJax.typesetPromise([root]);
+  }).catch((error) => console.warn("GridWorld MathJax typesetting failed:", error));
+}
+
 // GridWorld model: Value Iteration, Policy Iteration and Truncated Policy Iteration.
 const gridActions = [
   {key:"up", arrow:"↑", dr:-1, dc:0},
@@ -337,33 +361,33 @@ function renderGridVector() {
   const improvement=byId("gridPolicyImproveFormula");
   if(isVI){
     write("gridOperatorKicker","VALUE ITERATION · OPTIMALITY BACKUP");
-    write("gridOperatorEquation","Vₖ₊₁ = T* Vₖ");
+    writeHTML("gridOperatorEquation","\\(V_{k+1}=T^*V_k\\)");
     write("gridOperatorDescription","One synchronous application of the Bellman optimality operator updates every non-terminal state.");
-    write("gridVectorBeforeLabel",gridLastOperation==="vi"?"Vₖ":"V₀");
-    write("gridVectorAfterLabel",gridLastOperation==="vi"?"Vₖ₊₁":"V₀");
-    write("gridVectorOperator","T*");
-    write("gridOperatorFormula","T*V(s) = maxₐ { r(s,a) + γV(s′) }");
+    writeHTML("gridVectorBeforeLabel",gridLastOperation==="vi"?"\\(V_k\\)":"\\(V_0\\)");
+    writeHTML("gridVectorAfterLabel",gridLastOperation==="vi"?"\\(V_{k+1}\\)":"\\(V_0\\)");
+    writeHTML("gridVectorOperator","\\(T^*\\)");
+    writeHTML("gridOperatorFormula","\\(T^*V(s)=\\max_a\\{r(s,a)+\\gamma V(s')\\}\\)");
     write("gridMethodRelation","Value Iteration applies the optimality operator directly. Its greedy policy is read from the action values after the update.");
     improvement?.setAttribute("hidden","");
   } else if(isTPI){
     const m=Math.max(1,Math.floor(read("gridTruncSweeps")));
     write("gridOperatorKicker","TRUNCATED POLICY ITERATION · m-STEP EVALUATION");
-    write("gridOperatorEquation","Ṽₖ₊₁ = (Tπₖ)ᵐ Vₖ");
+    writeHTML("gridOperatorEquation","\\(\\widetilde V_{k+1}=(T^{\\pi_k})^m V_k\\)");
     write("gridOperatorDescription","Hold πₖ fixed for exactly m policy-evaluation sweeps, then improve π greedily using the partially evaluated value vector.");
-    write("gridVectorBeforeLabel","Vₖ");
-    write("gridVectorAfterLabel","Ṽₖ₊₁");
-    write("gridVectorOperator","(Tπ)"+m);
-    write("gridOperatorFormula","Ṽₖ₊₁ = (Tπₖ)ᵐVₖ  ·  πₖ₊₁ = Greedy(Ṽₖ₊₁)");
+    writeHTML("gridVectorBeforeLabel","\\(V_k\\)");
+    writeHTML("gridVectorAfterLabel","\\(\\widetilde V_{k+1}\\)");
+    writeHTML("gridVectorOperator","\\((T^{\\pi})^{"+m+"}\\)");
+    writeHTML("gridOperatorFormula","\\(\\widetilde V_{k+1}=(T^{\\pi_k})^mV_k,\\quad \\pi_{k+1}=\\operatorname{Greedy}(\\widetilde V_{k+1})\\)");
     write("gridMethodRelation","Intermediate case: because πₖ is greedy with respect to Vₖ, m=1 matches one Value Iteration update. Larger m performs more fixed-policy evaluation and moves toward full Policy Iteration; a greedy improvement follows each truncated evaluation.");
     improvement?.removeAttribute("hidden");
   } else {
     write("gridOperatorKicker","POLICY ITERATION · FULL POLICY EVALUATION");
-    write("gridOperatorEquation","Vπ = rπ + γPπVπ");
+    writeHTML("gridOperatorEquation","\\(V^{\\pi}=r^{\\pi}+\\gamma P^{\\pi}V^{\\pi}\\)");
     write("gridOperatorDescription","Hold the current policy fixed and repeat Tπ backups until the Bellman expectation residual is small; then improve π once.");
     write("gridVectorBeforeLabel","Vπ · before PE");
     write("gridVectorAfterLabel","Vπ · evaluated");
     write("gridVectorOperator","Tπ → fixed point");
-    write("gridOperatorFormula","Vπ⁽ᵐ⁺¹⁾ = TπVπ⁽ᵐ⁾ = rπ + γPπVπ⁽ᵐ⁾");
+    writeHTML("gridOperatorFormula","\\(V_{m+1}^{\\pi}=T^\\pi V_m^\\pi=r^\\pi+\\gamma P^\\pi V_m^\\pi\\)");
     write("gridMethodRelation","Full Policy Iteration evaluates a fixed policy close to its Bellman fixed point before taking a greedy improvement. It is the long-evaluation limit of Truncated Policy Iteration.");
     improvement?.removeAttribute("hidden");
   }
@@ -428,6 +452,7 @@ function renderGrid() {
   if(trunc) trunc.hidden=!isTPI;
   write("gridTruncSweepsOut",String(Math.floor(read("gridTruncSweeps"))));
   renderGridVector();
+  typesetGridMath();
 }
 function resetGrid() {
   gridValues=Array(16).fill(0);
