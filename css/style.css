@@ -1380,49 +1380,7 @@ main {
   font-size: 14px;
 }
 
-/* SUPPORTING MATHEMATICS — QUIET EDITORIAL NOTE */
-.supporting-math-note {
-  align-items: flex-start;
-  gap: 9px;
-  padding: 9px 1px 12px;
-  margin: 5px 0 9px;
-  border-top: 1px dashed #e7dfd2;
-  border-bottom: 1px dashed #e7dfd2;
-  color: #928979;
-}
-.supporting-math-note > span {
-  flex: 0 0 auto;
-  padding-top: 1px;
-  font-size: 12px;
-}
-.supporting-math-note > small {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: #928979;
-  font-size: 8px;
-  line-height: 1.75;
-}
-.supporting-math-note > small strong {
-  color: #87745b;
-  font-size: 8px;
-  font-weight: 750;
-}
-.note-supporting-link {
-  flex: 0 0 auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #a87945;
-  font-size: 8px;
-  font-weight: 750;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.note-supporting-link:hover {
-  color: var(--orange-dark);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+/* Supporting mathematics now uses the standard note-row component. */
 
 
 /* ==========================================
@@ -2568,19 +2526,6 @@ body.dark .notes-toolbar {
   border-color: var(--line);
 }
 
-body.dark .supporting-math-note {
-  border-color: #4b453b;
-}
-body.dark .supporting-math-note > small {
-  color: #aaa292;
-}
-body.dark .supporting-math-note > small strong {
-  color: #d3b58a;
-}
-body.dark .note-supporting-link {
-  color: #dfb77e;
-}
-
 
 body.dark .control-panel,
 body.dark .calculation-panel,
@@ -2655,20 +2600,18 @@ body.dark .site-footer {
 }
 
 
-@media (max-width: 640px) {
-  .supporting-math-note {
-    flex-wrap: wrap;
-  }
-  .supporting-math-note > small {
-    flex: 1 1 calc(100% - 28px);
-  }
-  .note-supporting-link {
-    margin-left: 21px;
-  }
-}
-
-
 /* SUPPORTING MATHEMATICS GROUP NOTE */
+.supporting-math-group {
+  margin: 13px 0 12px;
+  padding-top: 9px;
+  border-top: 1px dashed #e7dfd2;
+}
+.supporting-math-group .notes-group-heading {
+  margin-bottom: 3px;
+}
+body.dark .supporting-math-group {
+  border-color: #4b453b;
+}
 .notes-group-annotation {
   max-width: 850px;
   padding: 7px 0 5px 12px;
