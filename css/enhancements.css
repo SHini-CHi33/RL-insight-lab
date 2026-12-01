@@ -1082,3 +1082,52 @@ body.dark .grid-focus-heading select{border-color:#5b5549;background:#222726;col
 
 .grid-method-relation{padding:8px 9px;margin-top:7px;border:1px dashed #d9c7aa;border-radius:5px;color:#796e5c;font-size:8px;line-height:1.65}
 body.dark .grid-method-relation{border-color:#655944;color:#d2c5ac}
+
+
+/* GRIDWORLD · BALANCED BOARD / VECTOR / STATE-INSPECTION LAYOUT */
+.gridworld-toolbar{grid-template-columns:minmax(170px,1.05fr) repeat(2,minmax(125px,.9fr)) minmax(175px,1.2fr);align-items:end}
+.gridworld-toolbar .lab-method-actions{grid-column:1/-1;justify-content:flex-end;padding-top:2px}
+.gridworld-toolbar .grid-trunc-control[hidden]{display:none}
+.gridworld-toolbar .grid-trunc-control:not([hidden]){display:flex}
+.gridworld-lab-layout{grid-template-columns:minmax(0,1.08fr) minmax(310px,.92fr);align-items:start;gap:14px}
+.gridworld-left-column{display:flex;min-width:0;flex-direction:column;gap:11px}
+.gridworld-right-column{display:flex;min-width:0;flex-direction:column;gap:11px}
+.gridworld-left-column .gridworld-board-wrap{width:100%}
+.gridworld-left-column .gridworld-board{max-width:440px}
+.gridworld-left-column .gridworld-vector-panel{width:100%;padding:12px}
+.gridworld-left-column .grid-vector-transform{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:6px;padding:10px 0 8px}
+.gridworld-left-column .grid-vector-column{padding:8px 7px}
+.gridworld-left-column .grid-vector-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 5px}
+.gridworld-left-column .grid-vector-entry{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:3px;padding:3px 3px;border:1px solid #eee7dc;border-radius:4px;background:#fffdf9}
+.gridworld-left-column .grid-vector-entry span{font-size:7px}
+.gridworld-left-column .grid-vector-entry strong{font-size:9px}
+.gridworld-left-column .grid-operator-heading>strong{font-size:18px}
+.gridworld-left-column .grid-operator-heading p{font-size:8px}
+.gridworld-left-column .grid-operator-secondary,.gridworld-left-column .grid-policy-improve,.gridworld-left-column .grid-method-relation{font-size:9px}
+.gridworld-right-column .gridworld-readout{padding:12px 14px}
+.gridworld-right-column .grid-focus-computation{min-width:0;padding:13px;border:1px solid #ece3d5;border-radius:8px;background:#fffdf8}
+.gridworld-right-column .grid-action-calculations{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gridworld-right-column .grid-action-value{display:flex;min-width:0;align-items:flex-start;flex-direction:column;gap:3px;padding:8px}
+.gridworld-right-column .grid-action-value span{font-size:8px;line-height:1.4;overflow-wrap:anywhere}
+.gridworld-right-column .grid-action-value small{color:#9a8f7d;font-size:7px;line-height:1.35;overflow-wrap:anywhere}
+.gridworld-right-column .grid-action-value strong{align-self:flex-end;font-size:11px}
+.gridworld-right-column .grid-state-computation{margin-bottom:7px}
+.grid-trunc-control output{min-width:20px;text-align:right}
+body.dark .gridworld-right-column .grid-focus-computation{border-color:var(--line);background:#292e2c}
+body.dark .gridworld-left-column .grid-vector-entry{border-color:#45483f;background:#30332f}
+body.dark .gridworld-right-column .grid-action-value small{color:#c0b8a9}
+@media(max-width:980px){
+  .gridworld-lab-layout{grid-template-columns:minmax(0,1fr)}
+  .gridworld-left-column .gridworld-board{max-width:470px}
+  .gridworld-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gridworld-toolbar .lab-method-actions{grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:540px){
+  .gridworld-toolbar{grid-template-columns:1fr}
+  .gridworld-toolbar .lab-method-actions{grid-column:auto}
+  .gridworld-left-column .grid-vector-transform{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:3px}
+  .gridworld-left-column .grid-vector-column{padding:6px 4px}
+  .gridworld-left-column .grid-vector-values{gap:2px}
+  .gridworld-left-column .grid-vector-entry{flex-direction:column;align-items:flex-start;gap:2px}
+  .gridworld-right-column .grid-action-calculations{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
