@@ -73,7 +73,7 @@ addPanel("gridworld",
           '<div class="grid-vector-column"><div class="grid-vector-column-head"><span>OUTPUT VECTOR</span><strong id="gridVectorAfterLabel">V₀</strong></div><div class="grid-vector-values" id="gridVectorAfter"></div></div>' +
         '</div>' +
         '<div class="grid-operator-secondary" id="gridOperatorFormula">T*V(s) = maxₐ { r(s,a) + γV(s′) }</div>' +
-        '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>Policy Improvement: πₖ₊₁(s) = arg maxₐ { r(s,a) + γVπₖ(s′) }</div>' +
+        '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>Policy Improvement: πₖ₊₁(s) = arg maxₐ { r(s,a) + γVπₖ(s′) }</div><div class="grid-method-relation" id="gridMethodRelation">The two methods use different Bellman operators and different update schedules.</div>' +
         '<div class="grid-focus-computation"><div class="grid-focus-heading"><label for="gridFocusState">INSPECT ONE STATE</label><select id="gridFocusState"><option value="0">S1 · (0,0)</option><option value="1">S2 · (0,1)</option><option value="2">S3 · (0,2)</option><option value="4">S4 · (1,0)</option><option value="6">S5 · (1,2)</option><option value="8">S6 · (2,0)</option><option value="10">S7 · (2,2)</option><option value="11">S8 · (2,3)</option><option value="12">S9 · (3,0)</option><option value="13">S10 · (3,1)</option><option value="14">S11 · (3,2)</option><option value="15">S12 · (3,3)</option></select></div><div id="gridStateComputation" class="grid-state-computation"></div><div id="gridActionCalculations" class="grid-action-calculations"></div></div>' +
         '<p class="grid-vector-footnote">Vector order: S1–S12, row-major, excluding WALL / terminal states. Entering Goal or Pit ends the episode, so its continuation value is 0.</p>' +
       '</div>' +
@@ -312,14 +312,15 @@ function renderGridVector() {
   writeHTML("gridVectorAfter",renderVector(after));
   if(isPI){
     write("gridOperatorKicker","POLICY ITERATION · POLICY EVALUATION");
-    write("gridOperatorEquation","Vπ = Tπ Vπ");
+    write("gridOperatorEquation","Vπ = rπ + γPπVπ");
     write("gridOperatorDescription",gridLastOperation==="pi"
-      ? "Evaluate the fixed policy to its Bellman expectation fixed point, then improve that policy greedily."
-      : "Hold π₀ fixed and solve its Bellman expectation equation before changing any action.");
+      ? "Solve the fixed-policy Bellman expectation equation. The implementation repeats Tπ backups until the value residual is small, then improves π."
+      : "Hold π₀ fixed and evaluate its Bellman expectation equation before changing any action.");
     write("gridVectorBeforeLabel",gridLastOperation==="pi"?"Vπ · before PE":"V₀");
     write("gridVectorAfterLabel",gridLastOperation==="pi"?"Vπ · after PE":"V₀");
     write("gridVectorOperator",gridLastOperation==="pi"?"(Tπ)ᵐ":"Tπ");
-    write("gridOperatorFormula","TπV(s) = r(s,π(s)) + γV(s′)  · repeat until the Bellman residual is small");
+    write("gridOperatorFormula","Vπ⁽ᵐ⁺¹⁾ = TπVπ⁽ᵐ⁾ = rπ + γPπVπ⁽ᵐ⁾");
+    write("gridMethodRelation","Policy Iteration: finish Policy Evaluation first, then perform one greedy Policy Improvement. P39–40 also connect incomplete evaluation to Truncated Policy Iteration.");
     write("gridPolicyImproveFormula","Policy Improvement:  π′(s) = arg maxₐ { r(s,a) + γVπ(s′) }");
     byId("gridPolicyImproveFormula")?.removeAttribute("hidden");
   } else {
@@ -332,6 +333,7 @@ function renderGridVector() {
     write("gridVectorAfterLabel",gridLastOperation==="vi"?"Vₖ₊₁":"V₀");
     write("gridVectorOperator","T*");
     write("gridOperatorFormula","T*V(s) = maxₐ { r(s,a) + γV(s′) }");
+    write("gridMethodRelation","Value Iteration can be read as Truncated Policy Iteration with only one optimality backup before the greedy policy is updated (notebook P39–40).");
     byId("gridPolicyImproveFormula")?.setAttribute("hidden","");
   }
   const op=byId("gridVectorOperator");
