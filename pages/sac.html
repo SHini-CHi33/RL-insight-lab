@@ -210,7 +210,8 @@
         <section class="article-section" id="comparison">
           <div class="section-index">09 / COMPARE THE METHODS</div>
           <h2>SAC、DDPG、TD3 应该怎样区分？</h2>
-          <table class="sac-compare">
+          <div class="table-scroll" role="region" aria-label="可横向滚动的数据表格" tabindex="0">
+<table class="sac-compare">
             <thead><tr><th>METHOD</th><th>ACTOR</th><th>CRITIC</th><th>EXPLORATION / STABILITY</th></tr></thead>
             <tbody>
               <tr><td>DDPG</td><td>Deterministic</td><td>Single Q</td><td>External exploration noise; target networks</td></tr>
@@ -218,6 +219,7 @@
               <tr><td>SAC</td><td>Stochastic</td><td>Twin Q</td><td>Entropy regularization; stochastic policy; off-policy replay</td></tr>
             </tbody>
           </table>
+</div>
           <p>不要把 SAC 简单理解成“TD3 再加一个随机噪声”。它的核心目标函数已经改变：Entropy 是优化目标的一部分，Actor 本身就是随机策略。</p>
         </section>
 
