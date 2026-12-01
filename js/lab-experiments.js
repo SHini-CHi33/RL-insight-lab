@@ -404,8 +404,10 @@ function renderGridVector() {
     const policyAction=gridActions.find((item)=>item.key===gridPreviousPolicy[state.index])||gridActions[0];
     const policyQ=gridActionValue(r,c,policyAction,after);
     const greedy=bestGridAction(r,c,after);
+    const valueNotation=isPI?"V^{\\pi_k}":"\\widetilde V_{k+1}";
+    const evaluationEquation="\\(T^{\\pi_k}"+valueNotation+"(S_{"+stateId+"})=r(S_{"+stateId+"},\\pi_k(S_{"+stateId+"}))+\\gamma "+valueNotation+"(s')\\)";
     writeHTML("gridStateComputation",
-      '<strong>Policy Evaluation · '+(isPI?"converged":"truncated")+'</strong><span>\\(T^{\\pi_k}\\widetilde V_{k+1}(S_{'+stateId+'})\\) = r + γV(s′) = '+fmt(policyQ,3)+'</span><small><span>Policy used during evaluation:</span> '+policyAction.arrow+' <em>'+policyAction.key.toUpperCase()+'</em></small>' +
+      '<strong>Policy Evaluation · '+(isPI?"converged":"truncated")+'</strong><span>'+evaluationEquation+' = '+fmt(policyQ,3)+'</span><small><span>Policy used during evaluation:</span> '+policyAction.arrow+' <em>'+policyAction.key.toUpperCase()+'</em></small>' +
       '<strong>Policy Improvement</strong><span>\\(\\pi_{k+1}(S_{'+stateId+'})=\\arg\\max_a Q^{\\pi_k}(S_{'+stateId+'},a)\\)</span><small><span>Greedy action:</span> '+greedy.best.arrow+' <em>'+greedy.best.key.toUpperCase()+'</em></small>');
     writeHTML("gridActionCalculations",greedy.values.map((item)=>{
       const active=item.action.key===greedy.best.key;
