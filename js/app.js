@@ -79,7 +79,7 @@ const CHAPTERS = {
   },
   "dqn-extensions": {
     title: "Double DQN & DQN Extensions",
-    category: "PART V · DEEP VALUE-BASED LEARNING",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
     description: "Double DQN, Dueling DQN, Noisy DQN, Prioritized Experience Replay, Distributional DQN and Rainbow.",
     pages: "ORIGINAL NOTES · PAGES 94–103",
   },
@@ -103,7 +103,7 @@ const CHAPTERS = {
   },
   td3: {
     title: "Twin Delayed Deep Deterministic Policy Gradient",
-    category: "PART VIII · CONTINUOUS CONTROL",
+    category: "PART IX · CONTINUOUS CONTROL",
     description: "Twin Critics, delayed policy updates and target policy smoothing.",
     pages: "ORIGINAL NOTES · PAGES 130–136",
   },
@@ -116,7 +116,7 @@ const CHAPTERS = {
   },
   sac: {
     title: "Soft Actor-Critic",
-    category: "PART X · OFF-POLICY STOCHASTIC CONTROL",
+    category: "SUPPLEMENT · OFF-POLICY STOCHASTIC CONTROL",
     description: "Maximum Entropy, stochastic Actor, twin Q-functions, off-policy replay and temperature adjustment.",
     pages: "PAGES 162–173",
     url: "./pages/sac.html",
