@@ -55,38 +55,39 @@ function addPanel(id, markup) {
 
 // 03 · GridWorld: deterministic transitions, terminal Goal and Pit.
 addPanel("gridworld",
-  '<div class="lab-method-toolbar gridworld-toolbar">' +
-    '<label class="lab-top-select">ALGORITHM<select id="gridMethod"><option value="vi">Value Iteration</option><option value="tpi">Truncated Policy Iteration</option><option value="pi">Policy Iteration</option></select></label>' +
-    '<div class="lab-method-control"><label for="gridGamma">Discount γ <output id="gridGammaOut">0.90</output></label><input id="gridGamma" type="range" min="0.50" max="0.99" step="0.01" value="0.90"></div>' +
-    '<div class="lab-method-control"><label for="gridReward">Step Reward <output id="gridRewardOut">−0.04</output></label><input id="gridReward" type="range" min="-0.20" max="0" step="0.01" value="-0.04"></div>' +
-    '<div class="lab-method-control grid-trunc-control" id="gridTruncControl" hidden><label for="gridTruncSweeps">Policy-evaluation sweeps m <output id="gridTruncSweepsOut">3</output></label><input id="gridTruncSweeps" type="range" min="1" max="20" step="1" value="3"></div>' +
-    '<div class="lab-method-actions"><button class="lab-action-button" id="gridStep">One Update</button><button class="lab-action-button primary" id="gridRun">Run to Convergence</button><button class="lab-action-button subtle" id="gridReset">Reset</button></div>' +
-  '</div>' +
   '<div class="gridworld-lab-layout">' +
     '<div class="gridworld-left-column">' +
       '<div class="gridworld-board-wrap"><div class="gridworld-board" id="gridBoard"></div><div class="gridworld-legend"><span>Goal +1</span><span>Pit −1</span><span>Wall</span><span>Arrows = Current Greedy Policy</span></div></div>' +
       '<div class="gridworld-vector-panel">' +
-        '<div class="grid-operator-heading"><span class="grid-operator-kicker" id="gridOperatorKicker">VALUE ITERATION</span><strong id="gridOperatorEquation">Vₖ₊₁ = T* Vₖ</strong><p id="gridOperatorDescription">Apply the Bellman optimality operator once to the whole value vector.</p></div>' +
+        '<div class="grid-operator-heading"><span class="grid-operator-kicker" id="gridOperatorKicker">VALUE ITERATION · OPTIMALITY BACKUP</span><strong id="gridOperatorEquation">\\(V_{k+1}=T^*V_k\\)</strong><p id="gridOperatorDescription">One synchronous application of the Bellman optimality operator updates every non-terminal state.</p></div>' +
         '<div class="grid-vector-transform">' +
-          '<div class="grid-vector-column"><div class="grid-vector-column-head"><span>INPUT VECTOR</span><strong id="gridVectorBeforeLabel">V₀</strong></div><div class="grid-vector-values" id="gridVectorBefore"></div></div>' +
-          '<div class="grid-vector-operator"><strong id="gridVectorOperator">T*</strong><span>→</span></div>' +
-          '<div class="grid-vector-column"><div class="grid-vector-column-head"><span>OUTPUT VECTOR</span><strong id="gridVectorAfterLabel">V₀</strong></div><div class="grid-vector-values" id="gridVectorAfter"></div></div>' +
+          '<div class="grid-vector-column"><div class="grid-vector-column-head"><span>INPUT VECTOR</span><strong id="gridVectorBeforeLabel">\\(V_k\\)</strong></div><div class="grid-vector-values" id="gridVectorBefore"></div></div>' +
+          '<div class="grid-vector-operator"><strong id="gridVectorOperator">\\(T^*\\)</strong><span>→</span></div>' +
+          '<div class="grid-vector-column"><div class="grid-vector-column-head"><span>OUTPUT VECTOR</span><strong id="gridVectorAfterLabel">\\(V_{k+1}\\)</strong></div><div class="grid-vector-values" id="gridVectorAfter"></div></div>' +
         '</div>' +
-        '<div class="grid-operator-secondary" id="gridOperatorFormula">T*V(s) = maxₐ { r(s,a) + γV(s′) }</div>' +
-        '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>Policy Improvement: πₖ₊₁(s) = arg maxₐ { r(s,a) + γVπₖ(s′) }</div>' +
-        '<div class="grid-method-relation" id="gridMethodRelation">The two methods use different Bellman operators and different update schedules.</div>' +
+        '<div class="grid-operator-secondary" id="gridOperatorFormula">\\(T^*V(s)=\\max_a\\{r(s,a)+\\gamma V(s\\prime)\\}\\)</div>' +
+        '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>\\(\\pi_{k+1}(s)=\\arg\\max_a\\{r(s,a)+\\gamma V^{\\pi_k}(s\\prime)\\}\\)</div>' +
+        '<div class="grid-method-relation" id="gridMethodRelation">Value Iteration applies the optimality operator directly. Its greedy policy is read from the action values after the update.</div>' +
         '<p class="grid-vector-footnote">Vector order: S1–S12 in row-major order, excluding WALL / terminal states. The vector shows the state-value transition produced by the current update.</p>' +
       '</div>' +
     '</div>' +
     '<div class="gridworld-right-column">' +
+      '<div class="gridworld-control-card">' +
+        '<div class="grid-control-card-heading"><span class="grid-control-eyebrow">EXPERIMENT CONTROLS</span><strong>Adjust the Planning Setup</strong><p>Choose the update rule and observe its effect on the value vector.</p></div>' +
+        '<label class="grid-control-field grid-algorithm-field">ALGORITHM<select id="gridMethod"><option value="vi">Value Iteration</option><option value="tpi">Truncated Policy Iteration</option><option value="pi">Policy Iteration</option></select></label>' +
+        '<div class="grid-control-ranges">' +
+          '<div class="lab-method-control"><label for="gridGamma">Discount γ <output id="gridGammaOut">0.90</output></label><input id="gridGamma" type="range" min="0.50" max="0.99" step="0.01" value="0.90"></div>' +
+          '<div class="lab-method-control"><label for="gridReward">Step Reward <output id="gridRewardOut">−0.04</output></label><input id="gridReward" type="range" min="-0.20" max="0" step="0.01" value="-0.04"></div>' +
+        '</div>' +
+        '<div class="lab-method-control grid-trunc-control" id="gridTruncControl" hidden><label for="gridTruncSweeps">Policy-evaluation sweeps m <output id="gridTruncSweepsOut">3</output></label><input id="gridTruncSweeps" type="range" min="1" max="20" step="1" value="3"></div>' +
+        '<div class="lab-method-actions gridworld-control-actions"><button class="lab-action-button" id="gridStep">One Update</button><button class="lab-action-button primary" id="gridRun">Run to Convergence</button><button class="lab-action-button subtle" id="gridReset">Reset</button></div>' +
+      '</div>' +
       '<div class="gridworld-readout"><div class="lab-stat-row"><span>Outer Iteration</span><strong id="gridIter">0</strong></div><div class="lab-stat-row"><span>Max |ΔV|</span><strong id="gridDelta">0.000000</strong></div><div class="lab-stat-row"><span>Inner Bellman sweeps</span><strong id="gridEvalSweeps">0</strong></div><div class="lab-stat-row"><span>Policy Status</span><strong id="gridStatus">Ready</strong></div><p id="gridExplain" class="lab-insight-text">Choose an algorithm and run one update to inspect its value-vector transformation.</p></div>' +
       '<div class="grid-focus-computation"><div class="grid-focus-heading"><label for="gridFocusState">INSPECT ONE STATE</label><select id="gridFocusState"><option value="0">S1 · (1,1)</option><option value="1">S2 · (1,2)</option><option value="2">S3 · (1,3)</option><option value="4">S4 · (2,1)</option><option value="6">S5 · (2,3)</option><option value="8">S6 · (3,1)</option><option value="10">S7 · (3,3)</option><option value="11">S8 · (3,4)</option><option value="12">S9 · (4,1)</option><option value="13">S10 · (4,2)</option><option value="14">S11 · (4,3)</option><option value="15">S12 · (4,4)</option></select></div><div id="gridStateComputation" class="grid-state-computation"></div><div id="gridActionCalculations" class="grid-action-calculations"></div></div>' +
     '</div>' +
   '</div>' +
   '<p class="lab-footnote">Model assumptions: deterministic 4×4 GridWorld; walls and boundaries block movement; entering Goal gives +1, entering Pit gives −1; both are terminal; other transitions receive the configurable Step Reward.</p>'
-);
-
-// 04 · Monte Carlo full return vs TD(0) bootstrap target.
+);// 04 · Monte Carlo full return vs TD(0) bootstrap target.
 addPanel("mctd",
   '<div class="lab-method-toolbar">' +
     '<div class="lab-method-control"><label for="mcGamma">Discount γ <output id="mcGammaOut">0.90</output></label><input id="mcGamma" type="range" min="0" max="0.99" step="0.01" value="0.90"></div>' +
