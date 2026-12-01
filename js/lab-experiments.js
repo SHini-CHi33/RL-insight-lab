@@ -374,12 +374,12 @@ function renderGridVector() {
     const m=Math.max(1,Math.floor(read("gridTruncSweeps")));
     write("gridOperatorKicker","TRUNCATED POLICY ITERATION · m-STEP EVALUATION");
     writeHTML("gridOperatorEquation","\\(\\widetilde V_{k+1}=(T^{\\pi_k})^m V_k\\)");
-    write("gridOperatorDescription","Hold πₖ fixed for exactly m policy-evaluation sweeps, then improve π greedily using the partially evaluated value vector.");
+    writeHTML("gridOperatorDescription","Hold π<sub>k</sub> fixed for exactly m policy-evaluation sweeps, then improve π greedily using the partially evaluated value vector.");
     writeHTML("gridVectorBeforeLabel","\\(V_k\\)");
     writeHTML("gridVectorAfterLabel","\\(\\widetilde V_{k+1}\\)");
     writeHTML("gridVectorOperator","\\((T^{\\pi_k})^{"+m+"}\\)");
     writeHTML("gridOperatorFormula","\\(\\widetilde V_{k+1}=(T^{\\pi_k})^mV_k,\\quad \\pi_{k+1}=\\operatorname{Greedy}(\\widetilde V_{k+1})\\)");
-    write("gridMethodRelation","Intermediate case: because πₖ is greedy with respect to Vₖ, m=1 matches one Value Iteration update. Larger m performs more fixed-policy evaluation and moves toward full Policy Iteration; a greedy improvement follows each truncated evaluation.");
+    writeHTML("gridMethodRelation","Intermediate case: because π<sub>k</sub> is greedy with respect to V<sub>k</sub>, m=1 matches one Value Iteration update. Larger m performs more fixed-policy evaluation and moves toward full Policy Iteration; a greedy improvement follows each truncated evaluation.");
     improvement?.removeAttribute("hidden");
   } else {
     write("gridOperatorKicker","POLICY ITERATION · FULL POLICY EVALUATION");
