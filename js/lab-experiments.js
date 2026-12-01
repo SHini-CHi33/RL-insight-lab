@@ -21,6 +21,7 @@ function activateLab(spec) {
   const subtitle = document.getElementById("activeLabSubtitle");
   if (title) title.textContent = spec.titleText;
   if (subtitle) subtitle.textContent = spec.subtitleText;
+  if (spec.id === "gridworld") typesetGridMath();
 }
 
 // Replace the six actual placeholders. DQN is slot 3, not a missing chapter.
@@ -66,7 +67,7 @@ addPanel("gridworld",
           '<div class="grid-vector-column"><div class="grid-vector-column-head"><span>OUTPUT VECTOR</span><strong id="gridVectorAfterLabel">\\(V_{k+1}\\)</strong></div><div class="grid-vector-values" id="gridVectorAfter"></div></div>' +
         '</div>' +
         '<div class="grid-operator-secondary" id="gridOperatorFormula">\\(T^*V(s)=\\max_a\\{r(s,a)+\\gamma V(s^{\\prime})\\}\\)</div>' +
-        '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>\\(\\pi_{k+1}(s)=\\arg\\max_a\\{r(s,a)+\\gamma V^{\\pi_k}(s\\prime)\\}\\)</div>' +
+        '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>\\(\\pi_{k+1}(s)=\\arg\\max_a\\{r(s,a)+\\gamma V^{\\pi_k}(s^{\\prime})\\}\\)</div>' +
         '<div class="grid-method-relation" id="gridMethodRelation">Value Iteration applies the optimality operator directly. Its greedy policy is read from the action values after the update.</div>' +
         '<p class="grid-vector-footnote">Vector order: S1–S12 in row-major order, excluding WALL / terminal states. The vector shows the state-value transition produced by the current update.</p>' +
       '</div>' +
@@ -376,7 +377,7 @@ function renderGridVector() {
     write("gridOperatorDescription","Hold πₖ fixed for exactly m policy-evaluation sweeps, then improve π greedily using the partially evaluated value vector.");
     writeHTML("gridVectorBeforeLabel","\\(V_k\\)");
     writeHTML("gridVectorAfterLabel","\\(\\widetilde V_{k+1}\\)");
-    writeHTML("gridVectorOperator","\\((T^{\\pi})^{"+m+"}\\)");
+    writeHTML("gridVectorOperator","\\((T^{\\pi_k})^{"+m+"}\\)");
     writeHTML("gridOperatorFormula","\\(\\widetilde V_{k+1}=(T^{\\pi_k})^mV_k,\\quad \\pi_{k+1}=\\operatorname{Greedy}(\\widetilde V_{k+1})\\)");
     write("gridMethodRelation","Intermediate case: because πₖ is greedy with respect to Vₖ, m=1 matches one Value Iteration update. Larger m performs more fixed-policy evaluation and moves toward full Policy Iteration; a greedy improvement follows each truncated evaluation.");
     improvement?.removeAttribute("hidden");
