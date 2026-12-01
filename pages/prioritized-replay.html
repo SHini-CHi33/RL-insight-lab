@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Prioritized Experience Replay · Use learning signals to allocate replay probability instead of sampling every transition uniformly.">
+<meta name="theme-color" content="#fbf8f1"><title>Prioritized Experience Replay | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head>
+<body><div class="article-site">
+<header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part VI · Deep Value-Based Learning</strong></div>
+<main class="article-layout">
+<aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a>
+<a href="#core-mechanism" class="toc-link">02. Core Mechanism</a>
+<a href="#my-understanding" class="toc-link">03. My Understanding</a>
+<a href="#self-check" class="toc-link">04. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Prioritized Experience Replay</strong><small>P. 100</small></div></aside>
+<article class="article-content">
+<header class="article-hero"><div class="article-meta"><span class="article-category">PART VI · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Prioritized Experience Replay <em>(PER)</em></h1><p class="article-subtitle">Use learning signals to allocate replay probability instead of sampling every transition uniformly.</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 100</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./noisy-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>NoisyNet DQN · 参数噪声探索</strong></a><div class="chapter-switcher-index"><strong>14 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./categorical-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Categorical DQN · 分布式价值</strong></a></nav>
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION · P. 100</div><h2>Replay Buffer 中的每条经验，学习价值都一样吗？</h2><p>Uniform Replay 让每条经验拥有相同的抽样概率，但当前网络对不同经验的预测误差可能差异很大。PER 根据 TD Error 等学习信号为经验分配优先级，使仍然值得学习的转移更容易进入 mini-batch，同时保留低优先级样本被抽到的机会。</p></section>
+
+<section class="article-section" id="core-mechanism"><div class="section-index">02 / CORE MECHANISM · P. 100</div><h2>Prioritized Experience Replay：不再让每条经验拥有相同的采样机会</h2>
+<h3>一、Uniform Replay 的局限</h3>
+<p>普通 Replay Buffer 通常均匀随机采样。这样每条经验被抽到的概率相同，但不同经验对当前网络的学习价值可能并不相同。若某条经验的 TD Error 很大，说明当前网络对它的预测与目标之间仍存在明显差距；PER 希望优先复习这类经验。</p>
+<h3>二、根据 TD Error 设计优先级</h3>
+<p>对第 $i$ 条经验，先定义优先级：</p>
+<div class="equation-card equation-primary">$$p_i=|\delta_i|+\varepsilon$$</div>
+<p>再通过指数 $\alpha$ 调节优先级对采样概率的影响：</p>
+<div class="equation-card equation-primary">$$P(i)=\frac{p_i^\alpha}{\sum_k p_k^\alpha}$$</div>
+<p>$\alpha=0$ 时，所有样本退化为均匀采样；$\alpha$ 增大时，TD Error 较大的经验更容易被抽取。$\varepsilon$ 用于避免优先级变成零，使样本仍有机会被再次采样。</p>
+<figure class="dqn-figure"><div class="dqn-priority-flow"><div class="dqn-priority-card"><span>Transition A</span><strong>small |δ|</strong><small>low priority</small></div><div class="dqn-priority-card is-high"><span>Transition B</span><strong>large |δ|</strong><small>high priority</small></div><div class="dqn-priority-card"><span>Transition C</span><strong>medium |δ|</strong><small>medium priority</small></div></div><div class="dqn-priority-result">Prioritized Sampler <span>→</span> 高优先级经验被更频繁地抽取，但低优先级经验仍保留非零概率</div><figcaption>图 5. PER 根据学习信号分配采样概率，而不是把低优先级经验永久丢弃。</figcaption></figure>
+<h3>三、重要性采样：纠正非均匀抽样带来的偏差</h3>
+<p>PER 改变了采样分布。若直接把这种非均匀采样当作普通随机采样，梯度估计会产生偏差。为此引入 Importance Sampling Weight：</p>
+<div class="equation-card equation-primary">$$w_i=\left(\frac{1}{N\cdot P(i)}\right)^\beta$$</div>
+<p>实践中通常再用批次或全局最大权重进行归一化，以控制权重尺度。加权后的 Mini-batch Loss 可写成：</p>
+<div class="equation-card">$$L(\theta)=\frac{1}{B}\sum_{i=1}^{B}\widetilde w_i\,\delta_i^2$$</div>
+<p>$\beta$ 控制偏差修正程度：$\beta=0$ 时不做重要性修正；$\beta$ 逐渐接近 $1$ 时，修正更充分。常见做法是在训练过程中逐渐增大 $\beta$。网络更新后，还要用新的 TD Error 更新样本优先级。</p>
+<div class="dqn-note"><strong>不要把“大 TD Error”直接等同于“永远最重要”。</strong>大误差也可能来自随机奖励或异常转移。PER 用概率采样和重要性权重折中，并不意味着只训练最大误差样本。</div></section>
+
+<section class="article-section" id="my-understanding"><div class="section-index">03 / MY UNDERSTANDING</div><h2>我的理解：Prioritized Experience Replay 应该解决哪一个问题？</h2><p>PER 改变的是数据采样分布，不是 DQN 的 Bellman 目标本身。正因为采样不再均匀，梯度估计会受到抽样概率影响，所以还需要 Importance Sampling Weight 做偏差修正；α 控制优先级差异，β 控制修正程度。</p></section>
+
+<section class="article-section" id="self-check"><div class="section-index">04 / SELF CHECK</div><h2>检验本章理解</h2><div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>PER 为什么不能只按 TD Error 大小抽样，却完全不使用 Importance Sampling Weight？</h3><button class="answer-toggle" data-answer="answer-prioritized-replay">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-prioritized-replay" hidden>非均匀采样会改变样本出现概率，直接按新分布更新会引入偏差；Importance Sampling Weight 用于修正这种偏差。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./noisy-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>NoisyNet DQN · 参数噪声探索</strong></a><div class="chapter-switcher-index"><strong>14 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./categorical-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Categorical DQN · 分布式价值</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Prioritized Experience Replay · Page 100</strong><p>本章按手写原稿 P. 100 整理。原有算法解释、数学公式与结构图从 DQN 综合页中拆出，保留在本章；本页仅讨论 Prioritized Experience Replay，不再与其他扩展混排。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
