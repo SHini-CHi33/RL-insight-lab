@@ -283,7 +283,7 @@
 
                 <button class="map-star star-dqn" type="button" data-map-star="dqn" data-map-title="Deep Q-Network" data-map-description="Combine Q-learning with neural networks. Experience Replay and a Target Network stabilize learning, while later variants improve value estimation, representation and sampling." data-map-pages="P. 91–103" data-map-topics="DQN|Target Network|Experience Replay|Double DQN|Dueling DQN|PER|Rainbow" data-map-target="dqn" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Deep Value Learning</span><span class="map-star-page">P. 91–103</span></button>
 
-                <button class="map-star star-dqn-extensions" type="button" data-map-star="dqn-extensions" data-map-title="DQN Extensions" data-map-description="A family of improvements that targets overestimation, separates state value and action advantage, changes exploration, prioritizes replay or models return distributions." data-map-pages="P. 94–103" data-map-topics="Double DQN|Dueling DQN|Noisy Networks|Prioritized Replay|Distributional DQN|Rainbow" data-map-target="dqn-extensions" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">DQN Extensions</span><span class="map-star-page">P. 94–103</span></button>
+                <button class="map-star star-dqn-extensions" type="button" data-map-star="dqn-extensions" data-map-title="DQN Variants" data-map-description="A family of improvements that targets overestimation, separates state value and action advantage, changes exploration, prioritizes replay or models return distributions." data-map-pages="P. 94–103" data-map-topics="Double DQN|Dueling DQN|NoisyNet|Prioritized Replay|Categorical DQN|N-step Return|Rainbow" data-map-target="double-dqn" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">DQN Extensions</span><span class="map-star-page">P. 94–103</span></button>
 
                 <button class="map-star star-policy" type="button" data-map-star="policy" data-map-title="Policy Gradient" data-map-description="Optimize a parameterized Policy directly by following the gradient of expected return. REINFORCE provides the basic Monte Carlo estimator, and a baseline can reduce variance." data-map-pages="P. 104–117" data-map-topics="Policy Parameterization|Policy Gradient Theorem|REINFORCE|Baseline" data-map-target="policy-gradient" aria-controls="rlStarDetail" aria-expanded="false"><span class="map-star-glyph" aria-hidden="true"></span><span class="map-star-title">Policy Gradient</span><span class="map-star-page">P. 104–117</span></button>
 
@@ -482,7 +482,7 @@
             <button class="filter-button" data-note-filter="policy-optimization">Policy Optimization</button>
             <button class="filter-button" data-note-filter="sac">SAC</button>
           </div>
-          <span class="notes-count" id="notesCount">17 learning chapters</span>
+          <span class="notes-count" id="notesCount">23 learning chapters</span>
         </div>
 
 
@@ -570,11 +570,29 @@
               <div><small>PART VI</small><h2>Deep Value-Based Learning</h2></div>
               <span class="group-source">P. 91–103</span>
             </div>
-            <article class="note-row" data-category="deep-rl" data-keywords="dqn deep q network replay buffer target network">
-              <span class="note-number">10</span><div class="note-row-main"><h3>Deep Q-Network</h3><p>Q-Network · Target Network · Experience Replay · TD Loss</p></div><span class="note-page">P. 91–95</span><button class="note-open" data-open-chapter="dqn">Read <span>→</span></button>
+                        <article class="note-row" data-category="deep-rl" data-keywords="deep q network dqn q learning target network replay buffer">
+              <span class="note-number">10</span><div class="note-row-main"><h3>Deep Q-Network</h3><p>Q-Network · Bellman Target · Target Network · Experience Replay</p></div><span class="note-page">P. 91–93</span><button class="note-open" data-open-chapter="dqn">Read <span>→</span></button>
             </article>
-            <article class="note-row" data-category="deep-rl" data-keywords="double dqn dueling noisy prioritized experience replay distributional rainbow">
-              <span class="note-number">11</span><div class="note-row-main"><h3>Double DQN & DQN Extensions</h3><p>Double DQN · Dueling DQN · Noisy DQN · PER · Distributional DQN · Rainbow</p></div><span class="note-page">P. 94–103</span><button class="note-open" data-open-chapter="dqn-extensions">Read <span>→</span></button>
+            <article class="note-row" data-category="deep-rl" data-keywords="double dqn overestimation online network target network">
+              <span class="note-number">11</span><div class="note-row-main"><h3>Double DQN</h3><p>Overestimation · Online Action Selection · Target Evaluation</p></div><span class="note-page">P. 94–95</span><button class="note-open" data-open-chapter="double-dqn">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="deep-rl" data-keywords="dueling dqn value advantage shared network">
+              <span class="note-number">12</span><div class="note-row-main"><h3>Dueling DQN</h3><p>Shared Feature Extractor · Value Stream · Advantage Stream · Aggregation</p></div><span class="note-page">P. 96–99</span><button class="note-open" data-open-chapter="dueling-dqn">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="deep-rl" data-keywords="noisy net noisy dqn parameter noise exploration">
+              <span class="note-number">13</span><div class="note-row-main"><h3>NoisyNet DQN</h3><p>Parameter Noise · Trainable Noise Scale · Exploration</p></div><span class="note-page">P. 99</span><button class="note-open" data-open-chapter="noisy-dqn">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="deep-rl" data-keywords="prioritized experience replay per td error importance sampling">
+              <span class="note-number">14</span><div class="note-row-main"><h3>Prioritized Experience Replay (PER)</h3><p>TD Error Priority · Sampling Probability · Importance Sampling</p></div><span class="note-page">P. 100</span><button class="note-open" data-open-chapter="prioritized-replay">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="deep-rl" data-keywords="categorical dqn distributional reinforcement learning atoms projection">
+              <span class="note-number">15</span><div class="note-row-main"><h3>Categorical DQN</h3><p>Distributional RL · Atoms · Bellman Projection · Probability Mass</p></div><span class="note-page">P. 101–102</span><button class="note-open" data-open-chapter="categorical-dqn">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="deep-rl" data-keywords="n step return dqn n step sarsa rainbow">
+              <span class="note-number">16</span><div class="note-row-main"><h3>N-step Return for DQN</h3><p>Multi-step Reward · Bootstrap · Rainbow Component</p></div><span class="note-page">P. 74, 103</span><button class="note-open" data-open-chapter="n-step-return">Read <span>→</span></button>
+            </article>
+            <article class="note-row" data-category="deep-rl" data-keywords="rainbow dqn combined improvements">
+              <span class="note-number">17</span><div class="note-row-main"><h3>Rainbow DQN</h3><p>Double · Dueling · NoisyNet · PER · Distributional · N-step</p></div><span class="note-page">P. 103</span><button class="note-open" data-open-chapter="rainbow-dqn">Read <span>→</span></button>
             </article>
           </section>
 
@@ -585,7 +603,7 @@
               <span class="group-source">P. 104–117</span>
             </div>
             <article class="note-row" data-category="policy-gradient" data-keywords="policy gradient objective reinforce baseline importance sampling">
-              <span class="note-number">12</span><div class="note-row-main"><h3>Policy Gradient & REINFORCE</h3><p>Policy Parameterization · Objective · Gradient Theorem · REINFORCE · Baseline</p></div><span class="note-page">P. 104–117</span><button class="note-open" data-open-chapter="policy-gradient">Read <span>→</span></button>
+              <span class="note-number">18</span><div class="note-row-main"><h3>Policy Gradient & REINFORCE</h3><p>Policy Parameterization · Objective · Gradient Theorem · REINFORCE · Baseline</p></div><span class="note-page">P. 104–117</span><button class="note-open" data-open-chapter="policy-gradient">Read <span>→</span></button>
             </article>
           </section>
 
@@ -596,7 +614,7 @@
               <span class="group-source">P. 118–127</span>
             </div>
             <article class="note-row" data-category="actor-critic" data-keywords="actor critic qac a2c advantage off policy actor critic baseline">
-              <span class="note-number">13</span><div class="note-row-main"><h3>Actor-Critic Methods</h3><p>Actor · Critic · QAC · A2C · Advantage · Off-policy Actor-Critic</p></div><span class="note-page">P. 118–127</span><button class="note-open" data-open-chapter="actor-critic">Read <span>→</span></button>
+              <span class="note-number">19</span><div class="note-row-main"><h3>Actor-Critic Methods</h3><p>Actor · Critic · QAC · A2C · Advantage · Off-policy Actor-Critic</p></div><span class="note-page">P. 118–127</span><button class="note-open" data-open-chapter="actor-critic">Read <span>→</span></button>
             </article>
           </section>
 
@@ -607,10 +625,10 @@
               <span class="group-source">P. 128–136</span>
             </div>
             <article class="note-row" data-category="continuous-control" data-keywords="deterministic policy gradient ddpg continuous action exploration noise target network">
-              <span class="note-number">14</span><div class="note-row-main"><h3>Deterministic Policy Gradient & DDPG</h3><p>Deterministic Actor · Critic · Exploration Noise · Target Networks</p></div><span class="note-page">P. 128–135</span><button class="note-open" data-open-chapter="ddpg">Read <span>→</span></button>
+              <span class="note-number">20</span><div class="note-row-main"><h3>Deterministic Policy Gradient & DDPG</h3><p>Deterministic Actor · Critic · Exploration Noise · Target Networks</p></div><span class="note-page">P. 128–135</span><button class="note-open" data-open-chapter="ddpg">Read <span>→</span></button>
             </article>
             <article class="note-row" data-category="continuous-control" data-keywords="td3 twin delayed deterministic policy gradient twin critics target policy smoothing">
-              <span class="note-number">15</span><div class="note-row-main"><h3>TD3</h3><p>Twin Critics · Delayed Policy Update · Target Policy Smoothing</p></div><span class="note-page">P. 130–136</span><button class="note-open" data-open-chapter="td3">Read <span>→</span></button>
+              <span class="note-number">21</span><div class="note-row-main"><h3>TD3</h3><p>Twin Critics · Delayed Policy Update · Target Policy Smoothing</p></div><span class="note-page">P. 130–136</span><button class="note-open" data-open-chapter="td3">Read <span>→</span></button>
             </article>
           </section>
 
@@ -621,7 +639,7 @@
               <span class="group-source">TRPO P. 152–161 · PPO P. 137–151</span>
             </div>
             <article class="note-row" data-category="policy-optimization" data-keywords="policy optimization trpo trust region policy optimization ppo proximal policy optimization kl divergence surrogate objective natural gradient conjugate gradient line search gae generalized advantage estimation importance sampling probability ratio old new policy clipping clipped objective actor critic entropy">
-              <span class="note-number">16</span><div class="note-row-main"><h3>Policy Optimization: TRPO → PPO</h3><p>TRPO · Surrogate Objective · KL Trust Region · Natural Gradient · Conjugate Gradient · PPO · GAE · Importance Sampling · Probability Ratio · Clipped Objective · Actor-Critic Loss · Entropy</p></div><span class="note-page">TRPO P. 152–161 · PPO P. 137–151</span><button class="note-open" data-open-chapter="policy-optimization">Read <span>→</span></button>
+              <span class="note-number">22</span><div class="note-row-main"><h3>Policy Optimization: TRPO → PPO</h3><p>TRPO · Surrogate Objective · KL Trust Region · Natural Gradient · Conjugate Gradient · PPO · GAE · Importance Sampling · Probability Ratio · Clipped Objective · Actor-Critic Loss · Entropy</p></div><span class="note-page">TRPO P. 152–161 · PPO P. 137–151</span><button class="note-open" data-open-chapter="policy-optimization">Read <span>→</span></button>
             </article>
           </section>
 
@@ -634,7 +652,7 @@
               <span class="group-source">P. 162–173</span>
             </div>
             <article class="note-row" data-category="sac" data-keywords="sac soft actor critic maximum entropy off policy stochastic actor twin q temperature">
-              <span class="note-number">17</span><div class="note-row-main"><h3>Soft Actor-Critic (SAC)</h3><p>Maximum Entropy · Stochastic Policy · Twin Q-functions · Temperature · Reparameterization</p></div><span class="note-page">P. 162–173</span><button class="note-open" data-open-chapter="sac">Read <span>→</span></button>
+              <span class="note-number">23</span><div class="note-row-main"><h3>Soft Actor-Critic (SAC)</h3><p>Maximum Entropy · Stochastic Policy · Twin Q-functions · Temperature · Reparameterization</p></div><span class="note-page">P. 162–173</span><button class="note-open" data-open-chapter="sac">Read <span>→</span></button>
             </article>
           </section>
         </div>
