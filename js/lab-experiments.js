@@ -55,16 +55,16 @@ function addPanel(id, markup) {
 
 // 03 · GridWorld: deterministic transitions, terminal Goal and Pit.
 addPanel("gridworld",
-  '<div class="lab-method-toolbar">' +
-    '<label class="lab-top-select">ALGORITHM<select id="gridMethod"><option value="vi">Value Iteration</option><option value="pi">Policy Iteration</option></select></label>' +
+  '<div class="lab-method-toolbar gridworld-toolbar">' +
+    '<label class="lab-top-select">ALGORITHM<select id="gridMethod"><option value="vi">Value Iteration</option><option value="tpi">Truncated Policy Iteration</option><option value="pi">Policy Iteration</option></select></label>' +
     '<div class="lab-method-control"><label for="gridGamma">Discount γ <output id="gridGammaOut">0.90</output></label><input id="gridGamma" type="range" min="0.50" max="0.99" step="0.01" value="0.90"></div>' +
     '<div class="lab-method-control"><label for="gridReward">Step Reward <output id="gridRewardOut">−0.04</output></label><input id="gridReward" type="range" min="-0.20" max="0" step="0.01" value="-0.04"></div>' +
+    '<div class="lab-method-control grid-trunc-control" id="gridTruncControl" hidden><label for="gridTruncSweeps">Policy-evaluation sweeps m <output id="gridTruncSweepsOut">3</output></label><input id="gridTruncSweeps" type="range" min="1" max="20" step="1" value="3"></div>' +
     '<div class="lab-method-actions"><button class="lab-action-button" id="gridStep">One Update</button><button class="lab-action-button primary" id="gridRun">Run to Convergence</button><button class="lab-action-button subtle" id="gridReset">Reset</button></div>' +
   '</div>' +
   '<div class="gridworld-lab-layout">' +
-    '<div class="gridworld-board-wrap"><div class="gridworld-board" id="gridBoard"></div><div class="gridworld-legend"><span>Goal +1</span><span>Pit −1</span><span>Wall</span><span>Arrows = Greedy Policy</span></div></div>' +
-    '<div class="gridworld-right-column">' +
-      '<div class="gridworld-readout"><div class="lab-stat-row"><span>Outer Iteration</span><strong id="gridIter">0</strong></div><div class="lab-stat-row"><span>Max |ΔV|</span><strong id="gridDelta">0.000000</strong></div><div class="lab-stat-row"><span>Inner Bellman Sweeps</span><strong id="gridEvalSweeps">0</strong></div><div class="lab-stat-row"><span>Status</span><strong id="gridStatus">Ready</strong></div><p id="gridExplain" class="lab-insight-text">Choose an algorithm and run one update to inspect the Bellman-operator transformation.</p></div>' +
+    '<div class="gridworld-left-column">' +
+      '<div class="gridworld-board-wrap"><div class="gridworld-board" id="gridBoard"></div><div class="gridworld-legend"><span>Goal +1</span><span>Pit −1</span><span>Wall</span><span>Arrows = Current Greedy Policy</span></div></div>' +
       '<div class="gridworld-vector-panel">' +
         '<div class="grid-operator-heading"><span class="grid-operator-kicker" id="gridOperatorKicker">VALUE ITERATION</span><strong id="gridOperatorEquation">Vₖ₊₁ = T* Vₖ</strong><p id="gridOperatorDescription">Apply the Bellman optimality operator once to the whole value vector.</p></div>' +
         '<div class="grid-vector-transform">' +
@@ -73,10 +73,14 @@ addPanel("gridworld",
           '<div class="grid-vector-column"><div class="grid-vector-column-head"><span>OUTPUT VECTOR</span><strong id="gridVectorAfterLabel">V₀</strong></div><div class="grid-vector-values" id="gridVectorAfter"></div></div>' +
         '</div>' +
         '<div class="grid-operator-secondary" id="gridOperatorFormula">T*V(s) = maxₐ { r(s,a) + γV(s′) }</div>' +
-        '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>Policy Improvement: πₖ₊₁(s) = arg maxₐ { r(s,a) + γVπₖ(s′) }</div><div class="grid-method-relation" id="gridMethodRelation">The two methods use different Bellman operators and different update schedules.</div>' +
-        '<div class="grid-focus-computation"><div class="grid-focus-heading"><label for="gridFocusState">INSPECT ONE STATE</label><select id="gridFocusState"><option value="0">S1 · (1,1)</option><option value="1">S2 · (1,2)</option><option value="2">S3 · (1,3)</option><option value="4">S4 · (2,1)</option><option value="6">S5 · (2,3)</option><option value="8">S6 · (3,1)</option><option value="10">S7 · (3,3)</option><option value="11">S8 · (3,4)</option><option value="12">S9 · (4,1)</option><option value="13">S10 · (4,2)</option><option value="14">S11 · (4,3)</option><option value="15">S12 · (4,4)</option></select></div><div id="gridStateComputation" class="grid-state-computation"></div><div id="gridActionCalculations" class="grid-action-calculations"></div></div>' +
-        '<p class="grid-vector-footnote">Vector order: S1–S12, row-major, excluding WALL / terminal states. Entering Goal or Pit ends the episode, so its continuation value is 0.</p>' +
+        '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>Policy Improvement: πₖ₊₁(s) = arg maxₐ { r(s,a) + γVπₖ(s′) }</div>' +
+        '<div class="grid-method-relation" id="gridMethodRelation">The two methods use different Bellman operators and different update schedules.</div>' +
+        '<p class="grid-vector-footnote">Vector order: S1–S12 in row-major order, excluding WALL / terminal states. The vector shows the state-value transition produced by the current update.</p>' +
       '</div>' +
+    '</div>' +
+    '<div class="gridworld-right-column">' +
+      '<div class="gridworld-readout"><div class="lab-stat-row"><span>Outer Iteration</span><strong id="gridIter">0</strong></div><div class="lab-stat-row"><span>Max |ΔV|</span><strong id="gridDelta">0.000000</strong></div><div class="lab-stat-row"><span>Policy-evaluation sweeps</span><strong id="gridEvalSweeps">0</strong></div><div class="lab-stat-row"><span>Policy Status</span><strong id="gridStatus">Ready</strong></div><p id="gridExplain" class="lab-insight-text">Choose an algorithm and run one update to inspect its value-vector transformation.</p></div>' +
+      '<div class="grid-focus-computation"><div class="grid-focus-heading"><label for="gridFocusState">INSPECT ONE STATE</label><select id="gridFocusState"><option value="0">S1 · (1,1)</option><option value="1">S2 · (1,2)</option><option value="2">S3 · (1,3)</option><option value="4">S4 · (2,1)</option><option value="6">S5 · (2,3)</option><option value="8">S6 · (3,1)</option><option value="10">S7 · (3,3)</option><option value="11">S8 · (3,4)</option><option value="12">S9 · (4,1)</option><option value="13">S10 · (4,2)</option><option value="14">S11 · (4,3)</option><option value="15">S12 · (4,4)</option></select></div><div id="gridStateComputation" class="grid-state-computation"></div><div id="gridActionCalculations" class="grid-action-calculations"></div></div>' +
     '</div>' +
   '</div>' +
   '<p class="lab-footnote">Model assumptions: deterministic 4×4 GridWorld; walls and boundaries block movement; entering Goal gives +1, entering Pit gives −1; both are terminal; other transitions receive the configurable Step Reward.</p>'
@@ -181,7 +185,7 @@ const bind = (ids, callback) => ids.forEach((id) => {
   if (element?.tagName === "SELECT") element.addEventListener("change", callback);
 });
 
-// GridWorld model and Bellman-operator visualization.
+// GridWorld model: Value Iteration, Policy Iteration and Truncated Policy Iteration.
 const gridActions = [
   {key:"up", arrow:"↑", dr:-1, dc:0},
   {key:"right", arrow:"→", dr:0, dc:1},
@@ -231,8 +235,8 @@ function bestGridAction(r,c,base) {
   });
   return {best,bestValue,values};
 }
-function improvePolicy(base) {
-  const improved = gridPolicy.slice();
+function improvePolicy(base, policy=gridPolicy) {
+  const improved = policy.slice();
   for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
     if (gridWalls.has(gridKey(r,c)) || isTerminal(r,c)) continue;
     improved[gridIndex(r,c)] = bestGridAction(r,c,base).best.key;
@@ -252,21 +256,21 @@ function valueIterationStep() {
     delta=Math.max(delta,Math.abs(best-old[index]));
   }
   gridValues=updated;
-  gridPolicy=improvePolicy(gridValues);
+  gridPolicy=improvePolicy(gridValues,gridPolicy);
   gridLastOperation="vi";
   gridEvaluationSweeps=1;
   gridIteration+=1;
   gridMaxDelta=delta;
   gridConverged=delta<1e-7;
 }
-function evaluateCurrentPolicy() {
+function evaluateCurrentPolicy(policy, maxSweeps=500, tolerance=1e-8, stopWhenConverged=true) {
   let delta=0, sweeps=0;
-  for(sweeps=0;sweeps<500;sweeps++){
+  for(sweeps=0;sweeps<maxSweeps;sweeps++){
     const old=gridValues.slice(), updated=old.slice();
     delta=0;
     for(let r=0;r<4;r++) for(let c=0;c<4;c++){
       if(gridWalls.has(gridKey(r,c))||isTerminal(r,c)) continue;
-      const action=gridActions.find((item)=>item.key===gridPolicy[gridIndex(r,c)])||gridActions[0];
+      const action=gridActions.find((item)=>item.key===policy[gridIndex(r,c)])||gridActions[0];
       const next=gridNext(r,c,action);
       const target=gridReward(next[0],next[1])+read("gridGamma")*(isTerminal(next[0],next[1])?0:old[gridIndex(next[0],next[1])]);
       const index=gridIndex(r,c);
@@ -274,28 +278,41 @@ function evaluateCurrentPolicy() {
       delta=Math.max(delta,Math.abs(target-old[index]));
     }
     gridValues=updated;
-    if(delta<1e-8){sweeps+=1;break;}
+    if(stopWhenConverged&&delta<tolerance){sweeps+=1;break;}
   }
   return {delta,sweeps};
+}
+function policyStable(oldPolicy,newPolicy) {
+  return gridVectorStates.every((state)=>oldPolicy[state.index]===newPolicy[state.index]);
 }
 function policyIterationStep() {
   gridPreviousValues=gridValues.slice();
   gridPreviousPolicy=gridPolicy.slice();
-  const evaluation=evaluateCurrentPolicy();
-  const evaluatedValues=gridValues.slice();
-  const oldPolicy=gridPolicy.slice();
-  const improved=improvePolicy(evaluatedValues);
-  let stable=true;
-  for(let r=0;r<4;r++) for(let c=0;c<4;c++){
-    if(gridWalls.has(gridKey(r,c))||isTerminal(r,c)) continue;
-    if(oldPolicy[gridIndex(r,c)]!==improved[gridIndex(r,c)]) stable=false;
-  }
+  const fixedPolicy=gridPolicy.slice();
+  const evaluation=evaluateCurrentPolicy(fixedPolicy,500,1e-8,true);
+  const improved=improvePolicy(gridValues,fixedPolicy);
+  const stable=policyStable(fixedPolicy,improved);
   gridPolicy=improved;
   gridLastOperation="pi";
   gridEvaluationSweeps=evaluation.sweeps;
   gridIteration+=1;
   gridMaxDelta=evaluation.delta;
-  gridConverged=stable;
+  gridConverged=stable&&evaluation.delta<1e-7;
+}
+function truncatedPolicyIterationStep() {
+  gridPreviousValues=gridValues.slice();
+  gridPreviousPolicy=gridPolicy.slice();
+  const fixedPolicy=gridPolicy.slice();
+  const sweeps=Math.max(1,Math.floor(read("gridTruncSweeps")));
+  const evaluation=evaluateCurrentPolicy(fixedPolicy,sweeps,0,false);
+  const improved=improvePolicy(gridValues,fixedPolicy);
+  const stable=policyStable(fixedPolicy,improved);
+  gridPolicy=improved;
+  gridLastOperation="tpi";
+  gridEvaluationSweeps=evaluation.sweeps;
+  gridIteration+=1;
+  gridMaxDelta=evaluation.delta;
+  gridConverged=stable&&evaluation.delta<1e-7;
 }
 function renderVector(values) {
   return gridVectorStates.map((state,i)=>{
@@ -308,52 +325,62 @@ function gridStateInfo(index) {
 }
 function renderGridVector() {
   const method=byId("gridMethod")?.value||"vi";
+  const isVI=method==="vi";
   const isPI=method==="pi";
+  const isTPI=method==="tpi";
+  const isPolicyMethod=isPI||isTPI;
   const before=gridPreviousValues;
   const after=gridValues;
   writeHTML("gridVectorBefore",renderVector(before));
   writeHTML("gridVectorAfter",renderVector(after));
-  if(isPI){
-    write("gridOperatorKicker","POLICY ITERATION · POLICY EVALUATION");
-    write("gridOperatorEquation","Vπ = rπ + γPπVπ");
-    write("gridOperatorDescription",gridLastOperation==="pi"
-      ? "Solve the fixed-policy Bellman expectation equation. The implementation repeats Tπ backups until the value residual is small, then improves π."
-      : "Hold π₀ fixed and evaluate its Bellman expectation equation before changing any action.");
-    write("gridVectorBeforeLabel",gridLastOperation==="pi"?"Vπ · before PE":"V₀");
-    write("gridVectorAfterLabel",gridLastOperation==="pi"?"Vπ · after PE":"V₀");
-    write("gridVectorOperator",gridLastOperation==="pi"?"(Tπ)ᵐ":"Tπ");
-    write("gridOperatorFormula","Vπ⁽ᵐ⁺¹⁾ = TπVπ⁽ᵐ⁾ = rπ + γPπVπ⁽ᵐ⁾");
-    write("gridMethodRelation","Policy Iteration: finish Policy Evaluation first, then perform one greedy Policy Improvement. P39–40 also connect incomplete evaluation to Truncated Policy Iteration.");
-    write("gridPolicyImproveFormula","Policy Improvement:  π′(s) = arg maxₐ { r(s,a) + γVπ(s′) }");
-    byId("gridPolicyImproveFormula")?.removeAttribute("hidden");
-  } else {
+  const improvement=byId("gridPolicyImproveFormula");
+  if(isVI){
     write("gridOperatorKicker","VALUE ITERATION · OPTIMALITY BACKUP");
     write("gridOperatorEquation","Vₖ₊₁ = T* Vₖ");
-    write("gridOperatorDescription",gridLastOperation==="vi"
-      ? "One synchronous application of the Bellman optimality operator updates every non-terminal state."
-      : "Apply the Bellman optimality operator directly to the current value vector.");
+    write("gridOperatorDescription","One synchronous application of the Bellman optimality operator updates every non-terminal state.");
     write("gridVectorBeforeLabel",gridLastOperation==="vi"?"Vₖ":"V₀");
     write("gridVectorAfterLabel",gridLastOperation==="vi"?"Vₖ₊₁":"V₀");
     write("gridVectorOperator","T*");
     write("gridOperatorFormula","T*V(s) = maxₐ { r(s,a) + γV(s′) }");
-    write("gridMethodRelation","Value Iteration can be read as Truncated Policy Iteration with only one optimality backup before the greedy policy is updated (notebook P39–40).");
-    byId("gridPolicyImproveFormula")?.setAttribute("hidden","");
+    write("gridMethodRelation","Value Iteration applies the optimality operator directly. Its greedy policy is read from the action values after the update.");
+    improvement?.setAttribute("hidden","");
+  } else if(isTPI){
+    const m=Math.max(1,Math.floor(read("gridTruncSweeps")));
+    write("gridOperatorKicker","TRUNCATED POLICY ITERATION · m-STEP EVALUATION");
+    write("gridOperatorEquation","Ṽₖ₊₁ = (Tπₖ)ᵐ Vₖ");
+    write("gridOperatorDescription","Hold πₖ fixed for exactly m policy-evaluation sweeps, then improve π greedily using the partially evaluated value vector.");
+    write("gridVectorBeforeLabel","Vₖ");
+    write("gridVectorAfterLabel","Ṽₖ₊₁");
+    write("gridVectorOperator","(Tπ)"+m);
+    write("gridOperatorFormula","Ṽₖ₊₁ = (Tπₖ)ᵐVₖ  ·  πₖ₊₁ = Greedy(Ṽₖ₊₁)");
+    write("gridMethodRelation","Intermediate case: m=1 is one-step policy evaluation; larger m moves toward full Policy Iteration. The policy is improved after each truncated evaluation.");
+    improvement?.removeAttribute("hidden");
+  } else {
+    write("gridOperatorKicker","POLICY ITERATION · FULL POLICY EVALUATION");
+    write("gridOperatorEquation","Vπ = rπ + γPπVπ");
+    write("gridOperatorDescription","Hold the current policy fixed and repeat Tπ backups until the Bellman expectation residual is small; then improve π once.");
+    write("gridVectorBeforeLabel","Vπ · before PE");
+    write("gridVectorAfterLabel","Vπ · evaluated");
+    write("gridVectorOperator","Tπ → fixed point");
+    write("gridOperatorFormula","Vπ⁽ᵐ⁺¹⁾ = TπVπ⁽ᵐ⁾ = rπ + γPπVπ⁽ᵐ⁾");
+    write("gridMethodRelation","Full Policy Iteration evaluates a fixed policy close to its Bellman fixed point before taking a greedy improvement. It is the long-evaluation limit of Truncated Policy Iteration.");
+    improvement?.removeAttribute("hidden");
   }
   const op=byId("gridVectorOperator");
-  if(op) op.title=isPI?"Repeated policy Bellman expectation backup":"Bellman optimality backup";
+  if(op) op.title=isPolicyMethod?"Fixed-policy Bellman expectation backups":"Bellman optimality backup";
   const select=byId("gridFocusState");
   const stateIndex=Number(select?.value??0);
   const state=gridStateInfo(stateIndex) || gridVectorStates[0];
   if(!state) return;
   const r=state.r,c=state.c;
   const stateId=gridVectorStates.findIndex(x=>x.index===state.index)+1;
-  if(isPI && gridLastOperation==="pi"){
+  if(isPolicyMethod && gridLastOperation!=="init"){
     const policyAction=gridActions.find((item)=>item.key===gridPreviousPolicy[state.index])||gridActions[0];
     const policyQ=gridActionValue(r,c,policyAction,after);
     const greedy=bestGridAction(r,c,after);
     writeHTML("gridStateComputation",
-      '<strong>Policy Evaluation</strong><span>Vπ(S'+stateId+') at ('+(r+1)+','+(c+1)+') = r + γVπ(s′) = '+fmt(policyQ,3)+'</span><small>π used for evaluation: '+policyAction.arrow+' · '+policyAction.key+'</small>' +
-      '<strong>Policy Improvement</strong><span>π′(S) = arg maxₐ Qπ(S,a) = '+greedy.best.arrow+'</span>');
+      '<strong>Policy Evaluation · '+(isPI?"converged":"truncated")+'</strong><span>Ṽπ(S'+stateId+') at ('+(r+1)+','+(c+1)+') ≈ r + γṼπ(s′) = '+fmt(policyQ,3)+'</span><small>π used during evaluation: '+policyAction.arrow+' · '+policyAction.key+'</small>' +
+      '<strong>Policy Improvement</strong><span>π′(S'+stateId+') = arg maxₐ Qπ(S'+stateId+',a) = '+greedy.best.arrow+'</span>');
     writeHTML("gridActionCalculations",greedy.values.map((item)=>{
       const active=item.action.key===greedy.best.key;
       return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' '+item.action.key+' → ('+(item.next[0]+1)+','+(item.next[1]+1)+')</span><small>r='+fmt(item.reward,2)+' + '+fmt(read("gridGamma"),2)+'×'+fmt(item.bootstrap,2)+'</small><strong>'+fmt(item.value,3)+'</strong></div>';
@@ -390,17 +417,21 @@ function renderGrid() {
   write("gridEvalSweeps",String(gridEvaluationSweeps));
   write("gridGammaOut",fmt(read("gridGamma")));
   write("gridRewardOut",fmt(read("gridReward")));
-  write("gridStatus",gridConverged?"Converged":"Learning");
-  const isPI=byId("gridMethod").value==="pi";
+  write("gridStatus",gridConverged?"Converged":"Updating");
+  const method=byId("gridMethod").value;
+  const isPI=method==="pi", isTPI=method==="tpi";
   write("gridExplain",gridConverged
-    ?(isPI?"Policy Evaluation has converged and greedy Improvement no longer changes π.":"The optimality backup has stabilized: T*V ≈ V.")
-    :(isPI?"One outer PI step evaluates the current π to convergence, then performs one greedy policy improvement.":"One synchronous optimality backup is applied to all non-terminal states."));
+    ?(isPI?"Policy Evaluation converged and the greedy Policy is stable.":isTPI?"The selected truncated evaluation now leaves the Policy stable and the value residual negligible.":"The optimality backup has stabilized: T*V ≈ V.")
+    :(isPI?"One PI outer step fully evaluates π, then performs one greedy improvement.":isTPI?"One TPI outer step evaluates the current π for the chosen m sweeps, then improves it.":"One synchronous T* backup updates all non-terminal states."));
+  const trunc=byId("gridTruncControl");
+  if(trunc) trunc.hidden=!isTPI;
+  write("gridTruncSweepsOut",String(Math.floor(read("gridTruncSweeps"))));
   renderGridVector();
 }
 function resetGrid() {
   gridValues=Array(16).fill(0);
-  gridPolicy=Array(16).fill("up");
   gridPreviousValues=gridValues.slice();
+  gridPolicy=improvePolicy(gridValues,Array(16).fill("up"));
   gridPreviousPolicy=gridPolicy.slice();
   gridLastOperation="init";
   gridEvaluationSweeps=0;
@@ -409,7 +440,9 @@ function resetGrid() {
 }
 function stepGrid() {
   if(gridConverged) return;
-  if(byId("gridMethod").value==="pi") policyIterationStep();
+  const method=byId("gridMethod").value;
+  if(method==="pi") policyIterationStep();
+  else if(method==="tpi") truncatedPolicyIterationStep();
   else valueIterationStep();
   renderGrid();
 }
@@ -424,6 +457,10 @@ byId("gridFocusState")?.addEventListener("change",renderGridVector);
 bind(["gridGamma","gridReward"],()=>{
   write("gridGammaOut",fmt(read("gridGamma")));
   write("gridRewardOut",fmt(read("gridReward")));
+  resetGrid();
+});
+bind(["gridTruncSweeps"],()=>{
+  write("gridTruncSweepsOut",String(Math.floor(read("gridTruncSweeps"))));
   resetGrid();
 });
 resetGrid();
