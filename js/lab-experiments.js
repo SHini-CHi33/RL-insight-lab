@@ -79,7 +79,7 @@ addPanel("gridworld",
       '</div>' +
     '</div>' +
     '<div class="gridworld-right-column">' +
-      '<div class="gridworld-readout"><div class="lab-stat-row"><span>Outer Iteration</span><strong id="gridIter">0</strong></div><div class="lab-stat-row"><span>Max |ΔV|</span><strong id="gridDelta">0.000000</strong></div><div class="lab-stat-row"><span>Policy-evaluation sweeps</span><strong id="gridEvalSweeps">0</strong></div><div class="lab-stat-row"><span>Policy Status</span><strong id="gridStatus">Ready</strong></div><p id="gridExplain" class="lab-insight-text">Choose an algorithm and run one update to inspect its value-vector transformation.</p></div>' +
+      '<div class="gridworld-readout"><div class="lab-stat-row"><span>Outer Iteration</span><strong id="gridIter">0</strong></div><div class="lab-stat-row"><span>Max |ΔV|</span><strong id="gridDelta">0.000000</strong></div><div class="lab-stat-row"><span>Inner Bellman sweeps</span><strong id="gridEvalSweeps">0</strong></div><div class="lab-stat-row"><span>Policy Status</span><strong id="gridStatus">Ready</strong></div><p id="gridExplain" class="lab-insight-text">Choose an algorithm and run one update to inspect its value-vector transformation.</p></div>' +
       '<div class="grid-focus-computation"><div class="grid-focus-heading"><label for="gridFocusState">INSPECT ONE STATE</label><select id="gridFocusState"><option value="0">S1 · (1,1)</option><option value="1">S2 · (1,2)</option><option value="2">S3 · (1,3)</option><option value="4">S4 · (2,1)</option><option value="6">S5 · (2,3)</option><option value="8">S6 · (3,1)</option><option value="10">S7 · (3,3)</option><option value="11">S8 · (3,4)</option><option value="12">S9 · (4,1)</option><option value="13">S10 · (4,2)</option><option value="14">S11 · (4,3)</option><option value="15">S12 · (4,4)</option></select></div><div id="gridStateComputation" class="grid-state-computation"></div><div id="gridActionCalculations" class="grid-action-calculations"></div></div>' +
     '</div>' +
   '</div>' +
@@ -353,7 +353,7 @@ function renderGridVector() {
     write("gridVectorAfterLabel","Ṽₖ₊₁");
     write("gridVectorOperator","(Tπ)"+m);
     write("gridOperatorFormula","Ṽₖ₊₁ = (Tπₖ)ᵐVₖ  ·  πₖ₊₁ = Greedy(Ṽₖ₊₁)");
-    write("gridMethodRelation","Intermediate case: m=1 is one-step policy evaluation; larger m moves toward full Policy Iteration. The policy is improved after each truncated evaluation.");
+    write("gridMethodRelation","Intermediate case: because πₖ is greedy with respect to Vₖ, m=1 matches one Value Iteration update. Larger m performs more fixed-policy evaluation and moves toward full Policy Iteration; a greedy improvement follows each truncated evaluation.");
     improvement?.removeAttribute("hidden");
   } else {
     write("gridOperatorKicker","POLICY ITERATION · FULL POLICY EVALUATION");
@@ -417,7 +417,7 @@ function renderGrid() {
   write("gridEvalSweeps",String(gridEvaluationSweeps));
   write("gridGammaOut",fmt(read("gridGamma")));
   write("gridRewardOut",fmt(read("gridReward")));
-  write("gridStatus",gridConverged?"Converged":"Updating");
+  write("gridStatus",gridLastOperation==="init"?"Ready":gridConverged?"Converged":"Updating");
   const method=byId("gridMethod").value;
   const isPI=method==="pi", isTPI=method==="tpi";
   write("gridExplain",gridConverged
