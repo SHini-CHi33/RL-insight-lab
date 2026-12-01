@@ -95,11 +95,11 @@ addPanel("mctd",
     '<div class="lab-method-control"><label for="mcAlpha">Learning Rate α <output id="mcAlphaOut">0.50</output></label><input id="mcAlpha" type="range" min="0.05" max="1" step="0.05" value="0.50"></div>' +
     '<div class="lab-method-control"><label for="mcValue">Current V(s) <output id="mcValueOut">0.00</output></label><input id="mcValue" type="range" min="-2" max="2" step="0.1" value="0"></div></div>' +
   '<div class="lab-method-toolbar compact">' +
-    '<div class="lab-method-control"><label for="mcR1">Reward r₁ <output id="mcR1Out">1.00</output></label><input id="mcR1" type="range" min="-2" max="2" step="0.1" value="1"></div>' +
-    '<div class="lab-method-control"><label for="mcR2">Reward r₂ <output id="mcR2Out">0.50</output></label><input id="mcR2" type="range" min="-2" max="2" step="0.1" value="0.5"></div>' +
-    '<div class="lab-method-control"><label for="mcR3">Reward r₃ <output id="mcR3Out">2.00</output></label><input id="mcR3" type="range" min="-2" max="2" step="0.1" value="2"></div>' +
+    '<div class="lab-method-control"><label for="mcR1">Reward r<sub>1</sub> <output id="mcR1Out">1.00</output></label><input id="mcR1" type="range" min="-2" max="2" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="mcR2">Reward r<sub>2</sub> <output id="mcR2Out">0.50</output></label><input id="mcR2" type="range" min="-2" max="2" step="0.1" value="0.5"></div>' +
+    '<div class="lab-method-control"><label for="mcR3">Reward r<sub>3</sub> <output id="mcR3Out">2.00</output></label><input id="mcR3" type="range" min="-2" max="2" step="0.1" value="2"></div>' +
     '<div class="lab-method-control"><label for="mcNext">Bootstrap V(s′) <output id="mcNextOut">0.80</output></label><input id="mcNext" type="range" min="-2" max="2" step="0.1" value="0.8"></div></div>' +
-  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">MONTE CARLO · FULL RETURN</span><h3 id="mcTarget">Gₜ = 3.070</h3><p class="lab-math-inline">\\(G_t=r_1+\\gamma r_2+\\gamma^2r_3\\)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="mcUpdated">1.535</strong></div></article>' +
+  '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">MONTE CARLO · FULL RETURN</span><h3 id="mcTarget">G<sub>t</sub> = 3.070</h3><p class="lab-math-inline">\\(G_t=r_1+\\gamma r_2+\\gamma^2r_3\\)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="mcUpdated">1.535</strong></div></article>' +
   '<article class="lab-compare-card"><span class="lab-compare-kicker">TD(0) · ONE-STEP BOOTSTRAP</span><h3 id="tdTarget">Target = 1.720</h3><p class="lab-math-inline">\\(G_t^{\\mathrm{TD}}=r_t+\\gamma V(s_{t+1})\\)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="tdUpdated">0.860</strong></div></article></div>' +
   '<div class="lab-math-inline">\\(V(s_t)\\leftarrow V(s_t)+\\alpha\\,[\\text{Target}-V(s_t)]\\)</div><div class="lab-equation-note" id="mcExplain">Both use the same incremental update. The difference is how the Target is constructed.</div>' +
   '<p class="lab-footnote">Controlled single-sample illustration: MC uses a three-reward sampled suffix; TD(0) uses one reward plus the current next-state estimate.</p>'
@@ -119,7 +119,7 @@ addPanel("sarsa-q",
     '<div class="lab-method-control"><label for="sqLeft">Q(s′, Left) <output id="sqLeftOut">−0.50</output></label><input id="sqLeft" type="range" min="-2" max="5" step="0.1" value="-0.5"></div></div>' +
   '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">SARSA · ON-POLICY</span><h3 id="sTarget">Target = 2.000</h3><p class="lab-math-inline">\\(y_t^{\\mathrm{SARSA}}=r_t+\\gamma Q(s_{t+1},a_{t+1})\\)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="sUpdate">1.250</strong></div></article>' +
   '<article class="lab-compare-card"><span class="lab-compare-kicker">Q-LEARNING · OFF-POLICY</span><h3 id="qTarget">Target = 2.000</h3><p class="lab-math-inline">\\(y_t^{\\mathrm{Q}}=r_t+\\gamma\\max_a Q(s_{t+1},a)\\)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="qUpdate">1.250</strong></div></article></div>' +
-  '<div class="lab-equation-note" id="sqExplain">SARSA uses Q(s′,a′) for the action actually selected by the behavior Policy. Q-Learning uses maxₐ Q(s′,a).</div>'
+  '<div class="lab-equation-note" id="sqExplain">SARSA uses Q(s′,a′) for the action actually selected by the behavior Policy. Q-Learning uses max<sub>a</sub> Q(s′,a).</div>'
 );
 
 // 06 · DQN vs Double DQN target construction.
@@ -143,12 +143,12 @@ addPanel("dqn",
 addPanel("gae",
   '<div class="lab-method-toolbar"><div class="lab-method-control"><label for="gaeGamma">Discount γ <output id="gaeGammaOut">0.99</output></label><input id="gaeGamma" type="range" min="0" max="0.99" step="0.01" value="0.99"></div>' +
     '<div class="lab-method-control"><label for="gaeLambda">GAE λ <output id="gaeLambdaOut">0.95</output></label><input id="gaeLambda" type="range" min="0" max="1" step="0.01" value="0.95"></div></div>' +
-  '<div class="lab-q-grid gae-delta-grid"><div class="lab-method-control"><label for="gd0">δₜ <output id="gd0Out">1.00</output></label><input id="gd0" type="range" min="-2" max="2" step="0.1" value="1"></div>' +
-    '<div class="lab-method-control"><label for="gd1">δₜ₊₁ <output id="gd1Out">0.50</output></label><input id="gd1" type="range" min="-2" max="2" step="0.1" value="0.5"></div>' +
-    '<div class="lab-method-control"><label for="gd2">δₜ₊₂ <output id="gd2Out">−0.20</output></label><input id="gd2" type="range" min="-2" max="2" step="0.1" value="-0.2"></div>' +
-    '<div class="lab-method-control"><label for="gd3">δₜ₊₃ <output id="gd3Out">0.30</output></label><input id="gd3" type="range" min="-2" max="2" step="0.1" value="0.3"></div>' +
-    '<div class="lab-method-control"><label for="gd4">δₜ₊₄ <output id="gd4Out">0.10</output></label><input id="gd4" type="range" min="-2" max="2" step="0.1" value="0.1"></div></div>' +
-  '<div class="lab-gae-visual" id="gaeTerms"></div><div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">GAE ADVANTAGE</span><h3 id="gaeResult">Âₜ = 1.5400</h3><p class="lab-math-inline">\\(\\hat A_t^{\\mathrm{GAE}(\\gamma,\\lambda)}=\\sum_{l=0}^{T-t-1}(\\gamma\\lambda)^l\\delta_{t+l}\\)</p></article>' +
+  '<div class="lab-q-grid gae-delta-grid"><div class="lab-method-control"><label for="gd0">δ<sub>t</sub> <output id="gd0Out">1.00</output></label><input id="gd0" type="range" min="-2" max="2" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="gd1">δ<sub>t+1</sub> <output id="gd1Out">0.50</output></label><input id="gd1" type="range" min="-2" max="2" step="0.1" value="0.5"></div>' +
+    '<div class="lab-method-control"><label for="gd2">δ<sub>t+2</sub> <output id="gd2Out">−0.20</output></label><input id="gd2" type="range" min="-2" max="2" step="0.1" value="-0.2"></div>' +
+    '<div class="lab-method-control"><label for="gd3">δ<sub>t+3</sub> <output id="gd3Out">0.30</output></label><input id="gd3" type="range" min="-2" max="2" step="0.1" value="0.3"></div>' +
+    '<div class="lab-method-control"><label for="gd4">δ<sub>t+4</sub> <output id="gd4Out">0.10</output></label><input id="gd4" type="range" min="-2" max="2" step="0.1" value="0.1"></div></div>' +
+  '<div class="lab-gae-visual" id="gaeTerms"></div><div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">GAE ADVANTAGE</span><h3 id="gaeResult">Â<sub>t</sub> = 1.5400</h3><p class="lab-math-inline">\\(\\hat A_t^{\\mathrm{GAE}(\\gamma,\\lambda)}=\\sum_{l=0}^{T-t-1}(\\gamma\\lambda)^l\\delta_{t+l}\\)</p></article>' +
   '<article class="lab-compare-card"><span class="lab-compare-kicker">INTERPRETATION</span><h3 id="gaeMode">Weighted horizon</h3><p id="gaeExplain">λ controls the contribution of later TD residuals.</p></article></div>' +
   '<p class="lab-footnote">Finite five-residual illustration. Real rollout calculations also handle episode boundaries and bootstrap masks.</p>'
 );
@@ -502,7 +502,7 @@ function updateMC() {
   const mcTarget=r1+gamma*r2+gamma*gamma*r3;
   const tdTarget=r1+gamma*next;
   mcIds.forEach((id) => write(id+"Out",fmt(read(id))));
-  write("mcTarget","Gₜ = "+fmt(mcTarget,3));
+  writeHTML("mcTarget",'G<sub>t</sub> = '+fmt(mcTarget,3));
   write("tdTarget","Target = "+fmt(tdTarget,3));
   write("mcUpdated",fmt(current+alpha*(mcTarget-current),3));
   write("tdUpdated",fmt(current+alpha*(tdTarget-current),3));
@@ -554,15 +554,16 @@ function updateGAE() {
   let power=1, advantage=0;
   const terms=deltas.map((delta,index) => {
     const term=power*delta; advantage+=term;
-    const item='<div class="gae-term"><span>(γλ)^'+index+' · δₜ₊'+index+'</span><strong>'+fmt(term,3)+'</strong></div>';
+    const residualIndex=index===0 ? "t" : "t+"+index;
+    const item='<div class="gae-term"><span>(γλ)<sup>'+index+'</sup> · δ<sub>'+residualIndex+'</sub></span><strong>'+fmt(term,3)+'</strong></div>';
     power*=weight;
     return item;
   });
   gaeIds.forEach((id) => write(id+"Out",fmt(read(id))));
   byId("gaeTerms").innerHTML=terms.join("");
-  writeHTML("gaeResult",'Âₜ = <strong>'+fmt(advantage,4)+'</strong>');
+  writeHTML("gaeResult",'Â<sub>t</sub> = <strong>'+fmt(advantage,4)+'</strong>');
   write("gaeMode",lambda===0 ? "One-step TD" : (lambda>0.98 ? "Longer horizon" : "Weighted horizon"));
-  if (lambda===0) write("gaeExplain","λ = 0 removes all later residuals; GAE equals δₜ.");
+  if (lambda===0) write("gaeExplain","λ = 0 removes all later residuals; GAE equals the first residual δ_t.");
   else writeHTML("gaeExplain",'Each later TD residual is weighted by a power of γλ. Here γλ = <strong>'+fmt(weight,3)+'</strong>.');
 }
 bind(gaeIds,updateGAE); updateGAE();
@@ -603,8 +604,8 @@ function renderPPOChart(sign, ratio, lower, upper, advantage) {
     '<line class="ppo-current-guide" x1="'+currentX.toFixed(2)+'" y1="'+top+'" x2="'+currentX.toFixed(2)+'" y2="'+(height-bottom)+'"/>' +
     '<circle class="ppo-current-point" cx="'+currentX.toFixed(2)+'" cy="'+currentY.toFixed(2)+'" r="5.8"/>' +
     '<text class="ppo-threshold-label" x="'+x(lower).toFixed(2)+'" y="17" text-anchor="middle">1−ε</text><text class="ppo-threshold-label" x="'+x(upper).toFixed(2)+'" y="17" text-anchor="middle">1+ε</text>' +
-    '<text class="ppo-axis-label" x="'+((left+width-right)/2).toFixed(2)+'" y="'+(height-3)+'" text-anchor="middle">Probability ratio rₜ(θ)</text>' +
-    '<text class="ppo-current-label" x="'+Math.min(width-right-3,Math.max(left+3,currentX)).toFixed(2)+'" y="'+Math.max(top+12,currentY-11).toFixed(2)+'" text-anchor="middle">rₜ = '+ratio.toFixed(2)+'</text>' +
+    '<text class="ppo-axis-label" x="'+((left+width-right)/2).toFixed(2)+'" y="'+(height-3)+'" text-anchor="middle">Probability ratio r<tspan baseline-shift="sub" font-size="9">t</tspan>(θ)</text>' +
+    '<text class="ppo-current-label" x="'+Math.min(width-right-3,Math.max(left+3,currentX)).toFixed(2)+'" y="'+Math.max(top+12,currentY-11).toFixed(2)+'" text-anchor="middle">r<tspan baseline-shift="sub" font-size="9">t</tspan> = '+ratio.toFixed(2)+'</text>' +
   '</svg>';
 }
 
@@ -615,8 +616,8 @@ function updatePPO() {
   const raw=ratio*advantage, clipped=clippedRatio*advantage;
   const objective=Math.min(raw,clipped);
   ppoIds.forEach((id) => write(id+"Out",fmt(read(id))));
-  writeHTML("ppoRaw",'rₜ(θ) · Âₜ = <strong>'+fmt(raw,3)+'</strong>');
-  writeHTML("ppoClipped",'clip(rₜ, 1−ε, 1+ε) · Âₜ = <strong>'+fmt(clipped,3)+'</strong>');
+  writeHTML("ppoRaw",'r<sub>t</sub>(θ) · Â<sub>t</sub> = <strong>'+fmt(raw,3)+'</strong>');
+  writeHTML("ppoClipped",'clip(r<sub>t</sub>, 1−ε, 1+ε) · Â<sub>t</sub> = <strong>'+fmt(clipped,3)+'</strong>');
   writeHTML("ppoRange",'Clip interval [<strong>'+fmt(lower,2)+'</strong>, <strong>'+fmt(upper,2)+'</strong>]; clipped ratio = <strong>'+fmt(clippedRatio,2)+'</strong>.');
   writeHTML("ppoObjective",'L<sup>CLIP</sup> = <strong>'+fmt(objective,3)+'</strong>');
   writeHTML("ppoLoss",'Actor loss for minimization = <strong>'+fmt(-objective,3)+'</strong>');
