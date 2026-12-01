@@ -30,7 +30,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--port", type=int, default=8765, help="Local preview port (default: 8765).")
     parser.add_argument("--output", default="recordings/RL-Insight-Lab-real-site.mp4", help="Output MP4 path.")
     parser.add_argument("--audio", default=None, help="Optional narration/music file to mux into the final MP4.")
-    parser.add_argument("--headed", action="store_true", help="Show the Chromium window while recording.")
+    parser.add_argument("--headed", action="store_true", help="Show the browser window while recording.")
+    parser.add_argument("--browser", choices=("chrome", "msedge", "chromium"), default="chrome", help="Browser channel. Defaults to installed Google Chrome; chromium uses Playwright-managed Chromium.")
     parser.add_argument("--hold", type=float, default=3.0, help="Seconds to hold each lab view (default: 3).")
     return parser.parse_args()
 
@@ -101,7 +102,20 @@ async def record(args: argparse.Namespace) -> Path:
     raw_video: Optional[Path] = None
     try:
         async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=not args.headed, args=["--disable-dev-shm-usage"])
+            launch_options = {"headless": not args.headed, "args": ["--disable-dev-shm-usage"]}
+            if args.browser == "chromium":
+                browser = await p.chromium.launch(**launch_options)
+            else:
+                try:
+                    # Use the user's existing desktop browser; no Playwright browser download needed.
+                    browser = await p.chromium.launch(channel=args.browser, **launch_options)
+                except Exception as exc:
+                    raise RuntimeError(
+                        f"Could not launch installed browser channel '{args.browser}'. "
+                        "Make sure Google Chrome (or the selected browser) is installed. "
+                        "You can also try --browser msedge if Microsoft Edge is installed. "
+                        "No Playwright Chromium download is required when using a system browser."
+                    ) from exc
             context = await browser.new_context(
                 viewport={"width": 1920, "height": 1080},
                 device_scale_factor=1,
@@ -115,6 +129,7 @@ async def record(args: argparse.Namespace) -> Path:
                 f"localStorage.setItem('{LANGUAGE_KEY}', 'en');"
             )
             response = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            await page.evaluate("() => document.fonts.ready.then(() => true)")
             if response and response.status >= 400:
                 raise RuntimeError(f"The site returned HTTP {response.status}: {url}")
 
