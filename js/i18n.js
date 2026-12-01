@@ -891,8 +891,10 @@ const EN_TO_ZH = {
   "Adjust the Planning Setup": "调整规划参数",
   "Choose the update rule and observe its effect on the value vector.": "选择更新规则，观察其对价值向量的影响。",
   "Vector order: S1–S12 in row-major order, excluding WALL / terminal states. The vector shows the state-value transition produced by the current update.": "向量顺序：按行优先排列 S1–S12，排除墙体和终止状态。向量展示当前更新产生的状态价值变化。",
-  "INNER BELLMAN SWEEPS": "内层 Bellman 备份次数"
-
+  "INNER BELLMAN SWEEPS": "内层 Bellman 备份次数",
+  "Wall": "墙体",
+  "Choose an algorithm and run one update to inspect its value-vector transformation.": "选择一种算法并执行一次更新，观察价值向量如何发生变换。"
+ 
 };
 
 const ZH_TO_EN = new Map(
