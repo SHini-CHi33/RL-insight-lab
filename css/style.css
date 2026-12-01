@@ -2653,3 +2653,16 @@ body.dark .site-footer {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+@media (max-width: 640px) {
+  .supporting-math-note {
+    flex-wrap: wrap;
+  }
+  .supporting-math-note > small {
+    flex: 1 1 calc(100% - 28px);
+  }
+  .note-supporting-link {
+    margin-left: 21px;
+  }
+}
