@@ -129,10 +129,10 @@ addPanel("dqn",
     '<div class="lab-method-control"><label for="dqnGamma">Discount γ <output id="dqnGammaOut">0.90</output></label><input id="dqnGamma" type="range" min="0" max="0.99" step="0.01" value="0.9"></div>' +
     '<div class="lab-method-control"><label for="dqnAlpha">Learning Rate α <output id="dqnAlphaOut">0.50</output></label><input id="dqnAlpha" type="range" min="0.05" max="1" step="0.05" value="0.5"></div></div>' +
   '<div class="lab-method-toolbar compact"><div class="lab-method-control"><label for="dqnCurrent">Current Q(s,a) <output id="dqnCurrentOut">0.50</output></label><input id="dqnCurrent" type="range" min="-2" max="5" step="0.1" value="0.5"></div></div>' +
-  '<div class="lab-q-grid"><div class="lab-method-control"><label for="dqnOnline1">Online Q(a₁) <output id="dqnOnline1Out">2.00</output></label><input id="dqnOnline1" type="range" min="-2" max="5" step="0.1" value="1"></div>' +
-    '<div class="lab-method-control"><label for="dqnOnline2">Online Q(a₂) <output id="dqnOnline2Out">1.00</output></label><input id="dqnOnline2" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
-    '<div class="lab-method-control"><label for="dqnTarget1">Target Q(a₁) <output id="dqnTarget1Out">3.00</output></label><input id="dqnTarget1" type="range" min="-2" max="5" step="0.1" value="3"></div>' +
-    '<div class="lab-method-control"><label for="dqnTarget2">Target Q(a₂) <output id="dqnTarget2Out">1.50</output></label><input id="dqnTarget2" type="range" min="-2" max="5" step="0.1" value="1.5"></div></div>' +
+  '<div class="lab-q-grid"><div class="lab-method-control"><label for="dqnOnline1">Online Q(a<sub>1</sub>) <output id="dqnOnline1Out">2.00</output></label><input id="dqnOnline1" type="range" min="-2" max="5" step="0.1" value="1"></div>' +
+    '<div class="lab-method-control"><label for="dqnOnline2">Online Q(a<sub>2</sub>) <output id="dqnOnline2Out">1.00</output></label><input id="dqnOnline2" type="range" min="-2" max="5" step="0.1" value="2"></div>' +
+    '<div class="lab-method-control"><label for="dqnTarget1">Target Q(a<sub>1</sub>) <output id="dqnTarget1Out">3.00</output></label><input id="dqnTarget1" type="range" min="-2" max="5" step="0.1" value="3"></div>' +
+    '<div class="lab-method-control"><label for="dqnTarget2">Target Q(a<sub>2</sub>) <output id="dqnTarget2Out">1.50</output></label><input id="dqnTarget2" type="range" min="-2" max="5" step="0.1" value="1.5"></div></div>' +
   '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">DQN · TARGET-NETWORK MAX</span><h3 id="dqnTarget">Target = 3.700</h3><p class="lab-math-inline">\\(y_t=r_t+\\gamma\\max_a Q_{\\mathrm{target}}(s_{t+1},a)\\)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="dqnUpdated">2.100</strong></div></article>' +
   '<article class="lab-compare-card"><span class="lab-compare-kicker">DOUBLE DQN · DECOUPLED</span><h3 id="doubleTarget">Target = 2.350</h3><p class="lab-math-inline">\\(y_t=r_t+\\gamma Q_{\\mathrm{target}}\\!\\left(s_{t+1},\\arg\\max_a Q_{\\mathrm{online}}(s_{t+1},a)\\right)\\)</p><div class="lab-compare-result"><span>Updated Q(s,a)</span><strong id="doubleUpdated">1.425</strong></div></article></div>' +
   '<div class="lab-equation-note" id="dqnExplain">DQN chooses and evaluates the maximum using Target Q. Double DQN chooses with Online Q, then evaluates that action with Target Q.</div>' +
@@ -524,7 +524,7 @@ function updateSARSA() {
   write("qTarget","Target = "+fmt(qTarget,3));
   write("sUpdate",fmt(current+alpha*(sarsaTarget-current),3));
   write("qUpdate",fmt(current+alpha*(qTarget-current),3));
-  writeHTML("sqExplain",'Behavior action a′ = <strong>'+chosen+'</strong>; greedy action = <strong>'+greedy+'</strong>. SARSA follows the sampled action; Q-Learning uses maxₐ Q(s′,a).');
+  writeHTML("sqExplain",'Behavior action a′ = <strong>'+chosen+'</strong>; greedy action = <strong>'+greedy+'</strong>. SARSA follows the sampled action; Q-Learning uses max<sub>a</sub> Q(s′,a).');
 }
 bind([...sqIds,"sqAction"],updateSARSA); updateSARSA();
 
@@ -623,11 +623,11 @@ function updatePPO() {
   writeHTML("ppoLoss",'Actor loss for minimization = <strong>'+fmt(-objective,3)+'</strong>');
   let insight="Advantage is zero, so both surrogate terms are zero.";
   if (advantage>0) insight=ratio>upper
-    ? "Positive Advantage and rₜ above 1+ε: clipping stops the objective from increasing further when this action probability is pushed too high."
-    : "Positive Advantage encourages a higher action probability; after rₜ passes 1+ε, the clipped objective becomes flat.";
+    ? "Positive Advantage and r_t above 1+ε: clipping stops the objective from increasing further when this action probability is pushed too high."
+    : "Positive Advantage encourages a higher action probability; after r_t passes 1+ε, the clipped objective becomes flat.";
   if (advantage<0) insight=ratio<lower
-    ? "Negative Advantage and rₜ below 1−ε: clipping stops the objective from increasing further when this action probability is pushed too low."
-    : "Negative Advantage discourages this action; below rₜ = 1−ε, the clipped objective becomes flat.";
+    ? "Negative Advantage and r_t below 1−ε: clipping stops the objective from increasing further when this action probability is pushed too low."
+    : "Negative Advantage discourages this action; below r_t = 1−ε, the clipped objective becomes flat.";
   write("ppoExplain",insight);
   byId("ppoPositiveChart").innerHTML=renderPPOChart(1,ratio,lower,upper,advantage);
   byId("ppoNegativeChart").innerHTML=renderPPOChart(-1,ratio,lower,upper,advantage);
