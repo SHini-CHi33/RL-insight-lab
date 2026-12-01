@@ -32,7 +32,9 @@
 <p>线性函数的 Semi-gradient TD 更新：</p><div class="trpo-equation">$$\mathbf w\leftarrow\mathbf w+\alpha\delta_t\nabla_{\mathbf w}\hat V(s_t;\mathbf w)=\mathbf w+\alpha\delta_t\mathbf x(s_t)$$</div>
 <p>称为 Semi-gradient，是因为对预测项求导，但不对 Bootstrapping Target 中的下一状态估计求导。这样做形成了可在线执行的 TD 更新，但它并不等同于对完整平方 Bellman Error 做精确梯度下降。</p></section>
 <section class="article-section" id="tradeoffs"><div class="section-index">05 / REPRESENTATION CHOICES</div><h2>Linear 与 Nonlinear Function Approximation</h2>
+<div class="table-scroll" role="region" aria-label="可横向滚动的数据表格" tabindex="0">
 <table class="trpo-compare"><thead><tr><th>TYPE</th><th>表达能力</th><th>训练特征</th></tr></thead><tbody><tr><td>Linear</td><td>受特征组合形式限制</td><td>结构简单，更新易分析</td></tr><tr><td>Neural Network</td><td>可学习复杂非线性映射</td><td>表达能力强，但训练稳定性更具挑战</td></tr></tbody></table>
+</div>
 <p>神经网络可被理解成自动学习 Feature Representation 的函数逼近器。DQN 正是把 Q-Table 替换成 Neural Network，并额外引入 Replay Buffer 与 Target Network 来缓解训练不稳定。</p></section>
 <section class="article-section" id="my-understanding"><div class="section-index">06 / MY UNDERSTANDING</div><h2>函数逼近改变了更新的影响范围</h2>
 <p>Tabular 更新主要修改被访问到的条目；Function Approximation 更新的是共享参数，因此一次样本更新可能改变许多状态的预测。这带来 Generalization，也带来干扰：某个状态的误差可能影响另一个状态的估计。</p>
