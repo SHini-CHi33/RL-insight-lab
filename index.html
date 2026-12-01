@@ -137,7 +137,7 @@
               <div class="paper-equation">
                 <span class="equation-label">OBJECTIVE</span>
                 <strong>Maximize expected return</strong>
-                <div class="equation-symbol">\\(J(\\pi)=\\mathbb{E}_{\\pi}[G_t]\\)</div>
+                <div class="equation-symbol">\(J(\pi)=\mathbb{E}_{\pi}[G_t]\)</div>
               </div>
 
               <div class="paper-footer">
@@ -423,7 +423,7 @@
                 Monte Carlo estimates value from sampled returns, while TD learning
                 uses the immediate reward and the estimated value of the next state.
               </p>
-              <span class="note-equation">\\(\\mathrm{TD\\ Target}=R_{t+1}+\\gamma V(S_{t+1})\\)</span>
+              <span class="note-equation">\(\mathrm{TD\ Target}=R_{t+1}+\gamma V(S_{t+1})\)</span>
               <small>My understanding · Sampling vs Bootstrapping</small>
             </article>
 
@@ -434,7 +434,7 @@
                 Combine multi-step advantage estimates with different weights.
                 The parameter λ controls how much longer-horizon information contributes.
               </p>
-              <span class="note-equation">\\(\\hat{A}_t=\\sum_{l=0}^{\\infty}(\\gamma\\lambda)^l\\delta_{t+l}\\)</span>
+              <span class="note-equation">\(\hat{A}_t=\sum_{l=0}^{\infty}(\gamma\lambda)^l\delta_{t+l}\)</span>
               <small>My derivation · Generalized Advantage Estimation</small>
             </article>
           </div>
