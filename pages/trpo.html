@@ -247,7 +247,8 @@
         <section class="article-section" id="comparison">
           <div class="section-index">13 / TRPO VS PPO</div>
           <h2>TRPO 与 PPO：同一思路的两种实现</h2>
-          <table class="trpo-compare">
+          <div class="table-scroll" role="region" aria-label="可横向滚动的数据表格" tabindex="0">
+<table class="trpo-compare">
             <thead><tr><th>ASPECT</th><th>TRPO</th><th>PPO-CLIP</th></tr></thead>
             <tbody>
               <tr><td>Shared Goal</td><td colspan="2">Improve Policy while keeping each update conservative</td></tr>
@@ -258,6 +259,7 @@
               <tr><td>Practical Trade-off</td><td>More involved second-order computation</td><td>Simpler to implement and tune; clipping is not a hard KL guarantee</td></tr>
             </tbody>
           </table>
+</div>
           <div class="trpo-note"><strong>记忆路线：</strong>Policy Gradient → TRPO（显式 KL Trust Region）→ PPO（Clipped Surrogate Objective）。PPO 保留的是保守更新的设计动机，而不是 TRPO 的全部求解步骤与严格约束。</div>
         </section>
 
