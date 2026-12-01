@@ -867,7 +867,31 @@ const EN_TO_ZH = {
   "↑ up": "↑ 上",
   "→ right": "→ 右",
   "↓ down": "↓ 下",
-  "← left": "← 左"
+  "← left": "← 左",
+  "WALL": "墙体",
+  "GOAL": "目标",
+  "PIT": "陷阱",
+  "UP": "上",
+  "RIGHT": "右",
+  "DOWN": "下",
+  "LEFT": "左",
+  "Policy used during evaluation:": "评估时使用的策略动作：",
+  "Greedy action:": "贪心动作：",
+  "GridWorld Playground": "GridWorld 实验场",
+  "Compare Bellman backups with alternating Policy Evaluation and Improvement.": "比较 Bellman 备份与交替进行的策略评估、策略改进。",
+  "The two methods use different Bellman operators and different update schedules.": "两种方法使用不同的 Bellman 算子，更新安排也不同。",
+  "TRUNCATED POLICY ITERATION · m-STEP EVALUATION": "截断策略迭代 · m 步策略评估",
+  "Policy Evaluation": "策略评估",
+  "Greedy action": "贪心动作",
+  "Current Greedy Policy": "当前贪心策略",
+  "Bellman Optimality Backup": "Bellman 最优性备份",
+  "Policy Evaluation · converged": "策略评估 · 已收敛",
+  "Policy Evaluation · truncated": "策略评估 · 截断",
+  "EXPERIMENT CONTROLS": "实验参数",
+  "Adjust the Planning Setup": "调整规划参数",
+  "Choose the update rule and observe its effect on the value vector.": "选择更新规则，观察其对价值向量的影响。",
+  "Vector order: S1–S12 in row-major order, excluding WALL / terminal states. The vector shows the state-value transition produced by the current update.": "向量顺序：按行优先排列 S1–S12，排除墙体和终止状态。向量展示当前更新产生的状态价值变化。",
+  "INNER BELLMAN SWEEPS": "内层 Bellman 备份次数"
 
 };
 
