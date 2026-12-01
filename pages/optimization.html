@@ -70,7 +70,7 @@
           <p>先考虑一个最简单的估计问题。随机变量 $X$ 的期望为 $\mathbb E[X]$，现在依次观察样本 $x_1,x_2,\ldots,x_k$，希望用样本均值估计这个期望：</p>
           <div class="equation-card equation-primary">$$w_k=\frac{1}{k}\sum_{i=1}^{k}x_i$$</div>
           <p>如果每次都重新计算，就要把此前所有样本重新求和。但样本均值本身具有递推结构。把第 $k$ 个样本单独拿出来：</p>
-          <div class="equation-card">$$\begin{aligned}w_k&=\frac{1}{k}\left(\sum_{i=1}^{k-1}x_i+x_k\right)\\\\&=\frac{1}{k}\left((k-1)w_{k-1}+x_k\right)\\\\&=w_{k-1}+\frac{1}{k}(x_k-w_{k-1})\end{aligned}$$</div>
+          <div class="equation-card">$$\begin{aligned}w_k&=\frac{1}{k}\left(\sum_{i=1}^{k-1}x_i+x_k\right)\\&=\frac{1}{k}\left((k-1)w_{k-1}+x_k\right)\\&=w_{k-1}+\frac{1}{k}(x_k-w_{k-1})\end{aligned}$$</div>
           <p>于是，更新 $w_k$ 只需要上一时刻的估计 $w_{k-1}$ 和新样本 $x_k$，无需重新访问全部历史样本。把它改写成“当前估计减去误差”的形式：</p>
           <div class="equation-card equation-primary">$$w_k=w_{k-1}-\underbrace{\frac{1}{k}}_{\alpha_k}\left(w_{k-1}-x_k\right)$$</div>
           <div class="understanding-card">
@@ -102,7 +102,7 @@
           </ol>
           <h3>2.3 为什么更新方向可能正确？</h3>
           <p>对于一维、严格递增且根唯一的 $g(w)$，根两侧的函数符号能够提供方向信息。若 $w_k>w^\star$，则 $g(w_k)>0$，更新会减小 $w_k$；若 $w_k<w^\star$，则 $g(w_k)<0$，更新会增大 $w_k$。</p>
-          <div class="equation-card">$$\begin{cases}w_k>w^\star,\ g(w_k)>0 &\Rightarrow w_{k+1}\text{ 向左修正}\\\\w_k<w^\star,\ g(w_k)<0 &\Rightarrow w_{k+1}\text{ 向右修正}\end{cases}$$</div>
+          <div class="equation-card">$$\begin{cases}w_k>w^\star,\ g(w_k)>0 &\Rightarrow w_{k+1}\text{ 向左修正}\\w_k<w^\star,\ g(w_k)<0 &\Rightarrow w_{k+1}\text{ 向右修正}\end{cases}$$</div>
           <p>随机噪声会让每一步不一定都沿正确方向，但若噪声均值为零、步长设计恰当，长期行为仍可能收敛到根附近并最终收敛。</p>
         </section>
 
@@ -211,7 +211,7 @@
           <p>对 $w$ 求梯度：</p>
           <div class="equation-card">$$\nabla_wf(w,x)=w-x,\qquad\nabla_wJ(w)=w-\mathbb E[X]$$</div>
           <p>令梯度为零，可得最优解 $w^\star=\mathbb E[X]$。现在三种方法对应为：</p>
-          <div class="equation-card">$$\begin{aligned}\text{SGD:}\quad&w_{k+1}=w_k-\alpha_k(w_k-x_k)\\\\\text{BGD:}\quad&w_{k+1}=w_k-\alpha_k(w_k-\bar x)\\\\\text{Mini-batch:}\quad&w_{k+1}=w_k-\alpha_k(w_k-\bar x_{\mathcal B_k})\end{aligned}$$</div>
+          <div class="equation-card">$$\begin{aligned}\text{SGD:}\quad&w_{k+1}=w_k-\alpha_k(w_k-x_k)\\\text{BGD:}\quad&w_{k+1}=w_k-\alpha_k(w_k-\bar x)\\\text{Mini-batch:}\quad&w_{k+1}=w_k-\alpha_k(w_k-\bar x_{\mathcal B_k})\end{aligned}$$</div>
           <p>其中 $\bar x$ 是整个数据集的均值，$\bar x_{\mathcal B_k}$ 是当前小批次的均值。差异只在于用哪个样本均值近似 $\mathbb E[X]$。</p>
           <div class="equation-card equation-primary">$$\alpha_k=\frac{1}{k}\quad\Longrightarrow\quad w_k=w_{k-1}+\frac{1}{k}(x_k-w_{k-1})=\frac{1}{k}\sum_{i=1}^{k}x_i$$</div>
           <p>因此，在这个例子里，SGD 配合特殊步长 $\alpha_k=1/k$，恰好退化为在线样本均值递推。这把 P.47 的在线平均、P.48–51 的 Robbins–Monro，以及 P.53–57 的 SGD 联系到了一起。</p>
