@@ -283,11 +283,6 @@
           <div class="quiz-card"><div class="quiz-number">QUESTION 04</div><h3>PPO-Clip 是否保证 Probability Ratio 永远落在 [1−ε, 1+ε]？</h3><button class="answer-toggle" data-answer="policy-answer-4">Reveal answer <span>＋</span></button><div class="quiz-answer" id="policy-answer-4" hidden>不保证。Clip 作用于 surrogate objective，并通过 min 选择更保守的目标项；它不是把 Ratio 硬性投影回区间，也不等价于 TRPO 的 KL Constraint。</div></div>
         </section>
 
-        <section class="next-chapter">
-          <div><span>NEXT CHAPTER</span><h2>Soft Actor-Critic</h2><p>From constrained policy updates to maximum-entropy off-policy control.</p></div>
-          <a class="next-placeholder" href="./sac.html">Continue to SAC ↗</a>
-        </section>
-
         
 <nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
   <a class="chapter-switcher-link chapter-switcher-prev" href="./dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Deep Q-Network · 深度 Q 网络</strong></a>
