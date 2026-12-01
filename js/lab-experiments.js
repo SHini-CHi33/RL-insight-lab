@@ -222,9 +222,12 @@ function gridActionValue(r,c,action,base) {
 function bestGridAction(r,c,base) {
   let best=gridActions[0], bestValue=-Infinity;
   const values=gridActions.map((action)=>{
-    const value=gridActionValue(r,c,action,base);
+    const next=gridNext(r,c,action);
+    const reward=gridReward(next[0],next[1]);
+    const bootstrap=isTerminal(next[0],next[1])?0:base[gridIndex(next[0],next[1])];
+    const value=reward+read("gridGamma")*bootstrap;
     if(value>bestValue+1e-10){best=action;bestValue=value;}
-    return {action,value};
+    return {action,value,reward,bootstrap,next};
   });
   return {best,bestValue,values};
 }
@@ -353,7 +356,7 @@ function renderGridVector() {
       '<strong>Policy Improvement</strong><span>π′(S) = arg maxₐ Qπ(S,a) = '+greedy.best.arrow+'</span>');
     writeHTML("gridActionCalculations",greedy.values.map((item)=>{
       const active=item.action.key===greedy.best.key;
-      return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' '+item.action.key+'</span><strong>'+fmt(item.value,3)+'</strong></div>';
+      return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' '+item.action.key+' → ('+(item.next[0]+1)+','+(item.next[1]+1)+')</span><small>r='+fmt(item.reward,2)+' + '+fmt(read("gridGamma"),2)+'×'+fmt(item.bootstrap,2)+'</small><strong>'+fmt(item.value,3)+'</strong></div>';
     }).join(""));
   } else {
     const base=gridLastOperation==="vi"?before:gridValues;
@@ -363,7 +366,7 @@ function renderGridVector() {
       '<strong>Bellman Optimality Backup</strong><span>Vₖ₊₁(S) = maxₐ Q(S,a | Vₖ) = '+fmt(best,3)+'</span><small>Each action looks one step ahead and bootstraps from the input vector.</small>');
     writeHTML("gridActionCalculations",actionValues.values.map((item)=>{
       const active=item.action.key===actionValues.best.key;
-      return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' '+item.action.key+'</span><strong>'+fmt(item.value,3)+'</strong></div>';
+      return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' '+item.action.key+' → ('+(item.next[0]+1)+','+(item.next[1]+1)+')</span><small>r='+fmt(item.reward,2)+' + '+fmt(read("gridGamma"),2)+'×'+fmt(item.bootstrap,2)+'</small><strong>'+fmt(item.value,3)+'</strong></div>';
     }).join(""));
   }
 }
