@@ -2601,17 +2601,6 @@ body.dark .site-footer {
 
 
 /* SUPPORTING MATHEMATICS GROUP NOTE */
-.supporting-math-group {
-  margin: 13px 0 12px;
-  padding-top: 9px;
-  border-top: 1px dashed #e7dfd2;
-}
-.supporting-math-group .notes-group-heading {
-  margin-bottom: 3px;
-}
-body.dark .supporting-math-group {
-  border-color: #4b453b;
-}
 .notes-group-annotation {
   max-width: 850px;
   padding: 7px 0 5px 12px;
