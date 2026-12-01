@@ -440,6 +440,32 @@
   line-height: 1.65;
 }
 
+/* BELL​MAN PERSONAL INSIGHTS — MATCH THE NOTEBOOK CARD LANGUAGE */
+.insight-summary-card {
+  margin: 16px 0;
+}
+.insight-summary-card .understanding-takeaway {
+  padding: 10px 13px;
+  margin-top: 13px;
+  border: 1px solid #ead9b9;
+  border-radius: 6px;
+  background: #fffaf0;
+  color: #94612f;
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.8;
+}
+.understanding-source {
+  display: block;
+  margin-top: 11px;
+  color: #a49a89;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .65px;
+}
+
+
 /* FORMULA INTERPRETATION */
 
 .formula-interpretation {
@@ -1122,6 +1148,15 @@ body.dark .understanding-card p {
 body.dark .understanding-takeaway {
   border-color: #584a37;
   color: #dfae70;
+}
+
+body.dark .insight-summary-card .understanding-takeaway {
+  border-color: #62513a;
+  background: #302a22;
+  color: #dfb77e;
+}
+body.dark .understanding-source {
+  color: #aa9c88;
 }
 
 body.dark .formula-interpretation,
