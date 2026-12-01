@@ -1079,3 +1079,6 @@ body.dark .grid-policy-improve,body.dark .grid-action-value.is-best{border-color
 body.dark .grid-focus-heading select{border-color:#5b5549;background:#222726;color:#e5dfd4}
 @media(max-width:900px){.gridworld-lab-layout{grid-template-columns:minmax(0,1fr)}.gridworld-right-column{display:grid;grid-template-columns:1fr;}}
 @media(max-width:540px){.grid-vector-transform{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:3px}.grid-vector-column{padding:7px 5px}.grid-action-calculations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.grid-method-relation{padding:8px 9px;margin-top:7px;border:1px dashed #d9c7aa;border-radius:5px;color:#796e5c;font-size:8px;line-height:1.65}
+body.dark .grid-method-relation{border-color:#655944;color:#d2c5ac}
