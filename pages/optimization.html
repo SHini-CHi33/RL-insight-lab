@@ -21,7 +21,9 @@
 <p>$\alpha$ 是 Learning Rate。它控制每次参数更新的步长：过大可能越过低谷或发生震荡；过小则需要很多次迭代才能接近极小值。</p>
 <div class="trpo-note"><strong>几何直觉：</strong>梯度告诉我们局部哪边上升最快；负梯度给出局部下降方向。它并不保证一次更新就能找到全局最优点。</div></section>
 <section class="article-section" id="batch"><div class="section-index">03 / BGD · SGD · MINI-BATCH</div><h2>三种梯度估计方式</h2>
+<div class="table-scroll" role="region" aria-label="可横向滚动的数据表格" tabindex="0">
 <table class="trpo-compare"><thead><tr><th>METHOD</th><th>每次使用的数据</th><th>特点</th></tr></thead><tbody><tr><td>Batch GD</td><td>整个数据集</td><td>梯度稳定，但一次更新计算量大。</td></tr><tr><td>SGD</td><td>一个样本</td><td>更新频繁、噪声较大，可在线学习。</td></tr><tr><td>Mini-batch GD</td><td>一小批样本</td><td>在计算效率与梯度方差之间折中。</td></tr></tbody></table>
+</div>
 <div class="trpo-equation">$$g_{\mathcal B}(\theta)=\frac{1}{|\mathcal B|}\sum_{i\in\mathcal B}\nabla_\theta\ell_i(\theta),\qquad\theta\leftarrow\theta-\alpha g_{\mathcal B}(\theta)$$</div>
 <p>Mini-batch 的关键是：它并不改变优化目标，只是用一小批样本估计整个数据集的梯度。</p></section>
 <section class="article-section" id="stochastic"><div class="section-index">04 / STOCHASTIC APPROXIMATION</div><h2>Stochastic Approximation：为什么随机梯度也能工作？</h2>
