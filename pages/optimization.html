@@ -1,51 +1,278 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="description" content="Gradient Descent, BGD, SGD, Mini-batch and stochastic approximation."><meta name="theme-color" content="#fbf8f1"><title>Optimization Foundations | RL Insight Lab</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css"><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script></head>
-<body><div class="article-site"><header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
-<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Supporting Mathematics · Optimization Foundations</strong></div>
-<main class="article-layout"><aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a><a href="#gradient" class="toc-link">02. Gradient Descent</a><a href="#batch" class="toc-link">03. BGD · SGD · Mini-batch</a><a href="#stochastic" class="toc-link">04. Stochastic Approximation</a><a href="#rl-connection" class="toc-link">05. RL Connection</a><a href="#my-understanding" class="toc-link">06. My Understanding</a><a href="#self-check" class="toc-link">07. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Optimization Foundations</strong><small>P. 47–57</small></div></aside>
-<article class="article-content"><header class="article-hero"><div class="article-meta"><span class="article-category">SUPPORTING MATHEMATICS · P. 47–57</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Optimization <em>Foundations</em></h1><p class="article-subtitle">How do objective functions become parameter updates?</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 47–57</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
-<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
-  <a class="chapter-switcher-link chapter-switcher-prev" href="./monte-carlo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Monte Carlo Methods · 蒙特卡洛方法</strong></a>
-  <div class="chapter-switcher-index"><strong>05 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
-  <a class="chapter-switcher-link chapter-switcher-next" href="./td-learning.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Temporal-Difference Learning · 时序差分学习</strong></a>
-</nav>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Optimization Foundations — stochastic approximation, Robbins–Monro, gradient descent, BGD, SGD and mini-batch methods.">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>Optimization Foundations | RL Insight Lab</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/bellman.css">
+  <link rel="stylesheet" href="../css/enhancements.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script type="module" src="../js/bellman.js"></script>
+  <script type="module" src="../js/i18n.js"></script>
+</head>
+<body>
+  <div class="article-site">
+    <header class="site-header article-header">
+      <a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a>
+      <nav class="top-navigation">
+        <a class="top-nav-link" href="../index.html#home">Home</a>
+        <a class="top-nav-link active" href="../index.html#notes">Learning Notes</a>
+        <a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a>
+        <a class="top-nav-link" href="../index.html#about">About</a>
+      </nav>
+      <div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div>
+    </header>
+    <div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Optimization Foundations</strong></div>
+    <main class="article-layout">
+      <aside class="article-toc">
+        <div class="toc-heading">ON THIS PAGE</div>
+        <nav id="articleToc">
+          <a href="#online-average" class="toc-link">01. From Average to Online Update</a>
+          <a href="#rm" class="toc-link">02. Robbins–Monro Algorithm</a>
+          <a href="#rm-theorem" class="toc-link">03. Convergence Conditions</a>
+          <a href="#gd" class="toc-link">04. Gradient Descent</a>
+          <a href="#bgd" class="toc-link">05. Batch Gradient Descent</a>
+          <a href="#sgd" class="toc-link">06. Stochastic Gradient Descent</a>
+          <a href="#mini-batch" class="toc-link">07. Mini-batch and Gradient Noise</a>
+          <a href="#quadratic-example" class="toc-link">08. Quadratic Example</a>
+          <a href="#rl-connection" class="toc-link">09. Connection to RL</a>
+          <a href="#my-understanding" class="toc-link">10. My Understanding</a>
+          <a href="#self-check" class="toc-link">Self Check</a>
+        </nav>
+        <div class="toc-source"><span>ORIGINAL SOURCE</span><strong>Handwritten Notes</strong><small>PDF · Pages 47–57</small></div>
+      </aside>
+      <article class="article-content">
+        <header class="article-hero">
+          <div class="article-meta"><span class="article-category">SUPPORTING MATHEMATICS</span><span class="meta-divider">/</span><span>STOCHASTIC APPROXIMATION · OPTIMIZATION</span></div>
+          <h1>Optimization <em>Foundations</em></h1>
+          <p class="article-subtitle">从随机样本的递推平均，到随机梯度如何逼近真实梯度，并最终成为强化学习中参数更新的基础。</p>
+          <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 47–57</span><span>THEORY · ALGORITHM · CONVERGENCE</span></div>
+          <div class="article-accent-line"></div>
+        </header>
+        <nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+          <a class="chapter-switcher-link chapter-switcher-prev" href="./monte-carlo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Monte Carlo Methods · 蒙特卡洛方法</strong></a>
+          <div class="chapter-switcher-index"><strong>05 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+          <a class="chapter-switcher-link chapter-switcher-next" href="./td-learning.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Temporal-Difference Learning · 时序差分学习</strong></a>
+        </nav>
 
+        <section class="article-section" id="online-average">
+          <div class="section-index">01 / ONLINE AVERAGING · PDF P. 47</div>
+          <h2>从样本均值开始：能否不保存全部历史数据？</h2>
+          <p>先考虑一个最简单的估计问题。随机变量 $X$ 的期望为 $\mathbb E[X]$，现在依次观察样本 $x_1,x_2,\ldots,x_k$，希望用样本均值估计这个期望：</p>
+          <div class="equation-card equation-primary">$$w_k=\frac{1}{k}\sum_{i=1}^{k}x_i$$</div>
+          <p>如果每次都重新计算，就要把此前所有样本重新求和。但样本均值本身具有递推结构。把第 $k$ 个样本单独拿出来：</p>
+          <div class="equation-card">$$\begin{aligned}w_k&=\frac{1}{k}\left(\sum_{i=1}^{k-1}x_i+x_k\right)\\\\&=\frac{1}{k}\left((k-1)w_{k-1}+x_k\right)\\\\&=w_{k-1}+\frac{1}{k}(x_k-w_{k-1})\end{aligned}$$</div>
+          <p>于是，更新 $w_k$ 只需要上一时刻的估计 $w_{k-1}$ 和新样本 $x_k$，无需重新访问全部历史样本。把它改写成“当前估计减去误差”的形式：</p>
+          <div class="equation-card equation-primary">$$w_k=w_{k-1}-\underbrace{\frac{1}{k}}_{\alpha_k}\left(w_{k-1}-x_k\right)$$</div>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>KEY IDEA · RECURSIVE ESTIMATION</span></div>
+            <h3>新估计 = 旧估计 + 步长 ×（新样本 − 旧估计）。</h3>
+            <p>这已经具备随机近似算法的基本形态：每次只观察一个新样本，用一个逐渐缩小的步长修正当前估计。样本均值只是其中一个特殊例子。</p>
+            <div class="understanding-takeaway">在线递推并不是另一种统计目标；它是在不保存完整历史的情况下，逐步逼近同一个期望。</div>
+          </div>
+        </section>
 
-<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION</div><h2>为什么强化学习需要 Optimization？</h2>
-<p>当状态或动作空间变大时，我们通常不再直接枚举每个状态的 Value，而是定义一个带参数的函数。Optimization 的任务就是：给定一个目标函数，寻找能让目标变好的参数。</p>
-<div class="trpo-equation">$$J(\theta)=\frac{1}{N}\sum_{i=1}^{N}\ell_i(\theta)$$</div>
-<p>这里的 $\theta$ 可以是线性模型的权重，也可以是神经网络的全部参数。强化学习里的 Policy Gradient、Value Function Approximation 与 DQN 都离不开参数优化。</p></section>
-<section class="article-section" id="gradient"><div class="section-index">02 / GRADIENT DESCENT</div><h2>Gradient Descent：沿负梯度方向更新</h2>
-<p>对于可微目标函数 $J(\theta)$，梯度 $\nabla_\theta J$ 指向局部增长最快的方向。因此若要最小化目标，可沿负梯度更新：</p>
-<div class="trpo-equation">$$\theta_{k+1}=\theta_k-\alpha\nabla_\theta J(\theta_k)$$</div>
-<p>$\alpha$ 是 Learning Rate。它控制每次参数更新的步长：过大可能越过低谷或发生震荡；过小则需要很多次迭代才能接近极小值。</p>
-<div class="trpo-note"><strong>几何直觉：</strong>梯度告诉我们局部哪边上升最快；负梯度给出局部下降方向。它并不保证一次更新就能找到全局最优点。</div></section>
-<section class="article-section" id="batch"><div class="section-index">03 / BGD · SGD · MINI-BATCH</div><h2>三种梯度估计方式</h2>
-<div class="table-scroll" role="region" aria-label="可横向滚动的数据表格" tabindex="0">
-<table class="trpo-compare"><thead><tr><th>METHOD</th><th>每次使用的数据</th><th>特点</th></tr></thead><tbody><tr><td>Batch GD</td><td>整个数据集</td><td>梯度稳定，但一次更新计算量大。</td></tr><tr><td>SGD</td><td>一个样本</td><td>更新频繁、噪声较大，可在线学习。</td></tr><tr><td>Mini-batch GD</td><td>一小批样本</td><td>在计算效率与梯度方差之间折中。</td></tr></tbody></table>
-</div>
-<div class="trpo-equation">$$g_{\mathcal B}(\theta)=\frac{1}{|\mathcal B|}\sum_{i\in\mathcal B}\nabla_\theta\ell_i(\theta),\qquad\theta\leftarrow\theta-\alpha g_{\mathcal B}(\theta)$$</div>
-<p>Mini-batch 的关键是：它并不改变优化目标，只是用一小批样本估计整个数据集的梯度。</p></section>
-<section class="article-section" id="stochastic"><div class="section-index">04 / STOCHASTIC APPROXIMATION</div><h2>Stochastic Approximation：为什么随机梯度也能工作？</h2>
-<p>随机梯度可以看作真实梯度的带噪声估计：</p>
-<div class="trpo-equation">$$\hat g_k=\nabla J(\theta_k)+\varepsilon_k$$</div>
-<p>如果噪声在合适条件下均值为零，随机更新仍然能够在期望意义上指向下降方向。Robbins–Monro 型更新使用随迭代变化的步长：</p>
-<div class="trpo-equation">$$\theta_{k+1}=\theta_k-\alpha_k\hat g_k$$</div>
-<p>常见的理论条件会要求步长满足 $\sum_k\alpha_k=\infty$ 且 $\sum_k\alpha_k^2&lt;\infty$。直觉上，步长不能太快衰减到零，但平方和需要可控，以便逐渐降低噪声影响。</p></section>
-<section class="article-section" id="rl-connection"><div class="section-index">05 / RL CONNECTION</div><h2>它怎样连接后续算法？</h2>
-<ul><li>Policy Gradient：最小化负的策略目标，使用 Monte Carlo 或 Advantage 估计梯度。</li><li>Value Function：最小化预测 Value 与目标 Value 之间的误差。</li><li>DQN：使用 Mini-batch 从 Replay Buffer 采样，优化 TD Loss。</li><li>PPO：在 Mini-batch 上执行多轮梯度更新，但先通过 Probability Ratio 与 Clip Objective 控制策略改变量。</li></ul>
-<div class="trpo-note"><strong>需要区分：</strong>SGD 的随机性来自梯度数据采样；PPO 的 Clipping 是对策略优化目标的限制；Gradient Norm Clipping 则是对反向传播得到的梯度整体范数进行限制。三者不是一回事。</div></section>
-<section class="article-section" id="my-understanding"><div class="section-index">06 / MY UNDERSTANDING</div><h2>我的理解：优化器不等于学习目标</h2>
-<p>算法先决定“希望参数往哪里变好”，也就是定义目标函数与梯度估计方式；Optimizer 再决定如何利用这些梯度更新参数。比如 PPO 的 Clip Objective 属于算法目标设计，Adam 属于参数优化器。</p>
-<p>因此，不能只看到 Adam / SGD 就判断算法类型。真正决定方法差异的，往往是目标函数、数据分布、梯度估计与更新约束。</p></section>
-<section class="article-section" id="self-check"><div class="section-index">07 / SELF CHECK</div><h2>检验本节理解</h2>
-<div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Batch GD、SGD 与 Mini-batch GD 的核心区别是什么？</h3><button class="answer-toggle" data-answer="opt-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a1" hidden>每次更新用于估计梯度的数据量不同：整个数据集、单个样本、一小批样本。</div></div>
-<div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>为什么 Learning Rate 过大可能让优化不稳定？</h3><button class="answer-toggle" data-answer="opt-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a2" hidden>更新步长可能跨过低谷或在陡峭区域来回震荡，导致目标无法稳定下降。</div></div>
-<div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>PPO 的 Clipping 和 Gradient Clipping 有什么区别？</h3><button class="answer-toggle" data-answer="opt-a3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a3" hidden>PPO Clipping 作用于 Probability Ratio 对应的策略目标；Gradient Clipping 作用于反向传播的梯度范数。</div></div></section>
+        <section class="article-section" id="rm">
+          <div class="section-index">02 / ROBBINS–MONRO · PDF P. 48–49</div>
+          <h2>Robbins–Monro：把“求期望”推广为“求方程的根”</h2>
+          <h3>2.1 从样本均值推广到一般方程</h3>
+          <p>样本均值可以写成一个求根问题。若目标是求 $\mathbb E[X]$，令</p>
+          <div class="equation-card">$$g(w)=w-\mathbb E[X]$$</div>
+          <p>那么 $g(w)=0$ 的解就是 $w^\star=\mathbb E[X]$。但在更一般的问题里，$g(w)$ 可能包含一个无法直接计算的期望项。Robbins–Monro 的核心思路是：不直接计算 $g(w)$，而是在当前 $w_k$ 处取得一个随机观测 $\widehat g(w_k,\xi_k)$，使它在合适条件下满足</p>
+          <div class="equation-card equation-primary">$$\mathbb E[\widehat g(w_k,\xi_k)\mid\mathcal H_k]=g(w_k)$$</div>
+          <p>其中 $\mathcal H_k$ 表示截至第 $k$ 步之前已经掌握的信息，$\xi_k$ 是当前新得到的随机样本。随机估计可以拆成真实函数与噪声：</p>
+          <div class="equation-card">$$\widehat g(w_k,\xi_k)=g(w_k)+\eta_k,\qquad \mathbb E[\eta_k\mid\mathcal H_k]=0$$</div>
+          <h3>2.2 Robbins–Monro 更新式</h3>
+          <div class="equation-card equation-primary"><div class="equation-label">ROBBINS–MONRO STOCHASTIC APPROXIMATION</div>$$\boxed{w_{k+1}=w_k-\alpha_k\widehat g(w_k,\xi_k)}$$</div>
+          <p>这里 $w_k$ 是当前解的估计，$\alpha_k$ 是步长（step size），$\widehat g$ 是由样本得到的随机函数值。算法每轮只做四件事：</p>
+          <ol>
+            <li>在当前估计 $w_k$ 处取得一个新样本 $\xi_k$；</li>
+            <li>用样本构造 $\widehat g(w_k,\xi_k)$；</li>
+            <li>按 $w_{k+1}=w_k-\alpha_k\widehat g(w_k,\xi_k)$ 更新；</li>
+            <li>重复采样与更新，让 $w_k$ 逐步接近方程的根 $w^\star$。</li>
+          </ol>
+          <h3>2.3 为什么更新方向可能正确？</h3>
+          <p>对于一维、严格递增且根唯一的 $g(w)$，根两侧的函数符号能够提供方向信息。若 $w_k>w^\star$，则 $g(w_k)>0$，更新会减小 $w_k$；若 $w_k<w^\star$，则 $g(w_k)<0$，更新会增大 $w_k$。</p>
+          <div class="equation-card">$$\begin{cases}w_k>w^\star,\ g(w_k)>0 &\Rightarrow w_{k+1}\text{ 向左修正}\\\\w_k<w^\star,\ g(w_k)<0 &\Rightarrow w_{k+1}\text{ 向右修正}\end{cases}$$</div>
+          <p>随机噪声会让每一步不一定都沿正确方向，但若噪声均值为零、步长设计恰当，长期行为仍可能收敛到根附近并最终收敛。</p>
+        </section>
 
-<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
-  <a class="chapter-switcher-link chapter-switcher-prev" href="./monte-carlo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Monte Carlo Methods · 蒙特卡洛方法</strong></a>
-  <div class="chapter-switcher-index"><strong>05 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
-  <a class="chapter-switcher-link chapter-switcher-next" href="./td-learning.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Temporal-Difference Learning · 时序差分学习</strong></a>
-</nav>
-<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Optimization Foundations</strong><p>本章以个人手写强化学习笔记为主线，公式与章节结构按原始页码整理；补充解释用于连接定义、推导与算法实现。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer></article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
+        <section class="article-section" id="rm-theorem">
+          <div class="section-index">03 / CONVERGENCE CONDITIONS · PDF P. 50–51</div>
+          <h2>Robbins–Monro 收敛：步长为什么既不能太快变小，也不能一直很大？</h2>
+          <p>原始笔记 P.50–51 记录了 Robbins–Monro 的典型收敛条件。它不是说“只要写下这个更新式就一定收敛”，而是需要同时约束根附近的函数形状、步长序列以及随机噪声。</p>
+          <div class="derivation-note">
+            <strong>条件一：根附近的方向性（以一维情形为例）</strong>
+            <p>要求 $g(w)$ 朝着根的方向具有稳定的单调性，例如存在正常数 $C_1,C_2$，使得 $0&lt;C_1\leq g'(w)\leq C_2$。这保证根附近不会出现方向反复翻转的病态情况。</p>
+          </div>
+          <div class="equation-card equation-primary">$$\boxed{\sum_{k=1}^{\infty}\alpha_k=\infty,\qquad\sum_{k=1}^{\infty}\alpha_k^2&lt;\infty}$$</div>
+          <p>这两个条件看起来相反，却各有作用：</p>
+          <ul>
+            <li>$\sum_k\alpha_k=\infty$：总的累计更新量不能有限，否则步长衰减太快，算法可能还没走到根附近就停止了。</li>
+            <li>$\sum_k\alpha_k^2&lt;\infty$：平方步长总量有限，使随机噪声造成的长期累积影响能够受到控制。</li>
+          </ul>
+          <p>典型例子是 $\alpha_k=1/k$：它的级数发散，但平方级数收敛。相比之下，固定步长 $\alpha_k=\alpha$ 不满足平方可和条件，随机噪声可能让估计长期在目标附近波动，而不是严格收敛到一个点。</p>
+          <div class="derivation-note">
+            <strong>条件二：噪声具有合适的条件期望与方差</strong>
+            <p>笔记中用 $\mathcal H_k$ 表示历史信息，要求噪声在给定历史条件下均值为零，并且条件二阶矩受到控制。直观上，样本误差不能长期带有系统性偏差，也不能具有无限大的方差。</p>
+          </div>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>THEOREM · WHAT IT DOES NOT SAY</span></div>
+            <h3>Robbins–Monro 的收敛结论依赖假设，不是对任意随机更新的保证。</h3>
+            <p>在笔记列出的单调性、步长与噪声条件下，可以得到迭代以概率 1 收敛到满足 $g(w^\star)=0$ 的根。若目标非单调、噪声有偏、步长不合适或问题本身持续变化，就不能直接套用该结论。</p>
+          </div>
+        </section>
+
+        <section class="article-section" id="gd">
+          <div class="section-index">04 / GRADIENT DESCENT · PDF P. 52</div>
+          <h2>Gradient Descent：当求根问题来自目标函数的梯度</h2>
+          <p>现在考虑一个优化问题：给定目标函数 $J(w)$，希望找到使它最小的参数</p>
+          <div class="equation-card equation-primary">$$w^\star=\arg\min_w J(w)$$</div>
+          <p>对于可微函数，梯度 $\nabla_wJ(w)$ 指向局部增长最快的方向。因此，若希望降低目标函数，就沿负梯度方向更新：</p>
+          <div class="equation-card equation-primary"><div class="equation-label">GRADIENT DESCENT · GD</div>$$\boxed{w_{k+1}=w_k-\alpha_k\nabla_wJ(w_k)}$$</div>
+          <p>从一阶 Taylor 展开也能理解这一点：</p>
+          <div class="equation-card">$$J(w-\alpha\nabla J(w))\approx J(w)-\alpha\|\nabla J(w)\|_2^2$$</div>
+          <p>当 $\alpha$ 足够小且局部近似有效时，右侧比 $J(w)$ 更小。这里的关键是步长：过大可能跨过谷底、震荡甚至发散；过小则会让下降非常缓慢。</p>
+          <div class="article-question"><span>IMPORTANT DISTINCTION</span><strong>Gradient Descent 解的是 $\nabla J(w)=0$ 的驻点方程；驻点不一定是全局最小值，还需要结合凸性或其他条件判断。</strong></div>
+        </section>
+
+        <section class="article-section" id="bgd">
+          <div class="section-index">05 / BATCH GRADIENT DESCENT · PDF P. 53</div>
+          <h2>Batch Gradient Descent：每一步都使用整个数据集</h2>
+          <p>假设有 $N$ 个样本，单样本损失为 $f(w,x_i)$，总体经验风险定义为：</p>
+          <div class="equation-card equation-primary">$$J(w)=\frac{1}{N}\sum_{i=1}^{N}f(w,x_i)$$</div>
+          <p>对参数求梯度：</p>
+          <div class="equation-card">$$\nabla_wJ(w)=\frac{1}{N}\sum_{i=1}^{N}\nabla_wf(w,x_i)$$</div>
+          <p>Batch Gradient Descent（BGD）每次更新都计算整个数据集上的平均梯度：</p>
+          <div class="equation-card equation-primary">$$\boxed{w_{k+1}=w_k-\alpha_k\frac{1}{N}\sum_{i=1}^{N}\nabla_wf(w_k,x_i)}$$</div>
+          <p>优点是梯度对应完整经验目标，方向相对稳定；缺点是每一次参数更新都需要遍历全部 $N$ 个样本。当数据集很大时，单次更新成本可能很高，也不适合严格的在线学习场景。</p>
+        </section>
+
+        <section class="article-section" id="sgd">
+          <div class="section-index">06 / STOCHASTIC GRADIENT DESCENT · PDF P. 53–54</div>
+          <h2>SGD：用一个随机样本估计整个目标的梯度</h2>
+          <p>如果每一步只随机抽取一个样本 $x_{i_k}$，就可以用这个样本的梯度近似总体梯度：</p>
+          <div class="equation-card equation-primary">$$\boxed{w_{k+1}=w_k-\alpha_k\nabla_wf(w_k,x_{i_k})}$$</div>
+          <p>如果 $i_k$ 是从数据集中均匀随机抽取的，那么在给定当前 $w_k$ 时：</p>
+          <div class="equation-card">$$\mathbb E_{i_k}\left[\nabla_wf(w_k,x_{i_k})\mid w_k\right]=\frac{1}{N}\sum_{i=1}^{N}\nabla_wf(w_k,x_i)=\nabla_wJ(w_k)$$</div>
+          <p>因此，单个样本梯度本身不一定等于真实梯度，但它可以是一个无偏的随机估计。每一步计算成本低、更新频繁；代价是不同样本的梯度方向不完全一致，参数轨迹会出现抖动。</p>
+          <h3>SGD 为什么属于 Robbins–Monro 框架？</h3>
+          <p>把优化问题写成驻点求根问题：</p>
+          <div class="equation-card">$$g(w)=\nabla_wJ(w),\qquad g(w^\star)=0$$</div>
+          <p>再用单样本梯度构造它的随机估计：</p>
+          <div class="equation-card">$$\widehat g(w_k,x_{i_k})=\nabla_wf(w_k,x_{i_k})$$</div>
+          <p>代入 Robbins–Monro 更新式：</p>
+          <div class="equation-card equation-primary">$$w_{k+1}=w_k-\alpha_k\widehat g(w_k,x_{i_k})=w_k-\alpha_k\nabla_wf(w_k,x_{i_k})$$</div>
+          <p>这正是 SGD。换句话说，SGD 可以看作把 Robbins–Monro 随机近似应用到 $g(w)=\nabla J(w)$ 上。前者重点是随机求根框架，后者是这个框架在目标函数优化中的具体应用。</p>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>MY UNDERSTANDING · CONNECTION</span></div>
+            <h3>SGD 的核心不在于“梯度不准确”，而在于“用随机、无偏的梯度估计替代完整梯度”。</h3>
+            <p>在独立同分布采样和可交换微分与期望等适当条件下，样本梯度的期望等于总体梯度。随机性影响每一步的方向和方差，但不会自动引入梯度估计的系统性偏差。</p>
+          </div>
+        </section>
+
+        <section class="article-section" id="mini-batch">
+          <div class="section-index">07 / MINI-BATCH · PDF P. 55–56</div>
+          <h2>Mini-batch：在梯度方差和计算成本之间折中</h2>
+          <p>SGD 每次只使用一个样本，BGD 每次使用全部 $N$ 个样本。Mini-batch Gradient Descent 则抽取大小为 $m$ 的样本批次 $\mathcal B_k$：</p>
+          <div class="equation-card equation-primary">$$\boxed{w_{k+1}=w_k-\alpha_k\frac{1}{m}\sum_{i\in\mathcal B_k}\nabla_wf(w_k,x_i)}$$</div>
+          <table class="trpo-compare">
+            <thead><tr><th>方法</th><th>每次使用的数据</th><th>梯度特征</th><th>代价与特点</th></tr></thead>
+            <tbody>
+              <tr><td>SGD</td><td>$m=1$，一个样本</td><td>方差通常较大</td><td>单步便宜、更新频繁，轨迹更抖动</td></tr>
+              <tr><td>Mini-batch</td><td>$1&lt;m&lt;N$，一小批样本</td><td>平均后方差通常下降</td><td>并行效率较好，是深度学习常用设置</td></tr>
+              <tr><td>BGD</td><td>$m=N$，整个数据集</td><td>经验目标上的完整梯度</td><td>单次更新计算量大，方向更稳定</td></tr>
+            </tbody>
+          </table>
+          <p>若不同样本的梯度噪声近似独立、方差有限，批次平均的方差通常会随 $m$ 增大而下降（理想独立情形下与 $1/m$ 同阶）。但更大的 batch 也意味着每一步需要更多计算。</p>
+          <h3>随机梯度为什么会让轨迹抖动？</h3>
+          <p>令单样本梯度为 $\nabla f(w_k,x_k)$，真实梯度为 $\nabla J(w_k)$，则可以写成：</p>
+          <div class="equation-card">$$\nabla f(w_k,x_k)=\nabla J(w_k)+\varepsilon_k$$</div>
+          <p>$\varepsilon_k$ 是样本带来的梯度噪声。真实梯度描述总体下降方向，而样本梯度可能偏向不同方向；单步更新因此呈现抖动。随着 batch 增大，随机方向的平均通常更接近总体梯度方向。</p>
+          <div class="derivation-note"><strong>步长条件与实际训练：</strong><p>在经典随机近似收敛分析中，常研究 $\sum_k\alpha_k=\infty$、$\sum_k\alpha_k^2&lt;\infty$ 这类递减步长。深度学习实践却常使用固定或分段变化的学习率；这类训练设置不应被简单地说成满足了经典 Robbins–Monro 的渐近收敛条件。</p></div>
+        </section>
+
+        <section class="article-section" id="quadratic-example">
+          <div class="section-index">08 / WORKED EXAMPLE · PDF P. 57</div>
+          <h2>二次函数例子：SGD、BGD 与 Mini-batch 实际更新了什么？</h2>
+          <p>笔记最后用一个可计算的二次函数，把三种更新方式放到同一个目标下比较。设：</p>
+          <div class="equation-card equation-primary">$$f(w,x)=\frac{1}{2}\|w-x\|_2^2,\qquad J(w)=\mathbb E_X[f(w,X)]$$</div>
+          <p>对 $w$ 求梯度：</p>
+          <div class="equation-card">$$\nabla_wf(w,x)=w-x,\qquad\nabla_wJ(w)=w-\mathbb E[X]$$</div>
+          <p>令梯度为零，可得最优解 $w^\star=\mathbb E[X]$。现在三种方法对应为：</p>
+          <div class="equation-card">$$\begin{aligned}\text{SGD:}\quad&w_{k+1}=w_k-\alpha_k(w_k-x_k)\\\\\text{BGD:}\quad&w_{k+1}=w_k-\alpha_k(w_k-\bar x)\\\\\text{Mini-batch:}\quad&w_{k+1}=w_k-\alpha_k(w_k-\bar x_{\mathcal B_k})\end{aligned}$$</div>
+          <p>其中 $\bar x$ 是整个数据集的均值，$\bar x_{\mathcal B_k}$ 是当前小批次的均值。差异只在于用哪个样本均值近似 $\mathbb E[X]$。</p>
+          <div class="equation-card equation-primary">$$\alpha_k=\frac{1}{k}\quad\Longrightarrow\quad w_k=w_{k-1}+\frac{1}{k}(x_k-w_{k-1})=\frac{1}{k}\sum_{i=1}^{k}x_i$$</div>
+          <p>因此，在这个例子里，SGD 配合特殊步长 $\alpha_k=1/k$，恰好退化为在线样本均值递推。这把 P.47 的在线平均、P.48–51 的 Robbins–Monro，以及 P.53–57 的 SGD 联系到了一起。</p>
+        </section>
+
+        <section class="article-section" id="rl-connection">
+          <div class="section-index">09 / REINFORCEMENT LEARNING CONNECTION</div>
+          <h2>这套优化工具在强化学习中出现在哪里？</h2>
+          <ul>
+            <li><strong>Value Function Approximation：</strong>通过最小化预测 Value 与训练目标之间的误差，更新函数参数。</li>
+            <li><strong>DQN：</strong>从 Replay Buffer 采样 Mini-batch，构造 TD Target 并优化 TD Loss。</li>
+            <li><strong>Policy Gradient / PPO：</strong>在采样轨迹上估计策略目标的梯度，再用 SGD 或 Adam 等优化器更新参数。</li>
+            <li><strong>TD 与 Robbins–Monro：</strong>TD 可以把 Bellman 期望方程写成求根问题，再用一次 transition 构造随机估计；下一章会把这一步完整推出来。</li>
+          </ul>
+          <div class="article-question"><span>DO NOT CONFUSE</span><strong>GD / SGD 是参数更新方法；TD Target 是学习目标的构造；PPO Clip 是策略目标的限制；Gradient Norm Clipping 是梯度幅值控制。它们处在不同层次。</strong></div>
+        </section>
+
+        <section class="article-section" id="my-understanding">
+          <div class="section-index">10 / MY UNDERSTANDING</div>
+          <h2>我的理解：从随机近似到强化学习更新</h2>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>INSIGHT 01 · ROBBINS–MONRO</span></div>
+            <h3>Robbins–Monro 是一个随机求根框架，不是某一种具体优化器。</h3>
+            <p>它先定义期望方程 $g(w)=0$，再用样本构造随机函数估计。只要随机估计、步长和目标函数满足合适条件，就可以研究迭代序列的收敛性。</p>
+            <div class="understanding-takeaway">关键问题是：样本估计的条件期望是否等于真实的 $g(w)$？</div>
+          </div>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>INSIGHT 02 · SGD</span></div>
+            <h3>SGD 是 Robbins–Monro 在 $g(w)=\nabla J(w)$ 上的应用。</h3>
+            <p>单样本梯度作为完整梯度的随机估计，每一步不必精确，但在合适采样下可以保持无偏。Mini-batch 通过平均多个样本，调节计算量和梯度方差。</p>
+            <div class="understanding-takeaway">从 BGD 到 SGD，改变的是每一步如何估计梯度，不是原本要优化的目标函数。</div>
+          </div>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>INSIGHT 03 · TD PREVIEW</span></div>
+            <h3>TD 会把 Robbins–Monro 从参数优化进一步带到 Bellman 期望方程。</h3>
+            <p>SGD 中的根是 $\nabla J(w)=0$；TD 中的根则来自 Bellman 方程的残差。它们共享随机近似的更新结构，但被求解的数学对象不同。</p>
+            <div class="understanding-takeaway">同一个随机近似框架，可以用于不同的期望方程；要先看清楚当前究竟在求哪个根。</div>
+          </div>
+        </section>
+
+        <section class="article-section" id="self-check">
+          <div class="section-index">11 / SELF CHECK</div>
+          <h2>检验本节理解</h2>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>为什么样本均值可以写成 Robbins–Monro 更新？</h3><button class="answer-toggle" data-answer="opt-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a1" hidden>令 $g(w)=w-\mathbb E[X]$，随机估计为 $\hat g(w,x)=w-x$，并取 $\alpha_k=1/k$，就得到递推样本均值。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>Robbins–Monro 步长为什么要满足 $\sum\alpha_k=\infty$、$\sum\alpha_k^2&lt;\infty$？</h3><button class="answer-toggle" data-answer="opt-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a2" hidden>前者避免总更新量过早变成有限值，后者控制随机噪声长期累积的影响。这两个条件需要与函数形状和噪声条件一起使用。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>SGD 的单样本梯度为什么不一定等于真实梯度，却仍然有用？</h3><button class="answer-toggle" data-answer="opt-a3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a3" hidden>单个样本梯度是随机变量；在均匀或正确分布采样等条件下，它的条件期望等于总体梯度，因此可以作为无偏估计。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 04</div><h3>Mini-batch 的 batch size 增大后，主要改变什么？</h3><button class="answer-toggle" data-answer="opt-a4">Reveal answer <span>＋</span></button><div class="quiz-answer" id="opt-a4" hidden>通常会降低平均梯度估计的方差，但每一步计算成本也会增加；优化目标函数本身不因此改变。</div></div>
+        </section>
+
+        <nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+          <a class="chapter-switcher-link chapter-switcher-prev" href="./monte-carlo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Monte Carlo Methods · 蒙特卡洛方法</strong></a>
+          <div class="chapter-switcher-index"><strong>05 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+          <a class="chapter-switcher-link chapter-switcher-next" href="./td-learning.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Temporal-Difference Learning · 时序差分学习</strong></a>
+        </nav>
+        <footer class="article-source">
+          <span>ORIGINAL NOTEBOOK · PERSONAL EXPLANATION</span>
+          <strong>强化学习笔记.pdf · Pages 47–57</strong>
+          <p>本章沿用手写笔记的页码与推导次序：在线样本均值、Robbins–Monro 随机近似、收敛条件、GD、BGD、SGD、Mini-batch 与二次函数例子。补充内容用于把这些公式之间的关系讲清楚。</p>
+          <a href="../index.html#notes">← Back to Learning Notes</a>
+        </footer>
+      </article>
+    </main>
+    <footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer>
+  </div>
+</body>
+</html>
