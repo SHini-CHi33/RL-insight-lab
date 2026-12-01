@@ -81,7 +81,7 @@
           <p>观察到一次样本 $(S_t,R_{t+1},S_{t+1})$ 后，可以用它构造：</p>
           <div class="equation-card equation-primary">$$\widehat g_t=V_t(S_t)-\left[R_{t+1}+\gamma V_t(S_{t+1})\right]$$</div>
           <p>在固定当前估计 $V_t$、给定 $S_t=s$ 并按策略 $\pi$ 采样的条件下，这个样本残差的条件期望就是 $g_s(V_t)$。令 Robbins–Monro 更新作用在当前被访问状态上：</p>
-          <div class="equation-card equation-primary">$$\begin{aligned}V_{t+1}(S_t)&=V_t(S_t)-\alpha_t\widehat g_t\\\\&=V_t(S_t)+\alpha_t\left[R_{t+1}+\gamma V_t(S_{t+1})-V_t(S_t)\right]\end{aligned}$$</div>
+          <div class="equation-card equation-primary">$$\begin{aligned}V_{t+1}(S_t)&=V_t(S_t)-\alpha_t\widehat g_t\\&=V_t(S_t)+\alpha_t\left[R_{t+1}+\gamma V_t(S_{t+1})-V_t(S_t)\right]\end{aligned}$$</div>
           <div class="understanding-card">
             <div class="understanding-heading"><span class="understanding-star">✳</span><span>KEY DERIVATION · THE RM BRIDGE</span></div>
             <h3>TD 并不是凭空设计出一个新更新式；它是对 Bellman 期望方程做随机近似。</h3>
@@ -110,13 +110,13 @@
           <div class="equation-card">$$V_0(S_1)=V_0(S_2)=V_0(S_3)=0$$</div>
           <p>下面按笔记中依次列出的 Transition 更新。本文统一使用 $\delta=\text{Target}-\text{Current}$ 的符号，因此价值更新写成加上 $\alpha\delta$。</p>
           <h3>Step 1：$S_1\rightarrow S_2$，即时奖励为 0</h3>
-          <div class="equation-card">$$\begin{aligned}\text{Target}_1&=0+0.9V_0(S_2)=0\\\\\delta_1&=0-V_0(S_1)=0\\\\V_1(S_1)&=0+0.5\times0=0\end{aligned}$$</div>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_1&=0+0.9V_0(S_2)=0\\\delta_1&=0-V_0(S_1)=0\\V_1(S_1)&=0+0.5\times0=0\end{aligned}$$</div>
           <h3>Step 2：$S_2\rightarrow S_3$，即时奖励为 1</h3>
-          <div class="equation-card">$$\begin{aligned}\text{Target}_2&=1+0.9V_1(S_3)=1\\\\\delta_2&=1-V_1(S_2)=1\\\\V_2(S_2)&=0+0.5\times1=0.5\end{aligned}$$</div>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_2&=1+0.9V_1(S_3)=1\\\delta_2&=1-V_1(S_2)=1\\V_2(S_2)&=0+0.5\times1=0.5\end{aligned}$$</div>
           <h3>Step 3：$S_3\rightarrow S_1$，即时奖励为 1</h3>
-          <div class="equation-card">$$\begin{aligned}\text{Target}_3&=1+0.9V_2(S_1)=1\\\\\delta_3&=1-V_2(S_3)=1\\\\V_3(S_3)&=0+0.5\times1=0.5\end{aligned}$$</div>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_3&=1+0.9V_2(S_1)=1\\\delta_3&=1-V_2(S_3)=1\\V_3(S_3)&=0+0.5\times1=0.5\end{aligned}$$</div>
           <h3>Step 4：再次访问 $S_3$，这次转移到 $S_2$</h3>
-          <div class="equation-card">$$\begin{aligned}\text{Target}_4&=1+0.9V_3(S_2)=1.45\\\\\delta_4&=1.45-V_3(S_3)=0.95\\\\V_4(S_3)&=0.5+0.5\times0.95=0.975\end{aligned}$$</div>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_4&=1+0.9V_3(S_2)=1.45\\\delta_4&=1.45-V_3(S_3)=0.95\\V_4(S_3)&=0.5+0.5\times0.95=0.975\end{aligned}$$</div>
           <p>这几步最值得观察的是：同一个状态再次被访问时，会使用更新后的下一状态估计构造新 Target。因此 Target 会随当前价值函数变化，而不是预先固定成整条轨迹的最终 Return。</p>
           <div class="derivation-note"><strong>与原笔记的误差符号对照：</strong><p>手写页中使用 $\text{TD Error}=\text{Current}-\text{Target}$，因此写成 $V\leftarrow V-\alpha\cdot\text{TD Error}$。本文使用相反符号 $\delta=\text{Target}-\text{Current}$，所以写成 $V\leftarrow V+\alpha\delta$；两者完全等价。</p></div>
         </section>
@@ -127,7 +127,7 @@
           <p>固定状态 $s$ 和当前价值估计 $V$，TD Error 为：</p>
           <div class="equation-card">$$\delta_t=R_{t+1}+\gamma V(S_{t+1})-V(s)$$</div>
           <p>对给定 $S_t=s$ 取条件期望：</p>
-          <div class="equation-card equation-primary">$$\begin{aligned}\mathbb E_\pi[\delta_t\mid S_t=s]&=\mathbb E_\pi[R_{t+1}+\gamma V(S_{t+1})\mid s]-V(s)\\\\&=T^\pi V(s)-V(s)\end{aligned}$$</div>
+          <div class="equation-card equation-primary">$$\begin{aligned}\mathbb E_\pi[\delta_t\mid S_t=s]&=\mathbb E_\pi[R_{t+1}+\gamma V(S_{t+1})\mid s]-V(s)\\&=T^\pi V(s)-V(s)\end{aligned}$$</div>
           <p>其中 $T^\pi$ 是 Bellman Expectation Operator。因此，TD Error 的条件期望就是 Bellman Backup 与当前 Value 之间的差距，只是符号写成了“Backup − Current Estimate”。</p>
           <h3>固定点处，平均 TD Error 为零</h3>
           <p>若 $V=V^\pi$ 满足 Bellman Expectation Equation，则：</p>
@@ -184,7 +184,7 @@
           <p>名字 SARSA 就来自这五个连续元素。其一步 TD Target 是：</p>
           <div class="equation-card equation-primary">$$\text{Target}_t=R_{t+1}+\gamma Q_t(S_{t+1},A_{t+1})$$</div>
           <p>对应的 TD Error 与更新式：</p>
-          <div class="equation-card equation-primary">$$\begin{aligned}\delta_t&=R_{t+1}+\gamma Q_t(S_{t+1},A_{t+1})-Q_t(S_t,A_t)\\\\Q_{t+1}(S_t,A_t)&=Q_t(S_t,A_t)+\alpha_t\delta_t\end{aligned}$$</div>
+          <div class="equation-card equation-primary">$$\begin{aligned}\delta_t&=R_{t+1}+\gamma Q_t(S_{t+1},A_{t+1})-Q_t(S_t,A_t)\\Q_{t+1}(S_t,A_t)&=Q_t(S_t,A_t)+\alpha_t\delta_t\end{aligned}$$</div>
           <p>关键在于：$A_{t+1}$ 是行为策略实际采样出来的下一动作。SARSA 用它来构造 Target，因此它会评价“当前行为策略实际会采取的后续动作”。</p>
           <h3>把 SARSA 也写成 Robbins–Monro 形式</h3>
           <p>对固定的状态—动作对 $(s,a)$，SARSA 所对应的期望方程为：</p>
@@ -204,7 +204,7 @@
           <div class="equation-card">$$Q_{t+1}(S_t,A_t)=Q_t(S_t,A_t)+\alpha_t\left[\text{Target}_t-Q_t(S_t,A_t)\right]$$</div>
           <h3>一个 $\epsilon$-greedy 数值例子</h3>
           <p>假设下一状态有四个动作，其 Q 值分别为 Up=2、Right=4、Down=0、Left=1，Right 是唯一贪心动作，且 $\epsilon=0.2$。$\epsilon$-greedy 策略把 $0.8$ 的概率给贪心动作，把剩余 $0.2$ 均匀分配给四个动作，因此：</p>
-          <div class="equation-card">$$\begin{aligned}\mathbb E_\pi[Q(S',A')]&=0.8(4)+0.2\left(\frac{2+4+0+1}{4}\right)\\\\&=3.55\end{aligned}$$</div>
+          <div class="equation-card">$$\begin{aligned}\mathbb E_\pi[Q(S',A')]&=0.8(4)+0.2\left(\frac{2+4+0+1}{4}\right)\\&=3.55\end{aligned}$$</div>
           <p>若即时奖励 $r=1$、$\gamma=0.9$，Expected SARSA 的 Target 就是 $1+0.9\times3.55=4.195$。</p>
           <p>与 SARSA 相比，Expected SARSA 不再依赖某一个随机抽到的下一动作，所以消除了这部分动作采样噪声；环境奖励和下一状态仍然可能具有随机性。若其中的 $\pi$ 就是行为策略，它是 On-policy；若指定另一个目标策略，也可以构成 Off-policy 形式。</p>
         </section>
