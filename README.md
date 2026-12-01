@@ -16,7 +16,7 @@ RL Insight Lab is a personal learning and visualization project that turns a han
 
 ## What makes it different?
 
-- **Traceable learning structure:** concepts are organized around the page sequence of an approximately 150-page handwritten notebook, preserving the original learning progression and mathematical reasoning.
+- **Traceable learning structure:** concepts are organized around the page sequence of an 173-page handwritten notebook, preserving the original learning progression and mathematical reasoning.
 - **Independent algorithm chapters:** major methods are presented as standalone chapters. The DQN family, for example, separates DQN, Double DQN, Dueling DQN, NoisyNet, Prioritized Experience Replay, Categorical DQN, N-step Return, and Rainbow DQN.
 - **Interactive computation:** experiments expose parameters, intermediate calculations, algorithm updates, and the resulting state or objective changes.
 - **Math-first visualization:** Bellman operators, value-vector transformations, policy updates, probability ratios, and network architectures are rendered as equations and diagrams.
