@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Temporal-Difference Learning — reinforcement learning notes, mathematical derivations and personal insights.">
+  <meta name="description" content="Temporal-Difference Learning — Robbins–Monro, TD(0), SARSA, Expected SARSA, n-step SARSA and Q-Learning.">
   <meta name="theme-color" content="#fbf8f1">
   <title>Temporal-Difference Learning | RL Insight Lab</title>
   <link rel="stylesheet" href="../css/style.css">
@@ -26,7 +26,7 @@
       <nav class="top-navigation">
         <a class="top-nav-link" href="../index.html#home">Home</a>
         <a class="top-nav-link active" href="../index.html#notes">Learning Notes</a>
-        <a class="top-nav-link nav-lab-link" href="../index.html#lab"><span class="nav-lab-dot"></span>Interactive Lab</a>
+        <a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a>
         <a class="top-nav-link" href="../index.html#about">About</a>
       </nav>
       <div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div>
@@ -36,122 +36,285 @@
       <aside class="article-toc">
         <div class="toc-heading">ON THIS PAGE</div>
         <nav id="articleToc">
-          <a href="#motivation" class="toc-link">01. From MC to TD</a>
-          <a href="#update" class="toc-link">02. TD(0) Update Rule</a>
-          <a href="#example" class="toc-link">03. A Step-by-Step Example</a>
-          <a href="#bootstrap" class="toc-link">04. Why Bootstrapping Matters</a>
-          <a href="#stochastic-approximation" class="toc-link">05. Connection to Robbins–Monro</a>
+          <a href="#rm-bridge" class="toc-link">01. Robbins–Monro to TD</a>
+          <a href="#td-update" class="toc-link">02. TD(0) Update</a>
+          <a href="#example" class="toc-link">03. Step-by-Step Example</a>
+          <a href="#bellman-residual" class="toc-link">04. TD Error and Bellman Fixed Point</a>
+          <a href="#convergence" class="toc-link">05. Convergence and Step Sizes</a>
           <a href="#mc-td" class="toc-link">06. MC vs TD</a>
-          <a href="#convergence" class="toc-link">07. Convergence and Step Sizes</a>
+          <a href="#sarsa" class="toc-link">07. SARSA</a>
+          <a href="#expected-sarsa" class="toc-link">08. Expected SARSA</a>
+          <a href="#n-step-sarsa" class="toc-link">09. n-step SARSA</a>
+          <a href="#q-learning" class="toc-link">10. Q-Learning</a>
+          <a href="#policies" class="toc-link">11. Behavior vs Target Policy</a>
+          <a href="#comparison" class="toc-link">12. Algorithm Relationships</a>
+          <a href="#my-understanding" class="toc-link">13. My Understanding</a>
           <a href="#self-check" class="toc-link">Self Check</a>
         </nav>
-        <div class="toc-source"><span>ORIGINAL SOURCE</span><strong>Handwritten Notes</strong><small>PDF · Pages 58–68</small></div>
+        <div class="toc-source"><span>ORIGINAL SOURCE</span><strong>Handwritten Notes</strong><small>PDF · Pages 58–80</small></div>
       </aside>
+
       <article class="article-content">
         <header class="article-hero">
-          <div class="article-meta"><span class="article-category">PART III · MODEL-FREE LEARNING</span><span class="meta-divider">/</span><span>TD(0) · BOOTSTRAPPING · STOCHASTIC APPROXIMATION</span></div>
-          <h1>Temporal-Difference Learning</h1>
-          <p class="article-subtitle">把一步环境反馈与当前 Value Estimate 结合起来，不必等到整个 Episode 结束。</p>
-          <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 58–68</span><span>THEORY · MECHANISM · INSIGHT</span></div>
+          <div class="article-meta"><span class="article-category">PART IV · TEMPORAL-DIFFERENCE LEARNING</span><span class="meta-divider">/</span><span>ROBBINS–MONRO · BOOTSTRAPPING · TD CONTROL</span></div>
+          <h1>Temporal-Difference <em>Learning</em></h1>
+          <p class="article-subtitle">把 Robbins–Monro 随机近似用于 Bellman 期望方程，再从 TD(0) 推进到 SARSA、Expected SARSA 与 Q-Learning。</p>
+          <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 58–80</span><span>POLICY EVALUATION · CONTROL</span></div>
           <div class="article-accent-line"></div>
         </header>
-<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
-  <a class="chapter-switcher-link chapter-switcher-prev" href="./optimization.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Optimization Foundations · 优化基础</strong></a>
-  <div class="chapter-switcher-index"><strong>06 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
-  <a class="chapter-switcher-link chapter-switcher-next" href="./function-approximation.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Function Approximation · 函数近似</strong></a>
-</nav>
+        <nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+          <a class="chapter-switcher-link chapter-switcher-prev" href="./optimization.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Optimization Foundations · 优化基础</strong></a>
+          <div class="chapter-switcher-index"><strong>06 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+          <a class="chapter-switcher-link chapter-switcher-next" href="./function-approximation.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Function Approximation · 函数近似</strong></a>
+        </nav>
 
-        <section class="article-section" id="motivation">
-          <div class="section-index">01 / MOTIVATION</div>
-          <h2>TD Learning：用当前估计给未来提供一个可更新的 Target</h2>
-          
-      <p>Monte Carlo 需要等待完整 Episode 才得到 Return。Temporal-Difference（TD）则利用当前一步 Reward 和下一状态的 Value Estimate，立即构造更新目标：</p>
-      <div class="equation-card equation-primary">$$\text{TD Target}=R_{t+1}+\gamma V_t(S_{t+1})$$</div>
-      <p>它把真实采样到的即时 Reward 与模型当前对未来的估计结合起来。这里的 $V_t(S_{t+1})$ 是 Bootstrapping 项：我们用当前估计替代尚未观察到的全部未来 Return。</p>
+        <section class="article-section" id="rm-bridge">
+          <div class="section-index">01 / FROM STOCHASTIC APPROXIMATION TO TD · PDF P. 58–59</div>
+          <h2>TD 的起点：把 Bellman 方程写成 Robbins–Monro 求根问题</h2>
+          <p>上一节中，Robbins–Monro 的一般目标是求解一个期望方程 $g(w)=0$。关键操作是：真实期望无法直接计算时，用当前采样得到的随机量构造 $\widehat g$，再按随机近似规则更新参数。</p>
+          <p>现在考虑固定策略 $\pi$ 下的 Policy Evaluation。Bellman Expectation Equation 为：</p>
+          <div class="equation-card equation-primary">$$V^\pi(s)=\mathbb E_\pi\left[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s\right]$$</div>
+          <p>把等式右侧移到左边，可以定义针对状态 $s$ 的 Bellman 残差函数：</p>
+          <div class="equation-card">$$g_s(V)=V(s)-\mathbb E_\pi\left[R_{t+1}+\gamma V(S_{t+1})\mid S_t=s\right]$$</div>
+          <p>求解 $g_s(V)=0$，就是寻找满足 Bellman Expectation Equation 的价值函数。问题在于，期望项需要对环境奖励和下一状态分布求平均；在 Model-Free Learning 中，这些分布通常未知，手上只有实际采样到的 Transition。</p>
+          <h3>用一次 Transition 构造随机估计</h3>
+          <p>观察到一次样本 $(S_t,R_{t+1},S_{t+1})$ 后，可以用它构造：</p>
+          <div class="equation-card equation-primary">$$\widehat g_t=V_t(S_t)-\left[R_{t+1}+\gamma V_t(S_{t+1})\right]$$</div>
+          <p>在固定当前估计 $V_t$、给定 $S_t=s$ 并按策略 $\pi$ 采样的条件下，这个样本残差的条件期望就是 $g_s(V_t)$。令 Robbins–Monro 更新作用在当前被访问状态上：</p>
+          <div class="equation-card equation-primary">$$\begin{aligned}V_{t+1}(S_t)&=V_t(S_t)-\alpha_t\widehat g_t\\\\&=V_t(S_t)+\alpha_t\left[R_{t+1}+\gamma V_t(S_{t+1})-V_t(S_t)\right]\end{aligned}$$</div>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>KEY DERIVATION · THE RM BRIDGE</span></div>
+            <h3>TD 并不是凭空设计出一个新更新式；它是对 Bellman 期望方程做随机近似。</h3>
+            <p>上一节的 SGD 把 $g(w)$ 设为 $\nabla J(w)$；这里则把 $g_s(V)$ 设为 Bellman 残差。两者共享 Robbins–Monro 的“根 + 随机估计 + 步长更新”结构，但被求解的方程不同。</p>
+            <div class="understanding-takeaway">RM 提供更新框架；Bellman 方程定义 TD 想要逼近的固定点。</div>
+          </div>
         </section>
 
-        <section class="article-section" id="update">
-          <div class="section-index">02 / TD(0) UPDATE</div>
-          <h2>TD(0)：沿着 TD Error 修正当前 Value</h2>
-          
-      <p>先定义 TD Error（这里采用“Target − Current Estimate”的符号约定）：</p>
-      <div class="equation-card equation-primary">$$\delta_t=R_{t+1}+\gamma V_t(S_{t+1})-V_t(S_t)$$</div>
-      <p>随后只更新当前访问到的 State：</p>
-      <div class="equation-card">$$V_{t+1}(S_t)=V_t(S_t)+\alpha\delta_t$$</div>
-      <p>未访问的其他 State 在这一步保持不变。若有教材把 TD Error 定义成 $V_t(S_t)-\text{Target}$，更新式就要相应改成减去该误差；不要把符号约定和更新方向混用。</p>
+        <section class="article-section" id="td-update">
+          <div class="section-index">02 / TD(0) UPDATE · PDF P. 59</div>
+          <h2>TD(0)：Target、Error 与 Value Update</h2>
+          <p>为了写得更清楚，先定义一步 TD Target：</p>
+          <div class="equation-card equation-primary">$$\boxed{\text{TD Target}_t=R_{t+1}+\gamma V_t(S_{t+1})}$$</div>
+          <p>再用 Target 减去当前估计，定义本页采用的 TD Error 符号：</p>
+          <div class="equation-card equation-primary">$$\boxed{\delta_t=R_{t+1}+\gamma V_t(S_{t+1})-V_t(S_t)}$$</div>
+          <p>于是 TD(0) 的更新式为：</p>
+          <div class="equation-card equation-primary">$$\boxed{V_{t+1}(S_t)=V_t(S_t)+\alpha_t\delta_t}$$</div>
+          <p>这里的 “0” 指使用一步 Reward 和一步 Bootstrap，而不是使用完整 Episode Return。一次更新只修改当前访问到的 $S_t$ 对应的 Value，其余状态在这一步保持不变。若 $S_{t+1}$ 是 Terminal State，通常约定其后续价值为 $0$。</p>
+          <div class="derivation-note"><strong>符号约定必须一致。</strong><p>有些教材把 TD Error 定义为“Current Estimate − Target”，这时更新式要减去该误差。本文始终使用 $\delta_t=\text{Target}-V_t(S_t)$，因此更新方向是 $+\alpha_t\delta_t$。</p></div>
         </section>
 
         <section class="article-section" id="example">
-          <div class="section-index">03 / NUMERICAL EXAMPLE</div>
-          <h2>按一条轨迹逐步更新，而不是等到 Episode 结束</h2>
-          
-      <p>假设 $\gamma=0.9$、学习率 $\alpha=0.5$，初始估计 $V(S_1)=V(S_2)=V(S_3)=0$。采样到：</p>
-      <div class="equation-card">$$S_1\xrightarrow{r=0}S_2\xrightarrow{r=1}S_3\xrightarrow{r=1}\text{Terminal}$$</div>
-      <p>第一步：</p><div class="equation-card">$$\delta_0=0+0.9\times0-0=0,\quad V(S_1)\leftarrow0$$</div>
-      <p>第二步：</p><div class="equation-card">$$\delta_1=1+0.9\times0-0=1,\quad V(S_2)\leftarrow0.5$$</div>
-      <p>第三步（Terminal 的后续 Value 取 0）：</p><div class="equation-card">$$\delta_2=1+0-0=1,\quad V(S_3)\leftarrow0.5$$</div>
-      <p>可以看到，TD 每得到一个 transition 就能更新，不必先把整条 Episode 的 Return 全部算出来。</p>
+          <div class="section-index">03 / STEP-BY-STEP EXAMPLE · PDF P. 60–61</div>
+          <h2>按一条采样轨迹逐步更新 Value</h2>
+          <p>设 $\gamma=0.9$、$\alpha=0.5$，并初始化：</p>
+          <div class="equation-card">$$V_0(S_1)=V_0(S_2)=V_0(S_3)=0$$</div>
+          <p>假设依次观察到下面这条轨迹：</p>
+          <div class="equation-card equation-primary">$$S_1\xrightarrow{r=0}S_2\xrightarrow{r=1}S_3\xrightarrow{r=1}\text{Terminal}$$</div>
+          <h3>Step 1：从 $S_1$ 到 $S_2$</h3>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_0&=0+0.9V_0(S_2)=0\\\\\delta_0&=0-V_0(S_1)=0\\\\V_1(S_1)&=0+0.5\times0=0\end{aligned}$$</div>
+          <h3>Step 2：从 $S_2$ 到 $S_3$</h3>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_1&=1+0.9V_0(S_3)=1\\\\\delta_1&=1-V_0(S_2)=1\\\\V_1(S_2)&=0+0.5\times1=0.5\end{aligned}$$</div>
+          <h3>Step 3：从 $S_3$ 进入 Terminal</h3>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_2&=1+\gamma V(\text{Terminal})=1\\\\\delta_2&=1-V_0(S_3)=1\\\\V_1(S_3)&=0+0.5\times1=0.5\end{aligned}$$</div>
+          <p>这条轨迹结束后，三个状态的估计分别为 $V(S_1)=0$、$V(S_2)=0.5$、$V(S_3)=0.5$。重点不是数值本身，而是：每得到一个 Transition，当前状态就能立刻更新，不必等整条 Episode 结束。</p>
         </section>
 
-        <section class="article-section" id="bootstrap">
-          <div class="section-index">04 / BOOTSTRAPPING</div>
-          <h2>Bootstrapping：更及时，但 Target 含有估计误差</h2>
-          
-      <p>TD Target 中的 $V_t(S_{t+1})$ 并不是真实未来 Return，而是当前学习器的估计。这意味着 TD Target 通常带有 Bias，但因为它只依赖一步采样，方差通常低于使用完整随机 Return 的 MC。</p>
-      <div class="equation-card">$$\underbrace{R_{t+1}+\gamma V_t(S_{t+1})}_{\text{TD Target: bootstrap}}\qquad\text{vs.}\qquad\underbrace{G_t}_{\text{MC Target: full return}}$$</div>
-      <p>因此，常见对比是：MC 不 Bootstrapping，Target 直接来自实际回报，但方差较高；TD 有 Bootstrapping，Target 依赖当前估计，可能有偏，但更新更及时且常有较低方差。</p>
-        </section>
-
-        <section class="article-section" id="stochastic-approximation">
-          <div class="section-index">05 / STOCHASTIC APPROXIMATION</div>
-          <h2>TD 为什么与 Robbins–Monro Stochastic Approximation 有关？</h2>
-          
-      <p>我在第 58 页重新从 Stochastic Approximation 出发推导 TD。目标是求解一个期望方程 $g(w)=0$，但实际无法直接计算期望时，就用样本构造带噪声的估计：</p>
-      <div class="equation-card">$$w_{k+1}=w_k-\alpha_k\widehat g(w_k,\xi_k)$$</div>
-      <p>在 TD 中，当前状态的 Value 估计可视作需要逼近的量，样本 transition 提供随机 Target。更新式中的随机误差不是实现 Bug，而是采样估计的一部分。</p>
-      <p>典型 Robbins–Monro 条件会要求步长满足 $\sum_k\alpha_k=\infty$、$\sum_k\alpha_k^2<\infty$，并对噪声与函数条件作额外假设。实际深度 RL 使用固定学习率、函数近似与非平稳数据时，不能直接把经典收敛定理照搬过来。</p>
-        </section>
-
-        <section class="article-section" id="mc-td">
-          <div class="section-index">06 / MC VS TD</div>
-          <h2>MC 与 TD：一个等完整 Return，一个用一步 Bootstrap</h2>
-          
-      <div class="table-scroll" role="region" aria-label="可横向滚动的数据表格" tabindex="0">
-<table class="trpo-compare"><thead><tr><th>DIMENSION</th><th>Monte Carlo</th><th>TD(0)</th></tr></thead><tbody>
-      <tr><td>Target</td><td>Complete sampled Return $G_t$</td><td>$R_{t+1}+\gamma V(S_{t+1})$</td></tr>
-      <tr><td>Update time</td><td>Usually after Episode ends</td><td>After each transition</td></tr>
-      <tr><td>Bootstrapping</td><td>No</td><td>Yes</td></tr>
-      <tr><td>Typical bias / variance</td><td>Unbiased sample target, often high variance</td><td>Biased bootstrap target, often lower variance</td></tr>
-      <tr><td>Continuing tasks</td><td>Needs truncation or other handling</td><td>Can update continuously</td></tr>
-      </tbody></table>
-</div>
-      <p>没有哪一种 Target 在所有场景下都更好。MC 适合完整 Episode 数据可用且我希望避免 Bootstrap Bias 的情况；TD 则适合持续交互、需要在线更新的场景。</p>
+        <section class="article-section" id="bellman-residual">
+          <div class="section-index">04 / TD ERROR & BELLMAN FIXED POINT · PDF P. 62–64</div>
+          <h2>TD Error 的期望为什么会指向 Bellman 方程？</h2>
+          <p>固定状态 $s$ 和当前价值估计 $V$，TD Error 为：</p>
+          <div class="equation-card">$$\delta_t=R_{t+1}+\gamma V(S_{t+1})-V(s)$$</div>
+          <p>对给定 $S_t=s$ 取条件期望：</p>
+          <div class="equation-card equation-primary">$$\begin{aligned}\mathbb E_\pi[\delta_t\mid S_t=s]&=\mathbb E_\pi[R_{t+1}+\gamma V(S_{t+1})\mid s]-V(s)\\\\&=T^\pi V(s)-V(s)\end{aligned}$$</div>
+          <p>其中 $T^\pi$ 是 Bellman Expectation Operator。因此，TD Error 的条件期望就是 Bellman Backup 与当前 Value 之间的差距，只是符号写成了“Backup − Current Estimate”。</p>
+          <h3>固定点处，平均 TD Error 为零</h3>
+          <p>若 $V=V^\pi$ 满足 Bellman Expectation Equation，则：</p>
+          <div class="equation-card equation-primary">$$T^\pi V^\pi(s)-V^\pi(s)=0$$</div>
+          <p>也就是说，固定点处每个状态的条件期望 TD Error 为零。但这并不意味着每一次采样的 TD Error 都等于零：环境转移和奖励可能是随机的，单次样本仍然会有正负波动。</p>
+          <div class="article-question"><span>IMPORTANT</span><strong>“期望 TD Error 为零”不等于“每一步 TD Error 为零”。前者描述固定点的平均性质，后者通常只会在确定性且完全拟合等特殊情形下出现。</strong></div>
         </section>
 
         <section class="article-section" id="convergence">
-          <div class="section-index">07 / CONVERGENCE</div>
-          <h2>TD 收敛不是只由 α 一个参数决定</h2>
-          
-      <p>在表格型 Policy Evaluation、固定策略、足够访问覆盖以及适当步长条件下，TD(0) 有经典收敛结果。但若状态访问频率差异大，通常需要按 State 或 State-Action Pair 设计学习率序列，而不能仅凭一次轨迹就判断所有状态都收敛。</p>
-      <div class="derivation-note"><strong>实践中需要分清三件事：</strong><p>学习率决定单次更新幅度；访问频率决定某个状态能获得多少次更新；Bootstrap Target 的质量又取决于下一状态的估计是否可靠。</p></div>
+          <div class="section-index">05 / CONVERGENCE & STEP SIZES · PDF P. 64–67</div>
+          <h2>TD 收敛：RM 条件如何落实到每个状态？</h2>
+          <p>TD(0) 的每个状态并不是在每一个时间步都会被访问，因此步长需要结合访问状态来理解。对某个状态 $s$，记它第 $k$ 次被访问时使用的步长为 $\alpha_k(s)$。经典表格型 TD Policy Evaluation 的收敛分析通常需要：</p>
+          <div class="equation-card equation-primary">$$\sum_{k=1}^{\infty}\alpha_k(s)=\infty,\qquad\sum_{k=1}^{\infty}\alpha_k^2(s)&lt;\infty$$</div>
+          <p>并且需要固定策略、有限状态空间、适当的状态访问覆盖、受控奖励与其他标准条件。这里的两个步长条件正是上一章 Robbins–Monro 随机近似中出现的条件。</p>
+          <h3>为什么要保证每个状态被反复访问？</h3>
+          <p>TD 的更新只会直接修改当前访问的状态。若某个状态只访问一次甚至永远不访问，它就没有足够的样本来修正自己的估计。于是，收敛讨论不仅依赖 $\alpha$，还依赖数据分布与访问频率。</p>
+          <h3>使用访问计数构造递减步长</h3>
+          <p>一种直观方案是令某状态第 $k$ 次访问时：</p>
+          <div class="equation-card">$$\alpha_k(s)=\frac{1}{k}$$</div>
+          <p>这样每一次更新幅度都会变小，但累计步长仍然发散、平方步长和仍然收敛。它与样本均值的递推平均有相似结构。实际深度强化学习经常使用固定学习率或 Adam 等优化器，因此不能不加区分地套用表格型 TD 的经典收敛结论。</p>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>CONVERGENCE CHECKLIST</span></div>
+            <h3>判断 TD 是否有收敛保证，不能只问学习率是多少。</h3>
+            <p>还要检查策略是否固定、状态是否持续访问、奖励是否受控、是不是表格型更新，以及 Bootstrap 估计所处的函数空间和算子是否满足相应条件。</p>
+          </div>
         </section>
+
+        <section class="article-section" id="mc-td">
+          <div class="section-index">06 / MONTE CARLO VS TD · PDF P. 68</div>
+          <h2>MC 与 TD：完整 Return 和一步 Bootstrap 的权衡</h2>
+          <div class="table-scroll" role="region" aria-label="MC 与 TD 对比表" tabindex="0">
+            <table class="trpo-compare">
+              <thead><tr><th>比较维度</th><th>Monte Carlo</th><th>TD(0)</th></tr></thead>
+              <tbody>
+                <tr><td>Target</td><td>完整采样 Return $G_t$</td><td>$R_{t+1}+\gamma V(S_{t+1})$</td></tr>
+                <tr><td>更新时间</td><td>通常需要 Episode 结束</td><td>每次 Transition 后即可更新</td></tr>
+                <tr><td>Bootstrapping</td><td>不使用</td><td>使用下一状态当前估计</td></tr>
+                <tr><td>Target 偏差与方差</td><td>完整 Return 是无偏样本目标，但方差常较高</td><td>Bootstrap Target 可能有偏，但方差通常较低</td></tr>
+                <tr><td>Continuing Task</td><td>完整 Episode Return 不一定可直接获得</td><td>可以持续进行一步更新</td></tr>
+                <tr><td>核心依赖</td><td>实际采样到的未来奖励序列</td><td>一步奖励与当前 Value Estimate</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>这不是“MC 一定比 TD 准确”或“TD 一定比 MC 高效”的简单排序。MC 避免了 Bootstrap Bias，但完整轨迹中的随机性会带来高方差；TD 通过现有 Value Estimate 提前更新，牺牲了 Target 的无偏性，换取更及时的学习与较低方差。</p>
+        </section>
+
+        <section class="article-section" id="sarsa">
+          <div class="section-index">07 / SARSA · PDF P. 69–71</div>
+          <h2>SARSA：把 TD 从 State Value 推广到 Action Value</h2>
+          <p>前面的 TD(0) 主要讨论 State Value $V^\pi(s)$。在 Control 问题中，需要比较同一状态下不同动作的好坏，因此改为学习 Action Value：</p>
+          <div class="equation-card equation-primary">$$Q^\pi(s,a)=\mathbb E_\pi[G_t\mid S_t=s,A_t=a]$$</div>
+          <p>SARSA 使用实际经历到的五元组：</p>
+          <div class="equation-card">$$S_t,\ A_t,\ R_{t+1},\ S_{t+1},\ A_{t+1}$$</div>
+          <p>名字 SARSA 就来自这五个连续元素。其一步 TD Target 是：</p>
+          <div class="equation-card equation-primary">$$\text{Target}_t=R_{t+1}+\gamma Q_t(S_{t+1},A_{t+1})$$</div>
+          <p>对应的 TD Error 与更新式：</p>
+          <div class="equation-card equation-primary">$$\begin{aligned}\delta_t&=R_{t+1}+\gamma Q_t(S_{t+1},A_{t+1})-Q_t(S_t,A_t)\\\\Q_{t+1}(S_t,A_t)&=Q_t(S_t,A_t)+\alpha_t\delta_t\end{aligned}$$</div>
+          <p>关键在于：$A_{t+1}$ 是行为策略实际采样出来的下一动作。SARSA 用它来构造 Target，因此它会评价“当前行为策略实际会采取的后续动作”。</p>
+          <h3>SARSA 与 On-policy</h3>
+          <p>在标准 SARSA 中，生成数据的 Behavior Policy 与被评价、改进的 Target Policy 是同一个策略。若行为策略是 $\epsilon$-greedy，那么即使当前存在贪心动作，也会保留一定概率探索其他动作；SARSA 的更新会把这种探索行为本身考虑进 Target。</p>
+          <div class="derivation-note"><strong>Policy Evaluation 与 Policy Improvement 交替进行。</strong><p>先用当前策略采样并更新 $Q$，再依据 $Q$ 做 $\epsilon$-greedy 改进；新的策略又影响下一批实际采样的动作。这是 Generalized Policy Iteration（GPI）在 Model-Free Control 中的一种体现。</p></div>
+        </section>
+
+        <section class="article-section" id="expected-sarsa">
+          <div class="section-index">08 / EXPECTED SARSA · PDF P. 72–73</div>
+          <h2>Expected SARSA：不抽取一个下一动作，而是对动作分布求期望</h2>
+          <p>SARSA 的 TD Target 使用一个实际采样到的 $A_{t+1}$。Expected SARSA 则利用下一状态动作分布 $\pi(a'\mid s')$，对所有可能动作的 Q 值求期望：</p>
+          <div class="equation-card equation-primary">$$\boxed{\text{Target}_t=R_{t+1}+\gamma\sum_{a'}\pi(a'\mid S_{t+1})Q_t(S_{t+1},a')}$$</div>
+          <p>对应更新式：</p>
+          <div class="equation-card">$$Q_{t+1}(S_t,A_t)=Q_t(S_t,A_t)+\alpha_t\left[\text{Target}_t-Q_t(S_t,A_t)\right]$$</div>
+          <h3>一个 $\epsilon$-greedy 数值例子</h3>
+          <p>假设下一状态有四个动作，其 Q 值分别为 Up=2、Right=4、Down=0、Left=1，Right 是唯一贪心动作，且 $\epsilon=0.2$。$\epsilon$-greedy 策略把 $0.8$ 的概率给贪心动作，把剩余 $0.2$ 均匀分配给四个动作，因此：</p>
+          <div class="equation-card">$$\begin{aligned}\mathbb E_\pi[Q(S',A')]&=0.8(4)+0.2\left(\frac{2+4+0+1}{4}\right)\\\\&=3.55\end{aligned}$$</div>
+          <p>若即时奖励 $r=1$、$\gamma=0.9$，Expected SARSA 的 Target 就是 $1+0.9\times3.55=4.195$。</p>
+          <p>与 SARSA 相比，Expected SARSA 不再依赖某一个随机抽到的下一动作，所以消除了这部分动作采样噪声；环境奖励和下一状态仍然可能具有随机性。若其中的 $\pi$ 就是行为策略，它是 On-policy；若指定另一个目标策略，也可以构成 Off-policy 形式。</p>
+        </section>
+
+        <section class="article-section" id="n-step-sarsa">
+          <div class="section-index">09 / n-STEP SARSA · PDF P. 74, 79–80</div>
+          <h2>n-step SARSA：把一步 Bootstrap 与多步真实奖励结合</h2>
+          <p>TD(0) 只往前看一步：一个奖励加上下一状态价值估计。n-step SARSA 则向前累计 $n$ 步实际奖励，再用第 $n$ 步之后的 Action Value Bootstrap：</p>
+          <div class="equation-card equation-primary">$$G_t^{(n)}=R_{t+1}+\gamma R_{t+2}+\cdots+\gamma^{n-1}R_{t+n}+\gamma^nQ(S_{t+n},A_{t+n})$$</div>
+          <p>用它构造更新目标：</p>
+          <div class="equation-card">$$Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\left[G_t^{(n)}-Q(S_t,A_t)\right]$$</div>
+          <ul>
+            <li>$n=1$：退化为一步 SARSA，几乎立即 Bootstrap。</li>
+            <li>$n$ 增大：使用更多真实采样奖励，Bootstrap 的位置向后移动。</li>
+            <li>若 $n$ 一直延伸到 Episode 结束：Target 变成完整 Monte Carlo Return，不再需要最后的 Bootstrap 项。</li>
+          </ul>
+          <p>因此，n-step SARSA 把一步 TD 与完整 MC 连在同一条轴上。较小的 $n$ 更新及时、Bootstrap 影响更强；较大的 $n$ 使用更多真实奖励，通常方差会随之增加。中间的 $n$ 是一种折中。</p>
+        </section>
+
+        <section class="article-section" id="q-learning">
+          <div class="section-index">10 / Q-LEARNING · PDF P. 75–77</div>
+          <h2>Q-Learning：行为可以探索，Target 却使用贪心动作</h2>
+          <p>Q-Learning 的一步更新与 SARSA 很像，区别集中在 TD Target。SARSA 使用实际采样的 $A_{t+1}$；Q-Learning 则直接取下一状态所有动作中的最大 Q 值：</p>
+          <div class="equation-card equation-primary">$$\boxed{\text{Target}_t=R_{t+1}+\gamma\max_{a'}Q_t(S_{t+1},a')}$$</div>
+          <div class="equation-card equation-primary">$$\boxed{Q_{t+1}(S_t,A_t)=Q_t(S_t,A_t)+\alpha_t\left[R_{t+1}+\gamma\max_{a'}Q_t(S_{t+1},a')-Q_t(S_t,A_t)\right]}$$</div>
+          <p>这里的 $\max_{a'}Q(S_{t+1},a')$ 对应贪心 Target Policy。数据本身仍然可以由一个带探索的 Behavior Policy 生成，例如 $\epsilon$-greedy。于是，Q-Learning 不要求实际下一动作一定是贪心动作。</p>
+          <h3>为什么它是 Off-policy？</h3>
+          <p>因为 Q-Learning 更新时，Behavior Policy 负责收集经验，Target Policy 则通过 $\max_{a'}Q(s',a')$ 指向贪心策略，两者不必相同。实际探索行为可能选择次优动作，但 Q Target 仍然假设下一步采用当前估计下的贪心动作。</p>
+          <div class="derivation-note"><strong>Terminal State 处理：</strong><p>如果下一状态已经终止，不应再继续对其动作取最大值；此时 Bootstrap 项按任务定义置为 $0$，Target 就是最后一次即时奖励。</p></div>
+        </section>
+
+        <section class="article-section" id="policies">
+          <div class="section-index">11 / BEHAVIOR POLICY VS TARGET POLICY · PDF P. 76–78</div>
+          <h2>Behavior Policy 与 Target Policy：On-policy / Off-policy 的分界</h2>
+          <p>需要明确区分两个角色：</p>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>POLICY DEFINITIONS</span></div>
+            <h3>Behavior Policy：负责生成经验。</h3>
+            <p>它决定在环境中实际采取哪些动作，直接影响采样到的数据分布。</p>
+            <div class="understanding-takeaway">Target Policy：定义算法希望评价或改进的策略，也是构造更新目标时所依据的策略。</div>
+          </div>
+          <div class="table-scroll" role="region" aria-label="On-policy 与 Off-policy 对比" tabindex="0">
+            <table class="trpo-compare">
+              <thead><tr><th>概念</th><th>Behavior Policy</th><th>Target Policy</th><th>典型算法</th></tr></thead>
+              <tbody>
+                <tr><td>On-policy</td><td>生成样本的策略</td><td>与 Behavior Policy 相同</td><td>SARSA；使用当前行为策略的 Expected SARSA</td></tr>
+                <tr><td>Off-policy</td><td>可以是带探索的策略</td><td>可以与 Behavior Policy 不同</td><td>Q-Learning</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>例如，$\epsilon$-greedy Behavior Policy 会以一定概率选择非贪心动作来探索。对于 SARSA，下一动作就按这个行为策略采样并进入 Target；对于 Q-Learning，下一动作的实际采样值不进入 Target，而由最大 Q 值代替。</p>
+          <h3>Policy Improvement 与 GPI</h3>
+          <p>在表格型 Control 中，当前 Q 值给出对动作好坏的估计，$\epsilon$-greedy 政策改进会提高当前最大 Q 动作被选择的概率，同时保留小概率探索。Policy Evaluation 与 Policy Improvement 交替进行，即使每轮评估并不完全收敛，也可以形成 Generalized Policy Iteration。</p>
+        </section>
+
+        <section class="article-section" id="comparison">
+          <div class="section-index">12 / ALGORITHM RELATIONSHIPS · PDF P. 78–80</div>
+          <h2>SARSA、Expected SARSA 与 Q-Learning：看 Target 就能辨别它们</h2>
+          <div class="table-scroll" role="region" aria-label="SARSA 系列算法对比" tabindex="0">
+            <table class="trpo-compare">
+              <thead><tr><th>算法</th><th>下一步 Target</th><th>下一动作来源</th><th>标准策略关系</th></tr></thead>
+              <tbody>
+                <tr><td>SARSA</td><td>$r+\gamma Q(s',a')$</td><td>实际采样的 $a'$</td><td>On-policy</td></tr>
+                <tr><td>Expected SARSA</td><td>$r+\gamma\sum_{a'}\pi(a'|s')Q(s',a')$</td><td>对策略动作分布求期望</td><td>可 On-policy，也可 Off-policy</td></tr>
+                <tr><td>Q-Learning</td><td>$r+\gamma\max_{a'}Q(s',a')$</td><td>贪心最大值，不依赖实际采样动作</td><td>Off-policy</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>可以把差异总结为：SARSA 用“实际会采取的下一个动作”；Expected SARSA 用“策略下所有下一动作的期望”；Q-Learning 用“当前估计中最好的下一动作”。三者都可以写成 TD Error 的增量更新，只是 Target 的构造方式不同。</p>
+          <h3>从 n-step SARSA 回看 MC 和 TD</h3>
+          <p>当 $n=1$ 时，n-step SARSA 就是一部步 SARSA；当 $n$ 覆盖直到 Episode 终点时，Target 逐渐变成完整 Return，与 MC 的思想接近。中间的 n-step 设置则在真实奖励与 Bootstrap 估计之间折中。需要注意：n-step SARSA 标准形式仍沿着实际采样轨迹使用动作序列，并不是简单地把所有 n-step 方法都视为 Off-policy。</p>
+          <div class="article-question"><span>THE CENTRAL QUESTION</span><strong>判断一个 TD Control 算法时，先不要只看它的名字；先写出 Target，再问下一动作究竟是采样得到、对策略求期望，还是直接取最大值。</strong></div>
+        </section>
+
+        <section class="article-section" id="my-understanding">
+          <div class="section-index">13 / MY UNDERSTANDING</div>
+          <h2>我的理解：一条从 RM 到 TD Control 的主线</h2>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>INSIGHT 01 · STOCHASTIC APPROXIMATION</span></div>
+            <h3>TD 的数学起点是一个期望方程，而不是一条经验更新公式。</h3>
+            <p>固定策略下，Bellman Expectation Equation 定义了想要达到的价值固定点。Robbins–Monro 允许用单个 Transition 产生随机残差，并逐步逼近这个固定点。</p>
+            <div class="understanding-takeaway">先定义要解的 $g(V)=0$，再构造无偏或合适的随机估计，最后得到 TD 更新。</div>
+          </div>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>INSIGHT 02 · BOOTSTRAPPING</span></div>
+            <h3>Bootstrap 使更新更及时，但 Target 会依赖已有估计。</h3>
+            <p>TD 不等完整 Return，而把下一状态 Value Estimate 放进 Target。它降低了对完整轨迹的依赖，也让当前估计误差进入后续更新过程。</p>
+            <div class="understanding-takeaway">MC 与 TD 的主要区别是 Target 如何构造，而不是它们有没有使用采样数据。</div>
+          </div>
+          <div class="understanding-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>INSIGHT 03 · ON / OFF POLICY</span></div>
+            <h3>SARSA 与 Q-Learning 的分界就在下一动作如何进入 Target。</h3>
+            <p>SARSA 使用行为策略实际采样的 $A_{t+1}$；Q-Learning 用 $\max_{a'}Q(s',a')$ 构造贪心 Target；Expected SARSA 则对策略分布求期望。</p>
+            <div class="understanding-takeaway">Behavior Policy 决定数据怎么来；Target Policy 决定我们用数据评价哪一种后续行为。</div>
+          </div>
+        </section>
+
         <section class="article-section" id="self-check">
-          <div class="section-index">08 / SELF CHECK</div>
+          <div class="section-index">14 / SELF CHECK</div>
           <h2>检验本节理解</h2>
-          <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>TD Target 中的 V(S′) 为什么叫 Bootstrapping？</h3><button class="answer-toggle" data-answer="answer-td-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-td-1" hidden>因为算法用当前 Value Estimate 作为下一步未来回报的近似，而不是等待完整未来 Return 被采样出来。</div></div>
-          <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>TD Error 定义成 Target−Estimate 时，更新公式是什么？</h3><button class="answer-toggle" data-answer="answer-td-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-td-2" hidden>V(S_t) ← V(S_t) + α [R_{t+1} + γV(S_{t+1}) − V(S_t)]。若 TD Error 采用反过来的符号，更新公式也必须对应改变。</div></div>
-          <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>MC 无偏、TD 有偏，是否意味着 MC 总是更好？</h3><button class="answer-toggle" data-answer="answer-td-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-td-3" hidden>不是。TD 通常能更早更新，并可能显著降低方差。算法选择要结合数据是否完整、任务是否 continuing、方差和 Bootstrap Bias 的权衡。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>TD 更新式怎样从 Robbins–Monro 的求根形式得到？</h3><button class="answer-toggle" data-answer="td-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="td-a1" hidden>令 $g_s(V)=V(s)-E[R+\gamma V(S')|S=s]$，再用样本构造 $\hat g=V(S_t)-[R_{t+1}+\gamma V(S_{t+1})]$。代入 $V\leftarrow V-\alpha\hat g$，就得到 $V\leftarrow V+\alpha\delta$。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>为什么固定点处的期望 TD Error 为零，但采样 TD Error 不一定为零？</h3><button class="answer-toggle" data-answer="td-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="td-a2" hidden>固定点满足 Bellman 期望方程，所以条件期望为零；单次 Transition 仍包含随机奖励和下一状态，因此单个样本残差可以为正或负。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>SARSA 和 Q-Learning 的 TD Target 有何不同？</h3><button class="answer-toggle" data-answer="td-a3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="td-a3" hidden>SARSA 使用实际采样的 $A_{t+1}$，Target 为 $r+\gamma Q(s',a')$；Q-Learning 使用 $\max_{a'}Q(s',a')$，Target 为 $r+\gamma\max_{a'}Q(s',a')$。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 04</div><h3>Expected SARSA 为什么能减少一部分方差？</h3><button class="answer-toggle" data-answer="td-a4">Reveal answer <span>＋</span></button><div class="quiz-answer" id="td-a4" hidden>它对下一动作的策略分布求期望，而不是依赖某一次随机抽到的动作，所以消除了下一动作采样带来的部分随机性；环境转移和奖励仍可能随机。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 05</div><h3>On-policy 与 Off-policy 应该比较哪两个策略？</h3><button class="answer-toggle" data-answer="td-a5">Reveal answer <span>＋</span></button><div class="quiz-answer" id="td-a5" hidden>比较 Behavior Policy（生成经验）与 Target Policy（要评价或改进的策略）。二者相同是 On-policy，不同则是 Off-policy。</div></div>
         </section>
-        
-<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
-  <a class="chapter-switcher-link chapter-switcher-prev" href="./optimization.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Optimization Foundations · 优化基础</strong></a>
-  <div class="chapter-switcher-index"><strong>06 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
-  <a class="chapter-switcher-link chapter-switcher-next" href="./function-approximation.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Function Approximation · 函数近似</strong></a>
-</nav>
-<footer class="article-source">
+
+        <nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+          <a class="chapter-switcher-link chapter-switcher-prev" href="./optimization.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Optimization Foundations · 优化基础</strong></a>
+          <div class="chapter-switcher-index"><strong>06 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+          <a class="chapter-switcher-link chapter-switcher-next" href="./function-approximation.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Function Approximation · 函数近似</strong></a>
+        </nav>
+        <footer class="article-source">
           <span>ORIGINAL NOTEBOOK · PERSONAL EXPLANATION</span>
-          <strong>Temporal-Difference Learning</strong>
-          <p>This chapter follows the handwritten derivations and examples on P. 58–68. Explanatory bridges and implementation-oriented interpretations have been added to make the assumptions and algorithmic consequences explicit.</p>
+          <strong>强化学习笔记.pdf · Pages 58–80</strong>
+          <p>本章按手写笔记页码整理：P.58 的随机近似求根、P.59–68 的 TD(0) 与收敛分析、P.69–74 的 SARSA 系列，以及 P.75–80 的 Q-Learning、策略关系与多步更新。公式之间的桥接推导为补充解释。</p>
           <a href="../index.html#notes">← Back to Learning Notes</a>
         </footer>
       </article>
