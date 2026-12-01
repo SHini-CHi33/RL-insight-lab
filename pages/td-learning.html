@@ -105,18 +105,20 @@
 
         <section class="article-section" id="example">
           <div class="section-index">03 / STEP-BY-STEP EXAMPLE · PDF P. 60–61</div>
-          <h2>按一条采样轨迹逐步更新 Value</h2>
-          <p>设 $\gamma=0.9$、$\alpha=0.5$，并初始化：</p>
+          <h2>按原笔记的三个状态，逐次计算 TD Target 与 TD Error</h2>
+          <p>原笔记使用 $\alpha=0.5$、$\gamma=0.9$，并令初始状态价值为：</p>
           <div class="equation-card">$$V_0(S_1)=V_0(S_2)=V_0(S_3)=0$$</div>
-          <p>假设依次观察到下面这条轨迹：</p>
-          <div class="equation-card equation-primary">$$S_1\xrightarrow{r=0}S_2\xrightarrow{r=1}S_3\xrightarrow{r=1}\text{Terminal}$$</div>
-          <h3>Step 1：从 $S_1$ 到 $S_2$</h3>
-          <div class="equation-card">$$\begin{aligned}\text{Target}_0&=0+0.9V_0(S_2)=0\\\\\delta_0&=0-V_0(S_1)=0\\\\V_1(S_1)&=0+0.5\times0=0\end{aligned}$$</div>
-          <h3>Step 2：从 $S_2$ 到 $S_3$</h3>
-          <div class="equation-card">$$\begin{aligned}\text{Target}_1&=1+0.9V_0(S_3)=1\\\\\delta_1&=1-V_0(S_2)=1\\\\V_1(S_2)&=0+0.5\times1=0.5\end{aligned}$$</div>
-          <h3>Step 3：从 $S_3$ 进入 Terminal</h3>
-          <div class="equation-card">$$\begin{aligned}\text{Target}_2&=1+\gamma V(\text{Terminal})=1\\\\\delta_2&=1-V_0(S_3)=1\\\\V_1(S_3)&=0+0.5\times1=0.5\end{aligned}$$</div>
-          <p>这条轨迹结束后，三个状态的估计分别为 $V(S_1)=0$、$V(S_2)=0.5$、$V(S_3)=0.5$。重点不是数值本身，而是：每得到一个 Transition，当前状态就能立刻更新，不必等整条 Episode 结束。</p>
+          <p>下面按笔记中依次列出的 Transition 更新。本文统一使用 $\delta=\text{Target}-\text{Current}$ 的符号，因此价值更新写成加上 $\alpha\delta$。</p>
+          <h3>Step 1：$S_1\rightarrow S_2$，即时奖励为 0</h3>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_1&=0+0.9V_0(S_2)=0\\\\\delta_1&=0-V_0(S_1)=0\\\\V_1(S_1)&=0+0.5\times0=0\end{aligned}$$</div>
+          <h3>Step 2：$S_2\rightarrow S_3$，即时奖励为 1</h3>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_2&=1+0.9V_1(S_3)=1\\\\\delta_2&=1-V_1(S_2)=1\\\\V_2(S_2)&=0+0.5\times1=0.5\end{aligned}$$</div>
+          <h3>Step 3：$S_3\rightarrow S_1$，即时奖励为 1</h3>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_3&=1+0.9V_2(S_1)=1\\\\\delta_3&=1-V_2(S_3)=1\\\\V_3(S_3)&=0+0.5\times1=0.5\end{aligned}$$</div>
+          <h3>Step 4：再次访问 $S_3$，这次转移到 $S_2$</h3>
+          <div class="equation-card">$$\begin{aligned}\text{Target}_4&=1+0.9V_3(S_2)=1.45\\\\\delta_4&=1.45-V_3(S_3)=0.95\\\\V_4(S_3)&=0.5+0.5\times0.95=0.975\end{aligned}$$</div>
+          <p>这几步最值得观察的是：同一个状态再次被访问时，会使用更新后的下一状态估计构造新 Target。因此 Target 会随当前价值函数变化，而不是预先固定成整条轨迹的最终 Return。</p>
+          <div class="derivation-note"><strong>与原笔记的误差符号对照：</strong><p>手写页中使用 $\text{TD Error}=\text{Current}-\text{Target}$，因此写成 $V\leftarrow V-\alpha\cdot\text{TD Error}$。本文使用相反符号 $\delta=\text{Target}-\text{Current}$，所以写成 $V\leftarrow V+\alpha\delta$；两者完全等价。</p></div>
         </section>
 
         <section class="article-section" id="bellman-residual">
@@ -184,6 +186,10 @@
           <p>对应的 TD Error 与更新式：</p>
           <div class="equation-card equation-primary">$$\begin{aligned}\delta_t&=R_{t+1}+\gamma Q_t(S_{t+1},A_{t+1})-Q_t(S_t,A_t)\\\\Q_{t+1}(S_t,A_t)&=Q_t(S_t,A_t)+\alpha_t\delta_t\end{aligned}$$</div>
           <p>关键在于：$A_{t+1}$ 是行为策略实际采样出来的下一动作。SARSA 用它来构造 Target，因此它会评价“当前行为策略实际会采取的后续动作”。</p>
+          <h3>把 SARSA 也写成 Robbins–Monro 形式</h3>
+          <p>对固定的状态—动作对 $(s,a)$，SARSA 所对应的期望方程为：</p>
+          <div class="equation-card">$g_{s,a}^{\pi}(Q)=Q(s,a)-\mathbb E_\pi[R_{t+1}+\gamma Q(S_{t+1},A_{t+1})\mid s,a]=0$</div>
+          <p>当前 Transition 提供随机估计 $\widehat g_t=Q_t(S_t,A_t)-[R_{t+1}+\gamma Q_t(S_{t+1},A_{t+1})]$。代入 $Q\leftarrow Q-\alpha\widehat g_t$，就得到上面的 SARSA 增量更新。也就是说，SARSA 仍然是随机近似，只是未知量从 $V(s)$ 变成了 $Q(s,a)$。</p>
           <h3>SARSA 与 On-policy</h3>
           <p>在标准 SARSA 中，生成数据的 Behavior Policy 与被评价、改进的 Target Policy 是同一个策略。若行为策略是 $\epsilon$-greedy，那么即使当前存在贪心动作，也会保留一定概率探索其他动作；SARSA 的更新会把这种探索行为本身考虑进 Target。</p>
           <div class="derivation-note"><strong>Policy Evaluation 与 Policy Improvement 交替进行。</strong><p>先用当前策略采样并更新 $Q$，再依据 $Q$ 做 $\epsilon$-greedy 改进；新的策略又影响下一批实际采样的动作。这是 Generalized Policy Iteration（GPI）在 Model-Free Control 中的一种体现。</p></div>
@@ -225,6 +231,10 @@
           <div class="equation-card equation-primary">$$\boxed{\text{Target}_t=R_{t+1}+\gamma\max_{a'}Q_t(S_{t+1},a')}$$</div>
           <div class="equation-card equation-primary">$$\boxed{Q_{t+1}(S_t,A_t)=Q_t(S_t,A_t)+\alpha_t\left[R_{t+1}+\gamma\max_{a'}Q_t(S_{t+1},a')-Q_t(S_t,A_t)\right]}$$</div>
           <p>这里的 $\max_{a'}Q(S_{t+1},a')$ 对应贪心 Target Policy。数据本身仍然可以由一个带探索的 Behavior Policy 生成，例如 $\epsilon$-greedy。于是，Q-Learning 不要求实际下一动作一定是贪心动作。</p>
+          <h3>Q-Learning 的 Bellman 最优性固定点</h3>
+          <p>相应的期望方程可以写成：</p>
+          <div class="equation-card">$g_{s,a}^{*}(Q)=Q(s,a)-\mathbb E\left[R_{t+1}+\gamma\max_{a'}Q(S_{t+1},a')\mid s,a\right]=0$</div>
+          <p>样本估计为当前 $Q(s,a)$ 减去一次 Transition 构造的最优性 Target。用 Robbins–Monro 的 $Q\leftarrow Q-\alpha\widehat g$ 更新，就得到 Q-Learning。与 SARSA 的区别并非是否使用随机近似，而是所逼近的固定点分别来自策略评估方程与 Bellman 最优性方程。</p>
           <h3>为什么它是 Off-policy？</h3>
           <p>因为 Q-Learning 更新时，Behavior Policy 负责收集经验，Target Policy 则通过 $\max_{a'}Q(s',a')$ 指向贪心策略，两者不必相同。实际探索行为可能选择次优动作，但 Q Target 仍然假设下一步采用当前估计下的贪心动作。</p>
           <div class="derivation-note"><strong>Terminal State 处理：</strong><p>如果下一状态已经终止，不应再继续对其动作取最大值；此时 Bootstrap 项按任务定义置为 $0$，Target 就是最后一次即时奖励。</p></div>
