@@ -2666,3 +2666,32 @@ body.dark .site-footer {
     margin-left: 21px;
   }
 }
+
+
+/* SUPPORTING MATHEMATICS GROUP NOTE */
+.notes-group-annotation {
+  max-width: 850px;
+  padding: 7px 0 5px 12px;
+  margin: 8px 0 3px 47px;
+  border-left: 2px solid #e8d6ba;
+  color: #928979;
+  font-size: 8.5px;
+  line-height: 1.8;
+}
+.notes-group-annotation strong {
+  color: #9b784d;
+  font-weight: 750;
+}
+body.dark .notes-group-annotation {
+  border-color: #62513a;
+  color: #aaa292;
+}
+body.dark .notes-group-annotation strong {
+  color: #dfb77e;
+}
+@media (max-width: 640px) {
+  .notes-group-annotation {
+    margin-left: 40px;
+    font-size: 8px;
+  }
+}
