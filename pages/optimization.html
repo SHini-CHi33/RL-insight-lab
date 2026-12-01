@@ -185,6 +185,7 @@
           <h2>Mini-batch：在梯度方差和计算成本之间折中</h2>
           <p>SGD 每次只使用一个样本，BGD 每次使用全部 $N$ 个样本。Mini-batch Gradient Descent 则抽取大小为 $m$ 的样本批次 $\mathcal B_k$：</p>
           <div class="equation-card equation-primary">$$\boxed{w_{k+1}=w_k-\alpha_k\frac{1}{m}\sum_{i\in\mathcal B_k}\nabla_wf(w_k,x_i)}$$</div>
+          <div class="table-scroll" role="region" aria-label="梯度下降方法比较表" tabindex="0">
           <table class="trpo-compare">
             <thead><tr><th>方法</th><th>每次使用的数据</th><th>梯度特征</th><th>代价与特点</th></tr></thead>
             <tbody>
@@ -193,6 +194,7 @@
               <tr><td>BGD</td><td>$m=N$，整个数据集</td><td>经验目标上的完整梯度</td><td>单次更新计算量大，方向更稳定</td></tr>
             </tbody>
           </table>
+          </div>
           <p>若不同样本的梯度噪声近似独立、方差有限，批次平均的方差通常会随 $m$ 增大而下降（理想独立情形下与 $1/m$ 同阶）。但更大的 batch 也意味着每一步需要更多计算。</p>
           <h3>随机梯度为什么会让轨迹抖动？</h3>
           <p>令单样本梯度为 $\nabla f(w_k,x_k)$，真实梯度为 $\nabla J(w_k)$，则可以写成：</p>
