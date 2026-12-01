@@ -74,7 +74,7 @@ addPanel("gridworld",
         '</div>' +
         '<div class="grid-operator-secondary" id="gridOperatorFormula">T*V(s) = maxₐ { r(s,a) + γV(s′) }</div>' +
         '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>Policy Improvement: πₖ₊₁(s) = arg maxₐ { r(s,a) + γVπₖ(s′) }</div><div class="grid-method-relation" id="gridMethodRelation">The two methods use different Bellman operators and different update schedules.</div>' +
-        '<div class="grid-focus-computation"><div class="grid-focus-heading"><label for="gridFocusState">INSPECT ONE STATE</label><select id="gridFocusState"><option value="0">S1 · (0,0)</option><option value="1">S2 · (0,1)</option><option value="2">S3 · (0,2)</option><option value="4">S4 · (1,0)</option><option value="6">S5 · (1,2)</option><option value="8">S6 · (2,0)</option><option value="10">S7 · (2,2)</option><option value="11">S8 · (2,3)</option><option value="12">S9 · (3,0)</option><option value="13">S10 · (3,1)</option><option value="14">S11 · (3,2)</option><option value="15">S12 · (3,3)</option></select></div><div id="gridStateComputation" class="grid-state-computation"></div><div id="gridActionCalculations" class="grid-action-calculations"></div></div>' +
+        '<div class="grid-focus-computation"><div class="grid-focus-heading"><label for="gridFocusState">INSPECT ONE STATE</label><select id="gridFocusState"><option value="0">S1 · (1,1)</option><option value="1">S2 · (1,2)</option><option value="2">S3 · (1,3)</option><option value="4">S4 · (2,1)</option><option value="6">S5 · (2,3)</option><option value="8">S6 · (3,1)</option><option value="10">S7 · (3,3)</option><option value="11">S8 · (3,4)</option><option value="12">S9 · (4,1)</option><option value="13">S10 · (4,2)</option><option value="14">S11 · (4,3)</option><option value="15">S12 · (4,4)</option></select></div><div id="gridStateComputation" class="grid-state-computation"></div><div id="gridActionCalculations" class="grid-action-calculations"></div></div>' +
         '<p class="grid-vector-footnote">Vector order: S1–S12, row-major, excluding WALL / terminal states. Entering Goal or Pit ends the episode, so its continuation value is 0.</p>' +
       '</div>' +
     '</div>' +
@@ -343,6 +343,7 @@ function renderGridVector() {
   const state=gridStateInfo(stateIndex) || gridVectorStates[0];
   if(!state) return;
   const r=state.r,c=state.c;
+  const stateId=gridVectorStates.findIndex(x=>x.index===state.index)+1;
   if(isPI && gridLastOperation==="pi"){
     const policyAction=gridActions.find((item)=>item.key===gridPreviousPolicy[state.index])||gridActions[0];
     const policyQ=gridActionValue(r,c,policyAction,after);
