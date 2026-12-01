@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Soft Actor-Critic — a supplementary chapter on maximum-entropy off-policy Actor-Critic for continuous control.">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>Soft Actor-Critic | RL Insight Lab</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/bellman.css">
+  <link rel="stylesheet" href="../css/enhancements.css">
+  <style>
+    .sac-source-banner{padding:13px 16px;margin:18px 0 24px;border:1px dashed #c9ad87;border-radius:8px;background:#faf5eb;color:#806846;font-size:12px;line-height:1.8}
+    .sac-source-banner strong{display:block;margin-bottom:3px;color:#956b3d;font-size:10px;letter-spacing:.8px}
+    .sac-equation{padding:17px 18px;margin:15px 0;border-left:3px solid #c38d50;border-radius:0 7px 7px 0;background:#faf6ee;overflow-x:auto}
+    .sac-equation-label{display:block;margin-bottom:9px;color:#9b754b;font-size:9px;font-weight:800;letter-spacing:.8px}
+    .sac-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+    .sac-flow-step{padding:12px 10px;border:1px solid #e9dfd0;border-radius:7px;background:#fffdf8;text-align:center}
+    .sac-flow-step b{display:block;margin-bottom:5px;color:#9b754b;font:600 17px Georgia,serif}
+    .sac-flow-step span{display:block;color:#716d64;font-size:9px;line-height:1.55}
+    .sac-compare{width:100%;border-collapse:collapse;margin:14px 0;font-size:11px}
+    .sac-compare th,.sac-compare td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    .sac-compare th{color:#a27649;font-size:9px;letter-spacing:.6px}
+    .sac-compare td:first-child{font-weight:750;color:var(--text)}
+    .sac-note{padding:12px 14px;border:1px solid #e8d9c2;border-radius:7px;background:#fffaf1;color:#716a5f;font-size:11px;line-height:1.8}
+    .sac-note strong{color:#9a7043}
+    .sac-source-links{display:grid;gap:8px;margin:12px 0}
+    .sac-source-links a{color:#9b7042;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+    body.dark .sac-source-banner,body.dark .sac-equation,body.dark .sac-flow-step,body.dark .sac-note{border-color:var(--line);background:#302d27;color:#d2c8b8}
+    body.dark .sac-source-banner strong,body.dark .sac-equation-label,body.dark .sac-flow-step b,body.dark .sac-compare th,body.dark .sac-note strong{color:#d0a574}
+    @media(max-width:760px){.sac-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.sac-compare{font-size:9px}.sac-compare th,.sac-compare td{padding:8px 5px}}
+  </style>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],
+        displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']]
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script type="module" src="../js/bellman.js"></script>
+  <script type="module" src="../js/i18n.js"></script>
+</head>
+<body>
+  <div class="article-site">
+    <header class="site-header article-header">
+      <a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a>
+      <nav class="top-navigation">
+        <a class="top-nav-link" href="../index.html#home">Home</a>
+        <a class="top-nav-link active" href="../index.html#notes">Learning Notes</a>
+        <a class="top-nav-link nav-lab-link" href="../index.html#lab"><span class="nav-lab-dot"></span>Interactive Lab</a>
+        <a class="top-nav-link" href="../index.html#about">About</a>
+      </nav>
+      <div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div>
+    </header>
+
+    <div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part XI · Soft Actor-Critic</strong></div>
+
+    <main class="article-layout">
+      <aside class="article-toc">
+        <div class="toc-heading">ON THIS PAGE</div>
+        <nav id="articleToc">
+          <a href="#motivation" class="toc-link active">01. Motivation</a>
+          <a href="#maximum-entropy" class="toc-link">02. Maximum Entropy</a>
+          <a href="#soft-bellman" class="toc-link">03. Soft Bellman Equation</a>
+          <a href="#architecture" class="toc-link">04. SAC Architecture</a>
+          <a href="#critic-update" class="toc-link">05. Critic Update</a>
+          <a href="#actor-update" class="toc-link">06. Actor Update</a>
+          <a href="#temperature" class="toc-link">07. Temperature α</a>
+          <a href="#algorithm" class="toc-link">08. Training Loop</a>
+          <a href="#comparison" class="toc-link">09. Compare with DDPG / TD3</a>
+          <a href="#my-understanding" class="toc-link toc-my-note">10. Key Understanding</a>
+          <a href="#self-check" class="toc-link">11. Self Check</a>
+        </nav>
+        <div class="toc-source"><span>CHAPTER SOURCE</span><strong>OpenAI Spinning Up</strong><small>Maximum Entropy · Off-policy</small></div>
+      </aside>
+
+      <article class="article-content">
+        <header class="article-hero">
+          <div class="article-meta"><span class="article-category">SUPPLEMENT · OFF-POLICY STOCHASTIC CONTROL</span><span class="meta-divider">/</span><span>OFF-POLICY STOCHASTIC CONTROL</span></div>
+          <h1>Soft <em>Actor-Critic</em></h1>
+          <p class="article-subtitle">Why not only maximize reward, but also preserve a useful amount of policy entropy?</p>
+          <div class="article-info"><span>CHAPTER 11</span><span>PAGES 162–173</span><span>MAXIMUM ENTROPY RL</span></div>
+          <div class="article-accent-line"></div>
+        </header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./trpo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Policy Optimization: TRPO → PPO · 策略优化</strong></a>
+  <div class="chapter-switcher-index"><strong>SUPPLEMENT</strong><small>拓展内容 · 不属于原始笔记主线</small></div>
+  <span class="chapter-switcher-link chapter-switcher-next is-disabled" aria-disabled="true"><span class="chapter-switcher-direction">终点 / END</span><strong>主线内容已完成</strong></span>
+</nav>
+
+
+        <div class="sac-source-banner"><strong>CHAPTER 11 · OFF-POLICY STOCHASTIC CONTROL</strong>PAGES 162–173 · Maximum-Entropy Objective · Soft Bellman Equation · Twin Q-functions · Stochastic Policy Optimization</div>
+
+        <section class="article-section" id="motivation">
+          <div class="section-index">01 / MOTIVATION</div>
+          <h2>Why do we need SAC?</h2>
+          <p>在 DDPG / TD3 中，Actor 通常输出确定性动作：</p>
+          <div class="sac-equation"><span class="sac-equation-label">DETERMINISTIC POLICY</span>$$a=\mu_\theta(s)$$</div>
+          <p>这条路线在连续动作控制中很直接，但探索通常需要额外噪声。SAC 换了一个思路：让 Policy 本身保持随机性，并把策略熵（Entropy）写进优化目标。</p>
+          <p>它不只是问“怎样获得更高的 Reward”，还问“在获得 Reward 的同时，Policy 是否保留了足够的随机性去探索其他可能动作？”</p>
+          <div class="sac-note"><strong>核心直觉：</strong>DDPG / TD3 主要通过动作噪声或目标动作平滑来处理探索；SAC 把随机策略与 Entropy Regularization 直接纳入学习目标。</div>
+        </section>
+
+        <section class="article-section" id="maximum-entropy">
+          <div class="section-index">02 / MAXIMUM ENTROPY</div>
+          <h2>从 Reward 最大化，到 Reward + Entropy</h2>
+          <p>对随机策略 $\pi(\cdot|s)$，Entropy 可以写为：</p>
+          <div class="sac-equation"><span class="sac-equation-label">POLICY ENTROPY</span>$$H(\pi(\cdot|s))=\mathbb{E}_{a\sim\pi}\left[-\log\pi(a|s)\right]$$</div>
+          <p>因此 SAC 的目标加入一个由 $\alpha$ 控制的熵奖励：</p>
+          <div class="sac-equation"><span class="sac-equation-label">MAXIMUM-ENTROPY OBJECTIVE</span>$$J(\pi)=\mathbb{E}_{\tau\sim\pi}\left[\sum_{t=0}^{\infty}\gamma^t\left(r_t+\alpha H(\pi(\cdot|s_t))\right)\right]$$</div>
+          <p>将 Entropy 的定义代入，可以理解为每一步不仅获得 Reward，还获得 $-\alpha\log\pi(a_t|s_t)$ 这一项。</p>
+          <ul>
+            <li>$\alpha$ 较大：更重视 Entropy，倾向于保持更强探索。</li>
+            <li>$\alpha$ 较小：更重视 Reward，策略更偏向利用已学到的高价值动作。</li>
+            <li>$\alpha$ 是 Reward 与 Entropy 之间的温度系数（Temperature）。</li>
+          </ul>
+          <p>注意：这里的 Entropy 是策略分布的性质，不是环境额外返回的 Reward。</p>
+        </section>
+
+        <section class="article-section" id="soft-bellman">
+          <div class="section-index">03 / SOFT BELLMAN EQUATION</div>
+          <h2>Bellman Equation 如何改变？</h2>
+          <p>在 Maximum-Entropy 设定下，Value Function 不再只累计环境 Reward，还要计入未来 Policy Entropy。采用现代 SAC 常见的一种定义：</p>
+          <div class="sac-equation"><span class="sac-equation-label">SOFT STATE VALUE</span>$$V^\pi(s)=\mathbb{E}_{a\sim\pi}\left[Q^\pi(s,a)-\alpha\log\pi(a|s)\right]$$</div>
+          <p>相应地，Soft Bellman Expectation Equation 可以写成：</p>
+          <div class="sac-equation"><span class="sac-equation-label">SOFT Q BACKUP</span>$$Q^\pi(s,a)=\mathbb{E}_{s'\sim P}\left[r(s,a,s')+\gamma V^\pi(s')\right]$$</div>
+          <p>把 $V^\pi(s')$ 展开：</p>
+          <div class="sac-equation">$$Q^\pi(s,a)=\mathbb{E}_{s',a'\sim\pi}\left[r+\gamma\left(Q^\pi(s',a')-\alpha\log\pi(a'|s')\right)\right]$$</div>
+          <div class="sac-note"><strong>和普通 Bellman Equation 的区别：</strong>多出 $-\alpha\log\pi(a'|s')$。这意味着未来动作的价值不只看 Q-value，还要考虑策略在该动作上的概率 / 熵贡献。</div>
+          <p>不同论文对 Soft Q / Soft V 的熵项放置时刻可能采用略有差异的约定。这里采用 OpenAI Spinning Up 现代 SAC 页面使用的写法。</p>
+        </section>
+
+        <section class="article-section" id="architecture">
+          <div class="section-index">04 / SAC ARCHITECTURE</div>
+          <h2>现代 SAC 同时学习什么？</h2>
+          <div class="sac-flow">
+            <div class="sac-flow-step"><b>Actor</b><span>随机 Policy<br>$\pi_\theta(a|s)$</span></div>
+            <div class="sac-flow-step"><b>Critic 1</b><span>$Q_{\phi_1}(s,a)$</span></div>
+            <div class="sac-flow-step"><b>Critic 2</b><span>$Q_{\phi_2}(s,a)$</span></div>
+            <div class="sac-flow-step"><b>Buffer</b><span>Replay Buffer<br>$\mathcal D$</span></div>
+          </div>
+          <p>现代 SAC（这里采用不额外训练 V-network 的版本）主要包含：</p>
+          <ol>
+            <li>一个随机 Actor：输出动作分布参数，而不是单一确定动作。</li>
+            <li>两个 Critic：分别估计 $Q_{\phi_1}$ 与 $Q_{\phi_2}$。</li>
+            <li>两个 Target Q Networks：用于构造相对稳定的 TD Target。</li>
+            <li>Replay Buffer：保存 $(s,a,r,s',d)$，供 Off-policy 更新采样。</li>
+            <li>Temperature $\alpha$：可以固定，也可以通过熵约束自动调整。</li>
+          </ol>
+          <div class="sac-note"><strong>版本说明：</strong>早期 SAC 版本还显式学习一个 Value Network；现代常见版本可以省去它，直接用 Target Q Networks 与 Soft Q Target 构造 Critic 更新。</div>
+        </section>
+
+        <section class="article-section" id="critic-update">
+          <div class="section-index">05 / CRITIC UPDATE</div>
+          <h2>Critic：为什么要 Twin Q？</h2>
+          <p>从 Replay Buffer 取出 $(s,a,r,s',d)$。对下一个状态 $s'$，从当前随机 Policy 重新采样一个动作：</p>
+          <div class="sac-equation">$$\tilde a'\sim\pi_\theta(\cdot|s')$$</div>
+          <p>然后用两个 Target Critic 中较小的 Q-value 构造目标，并减去 Entropy 项：</p>
+          <div class="sac-equation"><span class="sac-equation-label">SOFT TD TARGET</span>$$y=r+\gamma(1-d)\left[\min_{j=1,2}Q_{\bar\phi_j}(s',\tilde a')-\alpha\log\pi_\theta(\tilde a'|s')\right]$$</div>
+          <p>两个 Critic 分别最小化平方误差：</p>
+          <div class="sac-equation"><span class="sac-equation-label">TWIN CRITIC LOSS</span>$$L_Q(\phi_i)=\mathbb{E}_{(s,a,r,s',d)\sim\mathcal D}\left[\left(Q_{\phi_i}(s,a)-y\right)^2\right],\quad i=1,2$$</div>
+          <p>这里有两个关键点：</p>
+          <ul>
+            <li><strong>Clipped Double Q：</strong>使用两个 Q 网络的最小值，降低单个 Critic 过度高估的风险。</li>
+            <li><strong>Fresh next action：</strong>$\tilde a'$ 是从当前 Policy 重新采样的，不是直接拿 Replay Buffer 中旧 transition 的动作当作下一步动作。</li>
+          </ul>
+        </section>
+
+        <section class="article-section" id="actor-update">
+          <div class="section-index">06 / ACTOR UPDATE</div>
+          <h2>Actor：让动作既有价值，也保留熵</h2>
+          <p>Actor 希望在当前 State 下选择高 Q-value 的动作，同时不要让 Policy 过早变得过于确定：</p>
+          <div class="sac-equation"><span class="sac-equation-label">ACTOR OBJECTIVE</span>$$\max_\theta\ \mathbb{E}_{s\sim\mathcal D,\,a\sim\pi_\theta}\left[\min_{j=1,2}Q_{\phi_j}(s,a)-\alpha\log\pi_\theta(a|s)\right]$$</div>
+          <p>实际训练常用 Reparameterization Trick。先采样与参数无关的噪声：</p>
+          <div class="sac-equation">$$\xi\sim\mathcal N(0,I),\qquad a_\theta(s,\xi)=\tanh\left(\mu_\theta(s)+\sigma_\theta(s)\odot\xi\right)$$</div>
+          <p>这样可以把“从依赖参数的分布中采样”改写为“对固定噪声进行可微变换”，梯度便可以通过动作传回 Actor。</p>
+          <div class="sac-note"><strong>连续动作边界：</strong>$\tanh$ 将动作压到有限范围，之后再按环境 Action Bounds 缩放到实际控制区间。实现时还要正确处理 Squashing 后的 log-probability 修正。</div>
+        </section>
+
+        <section class="article-section" id="temperature">
+          <div class="section-index">07 / TEMPERATURE</div>
+          <h2>$\alpha$：探索强度可以自动调节吗？</h2>
+          <p>固定 $\alpha$ 的版本需要人工选择 Reward 与 Entropy 的权衡。实践中常见做法是指定目标熵（Target Entropy），再学习 Temperature，使策略熵靠近目标值。</p>
+          <p>一种常见的自动温度优化写法（以 $\log\alpha$ 为优化参数）为：</p>
+          <div class="sac-equation">$$L(\alpha)=\mathbb{E}_{a_t\sim\pi_t}\left[-\alpha\left(\log\pi_t(a_t|s_t)+\mathcal H_{\mathrm{target}}\right)\right]$$</div>
+          <p>不同代码库对符号、损失最小化方向以及是否直接优化 $\alpha$ 或 $\log\alpha$ 的写法会有所差异；阅读实现时要结合其定义检查符号。</p>
+          <div class="sac-note"><strong>直观理解：</strong>如果当前 Policy 的熵低于目标熵，算法会倾向于提高 Entropy 的权重；如果熵高于目标，则会降低该权重。目标熵是设计选择，不是从环境自动读出的常数。</div>
+        </section>
+
+        <section class="article-section" id="algorithm">
+          <div class="section-index">08 / TRAINING LOOP</div>
+          <h2>把更新串起来</h2>
+          <ol>
+            <li>初始化随机 Actor、两个 Critic、两个 Target Critic 和 Replay Buffer。</li>
+            <li>与环境交互，使用随机 Policy 采样动作并记录 $(s,a,r,s',d)$。</li>
+            <li>从 Replay Buffer 随机采样 Mini-batch。</li>
+            <li>从当前 Actor 对 $s'$ 重新采样 $\tilde a'$，计算 Soft TD Target。</li>
+            <li>分别更新两个 Critic。</li>
+            <li>使用 Reparameterization Trick 更新 Actor。</li>
+            <li>如果启用自动温度，更新 $\alpha$。</li>
+            <li>通过 Polyak Averaging 更新 Target Critic。</li>
+          </ol>
+          <div class="sac-equation"><span class="sac-equation-label">TARGET NETWORK UPDATE</span>$$\bar\phi_i\leftarrow\rho\bar\phi_i+(1-\rho)\phi_i$$</div>
+        </section>
+
+        <section class="article-section" id="comparison">
+          <div class="section-index">09 / COMPARE THE METHODS</div>
+          <h2>SAC、DDPG、TD3 应该怎样区分？</h2>
+          <div class="table-scroll" role="region" aria-label="可横向滚动的数据表格" tabindex="0">
+<table class="sac-compare">
+            <thead><tr><th>METHOD</th><th>ACTOR</th><th>CRITIC</th><th>EXPLORATION / STABILITY</th></tr></thead>
+            <tbody>
+              <tr><td>DDPG</td><td>Deterministic</td><td>Single Q</td><td>External exploration noise; target networks</td></tr>
+              <tr><td>TD3</td><td>Deterministic</td><td>Twin Q</td><td>Delayed Actor update; target policy smoothing</td></tr>
+              <tr><td>SAC</td><td>Stochastic</td><td>Twin Q</td><td>Entropy regularization; stochastic policy; off-policy replay</td></tr>
+            </tbody>
+          </table>
+</div>
+          <p>不要把 SAC 简单理解成“TD3 再加一个随机噪声”。它的核心目标函数已经改变：Entropy 是优化目标的一部分，Actor 本身就是随机策略。</p>
+        </section>
+
+        <section class="article-section" id="my-understanding">
+          <div class="section-index">10 / KEY UNDERSTANDING</div>
+          <h2>把 SAC 放回整张知识地图</h2>
+          <p>可以把这几种方法放在一条连续控制路线中比较：</p>
+          <ul>
+            <li>DDPG：确定性 Actor + 单个 Critic，依靠额外探索噪声。</li>
+            <li>TD3：在 DDPG 的基础上引入 Twin Critics、Delayed Policy Update 和 Target Policy Smoothing。</li>
+            <li>SAC：采用随机 Actor，并把 Entropy Regularization 纳入目标，同时使用 Twin Q 与 Off-policy Replay。</li>
+          </ul>
+          <p>所以 SAC 与 TD3 都属于 Off-policy Continuous Control 的重要方法，但它们对 Policy 的定义和优化目标并不相同。</p>
+          <div class="sac-note"><strong>与原笔记的关系：</strong>我的手写笔记在 DDPG 与 TD3 之后转向 PPO，并未展开 SAC。本章是为了补全现代连续控制算法版图而新增的拓展内容。</div>
+        </section>
+
+        <section class="article-section" id="self-check">
+          <div class="section-index">11 / SELF CHECK</div>
+          <h2>检验本节理解</h2>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>SAC 的目标函数为什么要加入 Entropy？</h3><button class="answer-toggle" data-answer="sac-answer-1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="sac-answer-1" hidden>Entropy Regularization 鼓励策略保留随机性，改善探索，并降低过早收敛到次优确定性策略的风险。它与环境 Reward 一起构成 Maximum-Entropy Objective。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>现代 SAC 的 TD Target 为什么包含两个 Q 网络的最小值？</h3><button class="answer-toggle" data-answer="sac-answer-2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="sac-answer-2" hidden>这是 Clipped Double-Q 思路，用两个 Critic 的较小估计来降低单个 Q 网络过度高估带来的误差。</div></div>
+          <div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>SAC 的下一步动作来自 Replay Buffer，还是当前 Policy？</h3><button class="answer-toggle" data-answer="sac-answer-3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="sac-answer-3" hidden>状态转移与 Reward 来自 Replay Buffer；构造 Soft TD Target 时的下一步动作则从当前 Policy 重新采样。</div></div>
+        </section>
+
+        
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./trpo.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Policy Optimization: TRPO → PPO · 策略优化</strong></a>
+  <div class="chapter-switcher-index"><strong>SUPPLEMENT</strong><small>拓展内容 · 不属于原始笔记主线</small></div>
+  <span class="chapter-switcher-link chapter-switcher-next is-disabled" aria-disabled="true"><span class="chapter-switcher-direction">终点 / END</span><strong>主线内容已完成</strong></span>
+</nav>
+<footer class="article-source">
+          <span>CHAPTER SOURCES</span>
+          <strong>OpenAI Spinning Up · Soft Actor-Critic</strong>
+          <p>The derivation follows the modern SAC formulation and uses the references below for the algorithmic details.</p>
+          <div class="sac-source-links">
+            <a href="https://spinningup.openai.com/en/latest/algorithms/sac.html" target="_blank" rel="noopener noreferrer">OpenAI Spinning Up — Soft Actor-Critic</a>
+            <a href="https://github.com/openai/spinningup/blob/master/docs/algorithms/sac.rst" target="_blank" rel="noopener noreferrer">OpenAI Spinning Up — Source documentation</a>
+          </div>
+          <a href="../index.html#notes">← Back to Learning Notes</a>
+        </footer>
+      </article>
+    </main>
+
+    <footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer>
+  </div>
+</body>
+</html>

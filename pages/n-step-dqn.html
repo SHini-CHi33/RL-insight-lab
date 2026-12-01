@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="N-step Return for DQN · Extend the one-step TD target with a sequence of observed rewards before bootstrapping.">
+<meta name="theme-color" content="#fbf8f1"><title>N-step Return for DQN | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head>
+<body><div class="article-site">
+<header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part VI · Deep Value-Based Learning</strong></div>
+<main class="article-layout">
+<aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a>
+<a href="#core-mechanism" class="toc-link">02. N-step Target</a>
+<a href="#sarsa-connection" class="toc-link">03. SARSA Connection</a>
+<a href="#my-understanding" class="toc-link">04. My Understanding</a>
+<a href="#self-check" class="toc-link">05. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>N-step Return for DQN</strong><small>P. 74, 103</small></div></aside>
+<article class="article-content">
+<header class="article-hero"><div class="article-meta"><span class="article-category">PART VI · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>N-step Return <em>for DQN</em></h1><p class="article-subtitle">Extend the one-step TD target with a sequence of observed rewards before bootstrapping.</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 74, 103</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./categorical-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Categorical DQN · 分布式价值</strong></a><div class="chapter-switcher-index"><strong>16 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./rainbow-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Rainbow DQN · 组合式改进</strong></a></nav>
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION · P. 74, 103</div><h2>一步 TD 与 Monte Carlo Return 之间，还有一个连续的谱系。</h2><p>在 TD(0) 中，目标只包含一步奖励，然后立即 Bootstrap；Monte Carlo 则等到轨迹结束，使用完整回报。N-step Return 在两者之间：先累计接下来 n 步的真实奖励，再从第 t+n 步的状态进行 Bootstrap。原稿 P74 先用 n-step SARSA 展开这一结构，P103 又把 N-step Learning 列为 Rainbow 的一个组成部分。</p></section>
+
+<section class="article-section" id="core-mechanism"><div class="section-index">02 / CORE MECHANISM · P. 103</div><h2>N-step Return：让 DQN 不只看一步奖励</h2>
+<p>在前面的 TD(0) 或一步 DQN 中，Target 只使用当前奖励，再 Bootstrap 一次：</p>
+<div class="equation-card">$$y_t^{(1)}=r_{t+1}+\gamma Q(s_{t+1},a^*;\theta^-)$$</div>
+<p>N-step Return 则先累积接下来 $n$ 步的真实奖励，再从第 $t+n$ 个状态 Bootstrap：</p>
+<div class="equation-card equation-primary">$$y_t^{(n)}=\sum_{k=0}^{n-1}\gamma^k r_{t+k+1}+\gamma^n(1-d_{t+n-1})\max_{a'}Q(s_{t+n},a';\theta^-)$$</div>
+<p>当这段轨迹在 $n$ 步内提前终止时，奖励求和只累积到终止时刻，并且不再加入后续 Bootstrap 项。$n=1$ 就退化为一步 DQN；随着 $n$ 增大，Target 会包含更长一段真实奖励。</p>
+<p>它与此前 SARSA 章节中的 n-step 思想相同：在完整 Monte Carlo Return 与一步 TD Bootstrap 之间选择一个中间长度。更长的多步回报能够更直接地传递近期奖励信息，但也会带来更长时间的样本依赖与更大的回报方差。</p></section>
+
+<section class="article-section" id="sarsa-connection"><div class="section-index">03 / CONNECTION TO N-STEP SARSA · P. 74</div><h2>从原稿 P74 的 n-step SARSA 到 DQN 的多步目标</h2>
+<p>我在 P74 对 n-step SARSA 写出的目标，是先累计 $n$ 步真实奖励，再在第 $t+n$ 步使用策略产生的动作进行 Bootstrap：</p>
+<div class="equation-card equation-primary">$$G_t^{(n)}=R_{t+1}+\gamma R_{t+2}+\cdots+\gamma^{n-1}R_{t+n}+\gamma^n q_\pi(S_{t+n},A_{t+n})$$</div>
+<p>移到 DQN 的 Q-Learning 目标时，最后的策略动作价值改为对下一状态的动作取最大值（使用目标网络进行评估）：</p>
+<div class="equation-card equation-primary">$$y_t^{(n)}=\sum_{k=0}^{n-1}\gamma^k r_{t+k+1}+\gamma^n(1-d_{t+n-1})\max_{a'}Q(s_{t+n},a';\theta^-)$$</div>
+<p>因此两者共享“多步奖励 + 一次 Bootstrap”的时间结构，但 Bootstrap 的动作处理不同：SARSA 使用轨迹中的 $A_{t+n}$，DQN 使用最大化动作价值。这一页 P103 将 N-step Learning 列为 Rainbow 的组成部分；上式是把 P74 的 n-step 结构对应到 DQN 目标后的写法。</p></section>
+
+<section class="article-section" id="my-understanding"><div class="section-index">04 / MY UNDERSTANDING</div><h2>我的理解：N-step Return for DQN 应该解决哪一个问题？</h2><p>这里要保留原稿的前后联系：P74 的 n-step SARSA 目标在截断位置使用策略下一个动作的 Q 值；把这一思想移到 DQN 时，动作价值目标采用 max over actions 的形式。P103 对它的定位是 Rainbow 的多步回报组件，而不是一整套单独网络结构。</p></section>
+
+<section class="article-section" id="self-check"><div class="section-index">05 / SELF CHECK</div><h2>检验本章理解</h2><div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>N-step Return 与一步 DQN 相比，最直接改变的是哪一部分？</h3><button class="answer-toggle" data-answer="answer-n-step-return">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-n-step-return" hidden>改变 TD Target 的时间跨度：先累计 n 步真实奖励，再在第 t+n 步进行一次 Bootstrap；它本身不是新的网络结构。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./categorical-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Categorical DQN · 分布式价值</strong></a><div class="chapter-switcher-index"><strong>16 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./rainbow-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Rainbow DQN · 组合式改进</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>N-step SARSA · Page 74; Rainbow components · Page 103</strong><p>本章结合原稿 P74 对 n-step SARSA 的定义，以及 P103 将 N-step Learning 列入 Rainbow 的记录。P103 对该组件只是提纲式标记，故本章明确区分原稿已有的 SARSA 公式与映射到 DQN 时的目标形式。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Categorical DQN · Predict a probability distribution over returns, then recover expected action values from that distribution.">
+<meta name="theme-color" content="#fbf8f1"><title>Categorical DQN | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head>
+<body><div class="article-site">
+<header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part VI · Deep Value-Based Learning</strong></div>
+<main class="article-layout">
+<aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a>
+<a href="#core-mechanism" class="toc-link">02. Core Mechanism</a>
+<a href="#my-understanding" class="toc-link">03. My Understanding</a>
+<a href="#self-check" class="toc-link">04. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Categorical DQN</strong><small>P. 101–102</small></div></aside>
+<article class="article-content">
+<header class="article-hero"><div class="article-meta"><span class="article-category">PART VI · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Categorical DQN <em>Distributional RL</em></h1><p class="article-subtitle">Predict a probability distribution over returns, then recover expected action values from that distribution.</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 101–102</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./prioritized-replay.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Prioritized Experience Replay · 优先经验回放</strong></a><div class="chapter-switcher-index"><strong>15 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./n-step-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>N-step Return · 多步回报</strong></a></nav>
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION · P. 101–102</div><h2>只预测回报的期望，会丢掉哪些信息？</h2><p>传统 Q-Function 用一个标量表示未来回报的期望。Distributional RL 进一步关注随机回报本身的分布形状。Categorical DQN 将这个分布离散化到固定支持点上，让网络为每个动作预测不同 Atom 的概率，再通过概率加权求和得到期望 Q 值。</p></section>
+
+<section class="article-section" id="core-mechanism"><div class="section-index">02 / CORE MECHANISM · P. 101–102</div><h2>Categorical DQN：预测回报分布，而不只预测一个期望值</h2>
+<h3>一、从一个 Q 数值扩展为一个随机回报分布</h3>
+<p>传统 Q-Function 输出一个标量，它表达的是未来回报的期望：</p>
+<div class="equation-card">$$Q(s,a)=\mathbb E[Z(s,a)]$$</div>
+<p>Distributional RL 的想法是直接学习随机回报 $Z(s,a)$ 的分布，而不是只拟合它的期望值。这样网络输出的不再只是“平均回报大约是多少”，还保留了回报质量在不同区间上的分布形状。</p>
+<p>Categorical DQN 使用固定的一组离散支持点（Atoms）近似这个分布。设原子数量为 $N$，范围为 $[V_{\min},V_{\max}]$，等间距支持点为：</p>
+<div class="equation-card equation-primary">$$z_i=V_{\min}+i\Delta z,\qquad \Delta z=\frac{V_{\max}-V_{\min}}{N-1},\quad i=0,\ldots,N-1$$</div>
+<p>网络对每个动作输出 $N$ 个 logits，再通过 Softmax 得到每个原子上的概率 $p_i(s,a)$。最终仍然可以通过期望恢复一个标量 Q 值：</p>
+<div class="equation-card">$$Q(s,a)=\sum_{i=0}^{N-1}z_i\,p_i(s,a)$$</div>
+<figure class="dqn-figure"><div class="dqn-figure-scroll"><svg class="dqn-svg dqn-distribution-svg" viewBox="0 0 920 250" role="img" aria-labelledby="distTitle distDesc"><title id="distTitle">Categorical DQN 的离散回报支持点</title><desc id="distDesc">在 Vmin 到 Vmax 的固定区间上放置等间距原子 z0 到 zN，神经网络输出每个原子的概率，概率加权和给出期望 Q 值。</desc><line class="dqn-svg-axis" x1="90" y1="190" x2="835" y2="190"/><line class="dqn-svg-axis" x1="90" y1="40" x2="90" y2="190"/><rect class="dqn-atom-bar" x="160" y="132" width="34" height="58" rx="4"/><rect class="dqn-atom-bar" x="265" y="84" width="34" height="106" rx="4"/><rect class="dqn-atom-bar" x="370" y="110" width="34" height="80" rx="4"/><rect class="dqn-atom-bar" x="475" y="55" width="34" height="135" rx="4"/><rect class="dqn-atom-bar" x="580" y="98" width="34" height="92" rx="4"/><rect class="dqn-atom-bar" x="685" y="145" width="34" height="45" rx="4"/><text x="177" y="213" text-anchor="middle">z₀</text><text x="282" y="213" text-anchor="middle">z₁</text><text x="387" y="213" text-anchor="middle">z₂</text><text x="492" y="213" text-anchor="middle">zᵢ</text><text x="597" y="213" text-anchor="middle">zₙ₋₂</text><text x="702" y="213" text-anchor="middle">zₙ₋₁</text><text class="dqn-svg-sub" x="90" y="25">Probability</text><text class="dqn-svg-sub" x="90" y="239">Vmin</text><text class="dqn-svg-sub" x="835" y="239" text-anchor="end">Vmax</text><text class="dqn-svg-caption" x="460" y="18" text-anchor="middle">网络拟合每个固定支持点上的概率质量</text></svg></div><figcaption>图 6. Categorical DQN 用固定支持点和概率向量近似回报分布；柱子的高度示意各原子上的概率质量。</figcaption></figure>
+<h3>二、Bellman 更新后，为什么需要 Projection？</h3>
+<p>对下一状态的原子 $z_j$，Bellman 变换会把它移动到：</p>
+<div class="equation-card equation-primary">$$\hat Tz_j=r+\gamma(1-d)z_j$$</div>
+<p>变换后的点通常不再落在原来的固定支持点上，而且可能超出 $[V_{\min},V_{\max}]$。因此先裁剪到区间内，再把它的概率质量按相邻支持点进行线性分配（Projection）。记：</p>
+<div class="equation-card">$$b_j=\frac{\operatorname{clip}(\hat Tz_j,V_{\min},V_{\max})-V_{\min}}{\Delta z},\quad l=\lfloor b_j\rfloor,\quad u=\lceil b_j\rceil$$</div>
+<p>若 $l\neq u$，原子 $j$ 的概率质量按距离分配给两个相邻位置：</p>
+<div class="equation-card">$$m_l\mathrel{+}=p_j(u-b_j),\qquad m_u\mathrel{+}=p_j(b_j-l)$$</div>
+<p>若 $l=u$，则把全部质量放在该支持点。这样就把 Bellman 变换后的分布重新投影回固定的 $N$ 个 Atoms 上。</p>
+<h3>三、训练目标也从平方 TD Error 变为分布交叉熵</h3>
+<p>投影后得到目标分布 $m_i$，Online Network 输出预测分布 $p_i$，可以通过 Cross-Entropy Loss 训练：</p>
+<div class="equation-card equation-primary">$$L=-\sum_{i=0}^{N-1}m_i\log p_i$$</div>
+<p>所以 Categorical DQN 与普通 DQN 不只是“输出层多了几个神经元”：目标从一个标量 TD Target 变成了一个概率分布，网络需要学习概率质量如何在固定支持点之间移动。</p>
+<div class="dqn-note"><strong>关于 $V_{\min}$ 与 $V_{\max}$：</strong>它们决定了离散支持点覆盖的回报范围。区间太窄会让大量投影质量挤到边界；区间太宽又会降低有限原子对常见回报区域的分辨率。选择它们时要结合奖励尺度与折扣因子。</div></section>
+
+<section class="article-section" id="my-understanding"><div class="section-index">03 / MY UNDERSTANDING</div><h2>我的理解：Categorical DQN 应该解决哪一个问题？</h2><p>Categorical DQN 的输出对象不是单个 Q 标量，而是一组离散支持点上的概率质量。Bellman 更新会把当前分布映射到新的回报位置，再投影回固定支持点区间；最终需要普通动作价值时，仍然可以计算 Σ zᵢpᵢ。要区分“网络拟合分布”和“用分布期望恢复 Q 值”这两个步骤。</p></section>
+
+<section class="article-section" id="self-check"><div class="section-index">04 / SELF CHECK</div><h2>检验本章理解</h2><div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Categorical DQN 输出每个动作上的概率分布后，怎样得到普通的 Q(s,a)？</h3><button class="answer-toggle" data-answer="answer-categorical-dqn">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-categorical-dqn" hidden>将每个支持点 zᵢ 乘以该点的概率 pᵢ(s,a)，再求和：Q(s,a)=Σᵢ zᵢpᵢ(s,a)。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./prioritized-replay.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Prioritized Experience Replay · 优先经验回放</strong></a><div class="chapter-switcher-index"><strong>15 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./n-step-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>N-step Return · 多步回报</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Categorical / Distributional DQN · Pages 101–102</strong><p>本章按手写原稿 P. 101–102 整理。原有算法解释、数学公式与结构图从 DQN 综合页中拆出，保留在本章；本页仅讨论 Categorical / Distributional DQN，不再与其他扩展混排。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>

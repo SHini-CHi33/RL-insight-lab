@@ -1380,6 +1380,9 @@ main {
   font-size: 14px;
 }
 
+/* Supporting mathematics now uses the standard note-row component. */
+
+
 /* ==========================================
    CHAPTER PREVIEW
 ========================================== */
@@ -2523,6 +2526,7 @@ body.dark .notes-toolbar {
   border-color: var(--line);
 }
 
+
 body.dark .control-panel,
 body.dark .calculation-panel,
 body.dark .lab-panel {
@@ -2592,5 +2596,34 @@ body.dark .site-footer {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* SUPPORTING MATHEMATICS GROUP NOTE */
+.notes-group-annotation {
+  max-width: 850px;
+  padding: 7px 0 5px 12px;
+  margin: 8px 0 3px 47px;
+  border-left: 2px solid #e8d6ba;
+  color: #928979;
+  font-size: 8.5px;
+  line-height: 1.8;
+}
+.notes-group-annotation strong {
+  color: #9b784d;
+  font-weight: 750;
+}
+body.dark .notes-group-annotation {
+  border-color: #62513a;
+  color: #aaa292;
+}
+body.dark .notes-group-annotation strong {
+  color: #dfb77e;
+}
+@media (max-width: 640px) {
+  .notes-group-annotation {
+    margin-left: 40px;
+    font-size: 8px;
   }
 }

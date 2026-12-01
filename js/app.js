@@ -10,100 +10,159 @@ const PAGE_NAMES = {
 const CHAPTERS = {
   foundations: {
     title: "Reinforcement Learning Foundations",
-    category: "PART I · FOUNDATIONS",
-    description: "Agent, Environment, State, Action, Reward, Trajectory, Return and the basic reinforcement learning framework.",
+    category: "PART I · FOUNDATIONS & VALUE FUNCTIONS",
+    description: "Agent, Environment, State, Action, Reward, Trajectory, Return, Episode and the Markov Decision Process.",
     pages: "ORIGINAL NOTES · PAGES 1–10",
+    url: "./pages/foundations.html",
   },
   mdp: {
     title: "Markov Decision Process",
-    category: "PART I · FOUNDATIONS",
-    description: "The mathematical formulation of sequential decision-making through states, actions, transition probabilities and rewards.",
+    category: "PART I · FOUNDATIONS & VALUE FUNCTIONS",
+    description: "State Space, Action Space, Reward, transition probability and the Markov property.",
     pages: "ORIGINAL NOTES · PAGES 1–10",
+    url: "./pages/foundations.html",
   },
   bellman: {
     title: "Bellman Equations",
-    category: "PART I · VALUE FUNCTIONS",
+    category: "PART I · VALUE FUNCTION THEORY",
     description: "State Value, Action Value, Bellman Expectation Equation and the recursive structure of value functions.",
     pages: "ORIGINAL NOTES · PAGES 11–24",
     url: "./pages/bellman.html",
   },
   "bellman-optimality": {
     title: "Bellman Optimality Equation",
-    category: "PART I · VALUE FUNCTIONS",
-    description: "Optimal State Value, Optimal Action Value and the relationship between optimal values and greedy policies.",
-    pages: "ORIGINAL NOTES · PAGES 25–27",
+    category: "PART I · VALUE FUNCTION THEORY",
+    description: "Optimal State Value, Optimal Action Value, greedy policies and the possibility of multiple optimal policies.",
+    pages: "ORIGINAL NOTES · PAGES 25–30",
   },
   "dynamic-programming": {
     title: "Dynamic Programming",
-    category: "PART II · PLANNING",
+    category: "PART II · MODEL-BASED PLANNING",
     description: "Policy Evaluation, Policy Improvement, Policy Iteration, Value Iteration and Generalized Policy Iteration.",
-    pages: "ORIGINAL NOTES · PAGES 25–40",
+    pages: "ORIGINAL NOTES · PAGES 31–40",
+    url: "./pages/dynamic-programming.html",
   },
   "monte-carlo": {
     title: "Monte Carlo Methods",
-    category: "PART II · MODEL-FREE LEARNING",
-    description: "MC Basic, Exploring Starts, First Visit, Every Visit and ε-Greedy policy improvement.",
+    category: "PART III · MODEL-FREE LEARNING",
+    description: "MC Basic, Exploring Starts, First Visit, Every Visit and epsilon-greedy policy improvement.",
     pages: "ORIGINAL NOTES · PAGES 41–46",
+    url: "./pages/monte-carlo.html",
   },
   optimization: {
     title: "Optimization Foundations",
-    category: "PART II · OPTIMIZATION",
-    description: "Gradient Descent, Batch Gradient Descent, Stochastic Gradient Descent, Mini-batch and Learning Rate.",
+    category: "SUPPORTING MATHEMATICS · P. 47–57",
+    description: "Stochastic Approximation, Robbins–Monro, Gradient Descent, BGD, SGD and Mini-batch methods.",
     pages: "ORIGINAL NOTES · PAGES 47–57",
+    url: "./pages/optimization.html",
   },
   "td-learning": {
     title: "Temporal-Difference Learning",
-    category: "PART II · MODEL-FREE LEARNING",
-    description: "TD Target, TD Error, Bootstrapping and the relationship between Monte Carlo and Temporal-Difference Learning.",
+    category: "PART IV · TEMPORAL-DIFFERENCE LEARNING",
+    description: "Robbins–Monro connection, TD(0), TD Error, convergence, SARSA, Expected SARSA, n-step SARSA and Q-Learning.",
     pages: "ORIGINAL NOTES · PAGES 58–80",
+    url: "./pages/td-learning.html",
   },
   "function-approximation": {
     title: "Function Approximation",
-    category: "PART II · FUNCTION APPROXIMATION",
-    description: "Moving from tabular representations toward feature-based and linear function approximation.",
+    category: "PART V · FUNCTION APPROXIMATION",
+    description: "Moving beyond tabular representations toward feature-based, linear and neural function approximation.",
     pages: "ORIGINAL NOTES · PAGES 82–90",
+    url: "./pages/function-approximation.html",
   },
   dqn: {
     title: "Deep Q-Network",
-    category: "PART III · DEEP REINFORCEMENT LEARNING",
-    description: "Q-Network, Target Network, Experience Replay and the DQN temporal-difference loss.",
-    pages: "ORIGINAL NOTES · PAGES 91–95",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
+    description: "Q-Network, Bellman target, Target Network and Experience Replay.",
+    pages: "ORIGINAL NOTES · PAGES 91–93",
+    url: "./pages/dqn.html",
   },
-  "dqn-extensions": {
-    title: "Double DQN & DQN Extensions",
-    category: "PART III · DEEP REINFORCEMENT LEARNING",
-    description: "Double DQN, Dueling DQN, Noisy DQN, Prioritized Experience Replay and other DQN improvements.",
-    pages: "ORIGINAL NOTES · PAGES 94–103",
+  "double-dqn": {
+    title: "Double DQN",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
+    description: "Maximization overestimation and the separation of online action selection from target evaluation.",
+    pages: "ORIGINAL NOTES · PAGES 94–95",
+    url: "./pages/double-dqn.html",
+  },
+  "dueling-dqn": {
+    title: "Dueling DQN",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
+    description: "Shared feature extraction, Value and Advantage streams, and Q-value aggregation.",
+    pages: "ORIGINAL NOTES · PAGES 96–99",
+    url: "./pages/dueling-dqn.html",
+  },
+  "noisy-dqn": {
+    title: "NoisyNet DQN",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
+    description: "Parameter noise, trainable noise scales and network-driven exploration.",
+    pages: "ORIGINAL NOTES · PAGE 99",
+    url: "./pages/noisy-dqn.html",
+  },
+  "prioritized-replay": {
+    title: "Prioritized Experience Replay",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
+    description: "TD-error priorities, non-uniform replay probabilities and importance-sampling correction.",
+    pages: "ORIGINAL NOTES · PAGE 100",
+    url: "./pages/prioritized-replay.html",
+  },
+  "categorical-dqn": {
+    title: "Categorical DQN",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
+    description: "Distributional value learning, fixed atoms, probability outputs and Bellman projection.",
+    pages: "ORIGINAL NOTES · PAGES 101–102",
+    url: "./pages/categorical-dqn.html",
+  },
+  "n-step-return": {
+    title: "N-step Return for DQN",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
+    description: "Multi-step reward accumulation followed by a DQN bootstrap target.",
+    pages: "ORIGINAL NOTES · PAGES 74 AND 103",
+    url: "./pages/n-step-dqn.html",
+  },
+  "rainbow-dqn": {
+    title: "Rainbow DQN",
+    category: "PART VI · DEEP VALUE-BASED LEARNING",
+    description: "A combination of Double, Dueling, NoisyNet, PER, Distributional and N-step improvements.",
+    pages: "ORIGINAL NOTES · PAGE 103",
+    url: "./pages/rainbow-dqn.html",
   },
   "policy-gradient": {
     title: "Policy Gradient & REINFORCE",
-    category: "PART IV · POLICY OPTIMIZATION",
-    description: "Policy Parameterization, Objective Function, Policy Gradient Theorem, REINFORCE and Baseline.",
+    category: "PART VII · POLICY GRADIENT",
+    description: "Policy Function Approximation, Objective Function, Policy Gradient Theorem, REINFORCE, Baseline and Importance Sampling.",
     pages: "ORIGINAL NOTES · PAGES 104–117",
   },
   "actor-critic": {
     title: "Actor-Critic Methods",
-    category: "PART IV · POLICY OPTIMIZATION",
-    description: "Actor, Critic, Advantage, A2C and the connection between value estimation and policy optimization.",
-    pages: "ORIGINAL NOTES · PAGES 118–129",
+    category: "PART VIII · ACTOR-CRITIC",
+    description: "Actor, Critic, QAC, A2C, Advantage and off-policy Actor-Critic methods.",
+    pages: "ORIGINAL NOTES · PAGES 118–127",
   },
   ddpg: {
     title: "Deterministic Policy Gradient & DDPG",
-    category: "PART V · CONTINUOUS CONTROL",
-    description: "Deterministic Policy Gradient, Actor-Critic architecture, exploration noise and target networks.",
-    pages: "ORIGINAL NOTES · PAGES 118–135",
+    category: "PART IX · CONTINUOUS CONTROL",
+    description: "Deterministic Policy Gradient, continuous-action Actor-Critic, exploration noise and target networks.",
+    pages: "ORIGINAL NOTES · PAGES 128–135",
   },
   td3: {
     title: "Twin Delayed Deep Deterministic Policy Gradient",
-    category: "PART V · CONTINUOUS CONTROL",
+    category: "PART IX · CONTINUOUS CONTROL",
     description: "Twin Critics, delayed policy updates and target policy smoothing.",
     pages: "ORIGINAL NOTES · PAGES 130–136",
   },
-  ppo: {
-    title: "Proximal Policy Optimization",
-    category: "PART V · POLICY OPTIMIZATION",
-    description: "Generalized Advantage Estimation, Importance Sampling, Probability Ratio, Clipped Objective and Entropy.",
-    pages: "ORIGINAL NOTES · PAGES 137–151",
+  "policy-optimization": {
+    title: "Policy Optimization: TRPO → PPO",
+    category: "PART X · POLICY OPTIMIZATION",
+    description: "From TRPO's KL-constrained Trust Region, Natural Gradient and Line Search to PPO's GAE, Importance Sampling, clipped objective, Actor-Critic loss and entropy regularization.",
+    pages: "TRPO SUPPLEMENT · PAGES 152–161 | PPO ORIGINAL NOTES · PAGES 137–151",
+    url: "./pages/trpo.html",
+  },
+  sac: {
+    title: "Soft Actor-Critic",
+    category: "SUPPLEMENT · OFF-POLICY STOCHASTIC CONTROL",
+    description: "Maximum Entropy, stochastic Actor, twin Q-functions, off-policy replay and temperature adjustment.",
+    pages: "PAGES 162–173",
+    url: "./pages/sac.html",
   },
 }
 
@@ -116,6 +175,11 @@ const LAB_META = {
     title: "Return & Discount Explorer",
     subtitle: "Explore how the discount factor changes the contribution of future rewards.",
   },
+  gridworld: { title: "GridWorld · Value Iteration & Policy Iteration", subtitle: "Compare Bellman backups with alternating Policy Evaluation and Improvement." },
+  mctd: { title: "Monte Carlo vs Temporal Difference", subtitle: "Compare a complete sampled Return with a one-step bootstrapped TD Target." },
+  "sarsa-q": { title: "SARSA vs Q-Learning", subtitle: "Change the selected next action and compare On-policy and Off-policy TD targets." },
+  gae: { title: "Generalized Advantage Estimation", subtitle: "Adjust λ and inspect how weighted TD residuals form Advantage." },
+  "ppo-clip": { title: "PPO-Clip Playground", subtitle: "Inspect raw and clipped surrogate terms for positive and negative Advantage." },
 }
 
 // --------------------------------------------------
@@ -180,6 +244,112 @@ document.querySelectorAll("[data-open-page]").forEach((button) => {
     showPage(button.dataset.openPage)
   })
 })
+
+// --------------------------------------------------
+// INTERACTIVE STAR MAP · INLINE NODE DETAILS
+// --------------------------------------------------
+
+const starMap = document.getElementById("rlStarMap");
+
+if (starMap) {
+  const stage = starMap.querySelector(".star-map-stage");
+  const starButtons = Array.from(starMap.querySelectorAll("[data-map-star]"));
+  const detail = document.getElementById("rlStarDetail");
+  const detailKicker = document.getElementById("rlStarDetailKicker");
+  const detailTitle = document.getElementById("rlStarDetailTitle");
+  const detailDescription = document.getElementById("rlStarDetailDescription");
+  const detailTopics = document.getElementById("rlStarDetailTopics");
+  const detailPages = document.getElementById("rlStarDetailPages");
+  const detailClose = document.getElementById("rlStarDetailClose");
+  const openChapterButton = document.getElementById("rlMapOpenChapter");
+  let selectedStar = null;
+
+  function closeStarDetail() {
+    selectedStar = null;
+    detail?.setAttribute("hidden", "");
+    detail?.classList.remove("is-visible");
+    starButtons.forEach((item) => {
+      item.classList.remove("is-selected");
+      item.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function positionStarDetail(star) {
+    if (!stage || !detail || !star) return;
+
+    const stageRect = stage.getBoundingClientRect();
+    const starRect = star.getBoundingClientRect();
+    const panelWidth = detail.offsetWidth;
+    const panelHeight = detail.offsetHeight;
+    const centerX = starRect.left - stageRect.left + starRect.width / 2;
+    const left = Math.max(12, Math.min(stage.clientWidth - panelWidth - 12, centerX - panelWidth / 2));
+
+    let top = starRect.bottom - stageRect.top + 8;
+    if (top + panelHeight > stage.clientHeight - 10) {
+      top = starRect.top - stageRect.top - panelHeight - 8;
+    }
+    top = Math.max(12, Math.min(stage.clientHeight - panelHeight - 12, top));
+
+    detail.style.left = left + "px";
+    detail.style.top = top + "px";
+  }
+
+  function openStarDetail(star) {
+    if (!detail || !stage) return;
+
+    selectedStar = star;
+    starButtons.forEach((item) => {
+      const active = item === star;
+      item.classList.toggle("is-selected", active);
+      item.setAttribute("aria-expanded", active ? "true" : "false");
+    });
+
+    if (detailKicker) detailKicker.textContent = "KNOWLEDGE NODE";
+    if (detailTitle) detailTitle.textContent = star.dataset.mapTitle || star.querySelector(".map-star-title")?.textContent || "";
+    if (detailDescription) detailDescription.textContent = star.dataset.mapDescription || "";
+    if (detailPages) detailPages.textContent = star.dataset.mapPages || "";
+    if (detailTopics) {
+      detailTopics.replaceChildren();
+      (star.dataset.mapTopics || "").split("|").filter(Boolean).forEach((topic) => {
+        const tag = document.createElement("span");
+        tag.textContent = topic;
+        detailTopics.appendChild(tag);
+      });
+    }
+    if (openChapterButton) openChapterButton.dataset.openNotes = star.dataset.mapTarget || "foundations";
+
+    detail.style.setProperty("--detail-accent", getComputedStyle(star).getPropertyValue("--star-color").trim() || "#e7c27f");
+    detail.hidden = false;
+    detail.classList.remove("is-visible");
+    positionStarDetail(star);
+    requestAnimationFrame(() => detail.classList.add("is-visible"));
+  }
+
+  starButtons.forEach((star) => {
+    star.addEventListener("click", () => {
+      if (selectedStar === star) {
+        closeStarDetail();
+      } else {
+        openStarDetail(star);
+      }
+    });
+  });
+
+  detailClose?.addEventListener("click", closeStarDetail);
+
+  stage?.addEventListener("click", (event) => {
+    if (event.target.closest(".map-star") || event.target.closest(".star-inline-detail")) return;
+    closeStarDetail();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && selectedStar) closeStarDetail();
+  });
+
+  window.addEventListener("resize", () => {
+    if (selectedStar) positionStarDetail(selectedStar);
+  });
+}
 
 // Homepage algorithm previews
 document.querySelectorAll("[data-open-notes]").forEach((button) => {
@@ -422,22 +592,20 @@ document.addEventListener("keydown", (event) => {
 // INTERACTIVE LAB TABS
 // --------------------------------------------------
 
-const labCards = document.querySelectorAll("[data-lab-tab]")
-const labPanels = document.querySelectorAll("[data-lab-panel]")
 const activeLabTitle = document.getElementById("activeLabTitle")
 const activeLabSubtitle = document.getElementById("activeLabSubtitle")
 
 function selectLab(labName) {
   if (!LAB_META[labName]) return
 
-  labCards.forEach((card) => {
+  document.querySelectorAll("[data-lab-tab]").forEach((card) => {
     card.classList.toggle(
       "active",
       card.dataset.labTab === labName,
     )
   })
 
-  labPanels.forEach((panel) => {
+  document.querySelectorAll("[data-lab-panel]").forEach((panel) => {
     panel.classList.toggle(
       "active",
       panel.dataset.labPanel === labName,
@@ -453,7 +621,7 @@ function selectLab(labName) {
   }
 }
 
-labCards.forEach((card) => {
+document.querySelectorAll("[data-lab-tab]").forEach((card) => {
   card.addEventListener("click", () => {
     selectLab(card.dataset.labTab)
   })

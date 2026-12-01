@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Deep Q-Network · From tabular Q-Learning to neural value approximation, stabilized by Target Network and Experience Replay.">
+<meta name="theme-color" content="#fbf8f1"><title>Deep Q-Network | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head>
+<body><div class="article-site">
+<header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part VI · Deep Value-Based Learning</strong></div>
+<main class="article-layout">
+<aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a>
+<a href="#objective" class="toc-link">02. DQN Objective</a>
+<a href="#target-network" class="toc-link">03. Target Network</a>
+<a href="#replay" class="toc-link">04. Experience Replay</a>
+<a href="#training-loop" class="toc-link">05. Training Loop</a>
+<a href="#family-map" class="toc-link">06. DQN Family</a>
+<a href="#my-understanding" class="toc-link">07. My Understanding</a>
+<a href="#self-check" class="toc-link">08. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Deep Q-Network</strong><small>P. 91–93</small></div></aside>
+<article class="article-content">
+<header class="article-hero"><div class="article-meta"><span class="article-category">PART VI · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Deep Q-Network <em>(DQN)</em></h1><p class="article-subtitle">From tabular Q-Learning to neural value approximation, stabilized by Target Network and Experience Replay.</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 91–93</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./function-approximation.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Function Approximation · 函数近似</strong></a><div class="chapter-switcher-index"><strong>10 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./double-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Double DQN · 双重 DQN</strong></a></nav>
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION · P. 91</div><h2>为什么需要 Deep Q-Network？从 Q 表到函数近似</h2>
+<p>在 Tabular Q-Learning 中，我为每一个状态—动作对分别保存一个数值 $Q(s,a)$。状态空间较小时，这种表示非常直接；但当状态由图像、连续传感器或高维向量描述时，几乎不可能为每个状态都建立独立表项。</p>
+<p>DQN 的核心变化是：不再逐项存储 $Q(s,a)$，而是训练一个神经网络，用参数 $\theta$ 近似整个 Action-Value Function：</p>
+<div class="equation-card equation-primary">$$Q(s,a;\theta)\approx Q^*(s,a)$$</div>
+<p>对于离散动作空间，网络通常接收状态 $s$，一次输出所有动作的估计值：</p>
+<div class="equation-card">$$Q(s,\cdot;\theta)=\big[Q(s,a_1;\theta),Q(s,a_2;\theta),\ldots,Q(s,a_{|\mathcal A|};\theta)\big]$$</div>
+<p>因此，网络输出层的维度通常等于离散动作数量。执行时再通过 $\arg\max_a Q(s,a;\theta)$ 选出当前估计价值最高的动作；训练时则使用 $\epsilon$-greedy 等行为策略保留探索。</p>
+<div class="dqn-note"><strong>这里要区分两件事：</strong>神经网络负责近似价值函数，$\epsilon$-greedy 负责行为探索。DQN 并没有改变 Q-Learning 的 Bellman 最优性思想，而是改变了 $Q$ 的表示方式与参数更新方式。</div></section>
+
+<section class="article-section" id="objective"><div class="section-index">02 / OBJECTIVE · P. 91</div><h2>从 Bellman Optimality Equation 到 DQN Loss</h2>
+<p>Q-Learning 的最优动作价值满足 Bellman Optimality Equation：</p>
+<div class="equation-card">$$Q^*(s,a)=\mathbb E\left[R_{t+1}+\gamma\max_{a'}Q^*(S_{t+1},a')\mid S_t=s,A_t=a\right]$$</div>
+<p>当 $Q^*$ 被神经网络 $Q(s,a;\theta)$ 近似时，可以把右侧写成一个 TD Target。先暂时忽略 Target Network，得到：</p>
+<div class="equation-card">$$y_t=r_{t+1}+\gamma(1-d_t)\max_{a'}Q(s_{t+1},a';\theta)$$</div>
+<p>其中 $d_t=1$ 表示下一状态已经终止；终止转移不再 Bootstrap，所以未来项乘上 $(1-d_t)$。网络当前对已执行动作的预测为 $Q(s_t,a_t;\theta)$，两者之间的差就是 TD Error：</p>
+<div class="equation-card equation-primary">$$\delta_t=y_t-Q(s_t,a_t;\theta)$$</div>
+<p>训练的目标是让网络预测逐渐靠近 TD Target，最基本的平方损失为：</p>
+<div class="equation-card equation-primary">$$L(\theta)=\mathbb E_{(s,a,r,s',d)\sim\mathcal D}\left[\left(y-Q(s,a;\theta)\right)^2\right]$$</div>
+<p>通过反向传播更新参数：</p>
+<div class="equation-card">$$\theta\leftarrow\theta-\alpha\nabla_\theta L(\theta)$$</div>
+<p>这里的关键并不是重新设计一个与 Q-Learning 无关的目标，而是把 Bellman Target 与函数近似结合起来：Target 提供监督信号，网络参数通过梯度下降逼近这个 Target。</p></section>
+
+<section class="article-section" id="target-network"><div class="section-index">03 / TARGET NETWORK · P. 92</div><h2>Target Network：为什么要让学习目标慢一点变化？</h2>
+<p>如果预测值和 TD Target 都由同一个在线网络计算，那么参数更新会同时改变两边。更麻烦的是，目标值本身也依赖当前正在被更新的参数：网络一边追逐目标，一边又立即移动目标，训练容易出现震荡甚至发散。</p>
+<p>DQN 因此维护两套参数：</p>
+<div class="table-scroll"><table><thead><tr><th>网络</th><th>参数</th><th>职责</th><th>更新方式</th></tr></thead><tbody><tr><td>Online / Main Network</td><td>$\theta$</td><td>计算当前预测 $Q(s_t,a_t;\theta)$，接受梯度更新</td><td>每次训练迭代更新</td></tr><tr><td>Target Network</td><td>$\theta^-$</td><td>计算相对稳定的 TD Target</td><td>每隔 $C$ 步从 Online Network 同步</td></tr></tbody></table></div>
+<div class="equation-card equation-primary">$$y_t=r_{t+1}+\gamma(1-d_t)\max_{a'}Q(s_{t+1},a';\theta^-)$$</div>
+<p>硬更新的形式是：</p><div class="equation-card">$$\theta^-\leftarrow\theta\qquad\text{every }C\text{ training steps}$$</div>
+<p>在两次同步之间，$\theta^-$ 保持不变。于是 Online Network 可以在一个相对固定的参照下连续调整，降低“预测值和目标值同时快速漂移”的问题。这里的稳定性来自时间尺度的分离，而不是 Target Network 永远不学习。</p>
+<figure class="dqn-figure"><div class="dqn-figure-scroll"><svg class="dqn-svg dqn-target-svg" viewBox="0 0 980 300" role="img" aria-labelledby="dqnTargetTitle dqnTargetDesc"><title id="dqnTargetTitle">DQN 的经验回放、在线网络与目标网络</title><desc id="dqnTargetDesc">环境交互写入经验回放池，随机小批量进入在线网络计算预测值，目标网络计算 TD Target，二者进入损失函数，在线网络每隔 C 步同步到目标网络。</desc><defs><marker id="dqn-arrow-target" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#9a805d"/></marker></defs><rect class="dqn-svg-box dqn-svg-neutral" x="20" y="112" width="130" height="68" rx="12"/><text x="85" y="140" text-anchor="middle">Environment</text><text class="dqn-svg-sub" x="85" y="161" text-anchor="middle">transition</text><path class="dqn-svg-line" d="M150 146 H190" marker-end="url(#dqn-arrow-target)"/><rect class="dqn-svg-box dqn-svg-buffer" x="200" y="112" width="165" height="68" rx="12"/><text x="282" y="140" text-anchor="middle">Replay Buffer</text><text class="dqn-svg-sub" x="282" y="161" text-anchor="middle">store / sample</text><path class="dqn-svg-line" d="M365 146 H405" marker-end="url(#dqn-arrow-target)"/><rect class="dqn-svg-box dqn-svg-neutral" x="415" y="112" width="145" height="68" rx="12"/><text x="487" y="140" text-anchor="middle">Mini-batch</text><text class="dqn-svg-sub" x="487" y="161" text-anchor="middle">random samples</text><path class="dqn-svg-line" d="M560 146 H605 V77 H645" marker-end="url(#dqn-arrow-target)"/><path class="dqn-svg-line" d="M560 146 H605 V220 H645" marker-end="url(#dqn-arrow-target)"/><rect class="dqn-svg-box dqn-svg-online" x="655" y="42" width="150" height="70" rx="12"/><text x="730" y="72" text-anchor="middle">Online Network</text><text class="dqn-svg-sub" x="730" y="93" text-anchor="middle">Q(s,a; θ)</text><rect class="dqn-svg-box dqn-svg-target" x="655" y="185" width="150" height="70" rx="12"/><text x="730" y="215" text-anchor="middle">Target Network</text><text class="dqn-svg-sub" x="730" y="236" text-anchor="middle">Q(s′,a′; θ⁻)</text><path class="dqn-svg-line" d="M805 77 H850 V122" marker-end="url(#dqn-arrow-target)"/><path class="dqn-svg-line" d="M805 220 H850 V170" marker-end="url(#dqn-arrow-target)"/><rect class="dqn-svg-box dqn-svg-loss" x="860" y="110" width="105" height="75" rx="12"/><text x="912" y="140" text-anchor="middle">TD Loss</text><text class="dqn-svg-sub" x="912" y="161" text-anchor="middle">(y − Q)²</text><path class="dqn-svg-sync" d="M730 112 V175" marker-end="url(#dqn-arrow-target)"/><text class="dqn-svg-sub" x="744" y="151">every C steps</text><text class="dqn-svg-caption" x="490" y="286" text-anchor="middle">在线网络负责被优化；目标网络负责提供相对稳定的学习目标</text></svg></div><figcaption>图 1. 原始 DQN 的核心训练结构：Replay Buffer、Online Network 与 Target Network 分别承担不同职责。</figcaption></figure></section>
+
+<section class="article-section" id="replay"><div class="section-index">04 / EXPERIENCE REPLAY · P. 92–93</div><h2>Experience Replay：为什么不直接使用最新的一条经验？</h2>
+<p>Agent 与环境连续交互得到的数据通常具有时间相关性：相邻转移可能来自相近状态、相似动作和同一段轨迹。如果网络总是按时间顺序使用最新样本，训练批次的分布会高度相关，不利于稳定地拟合一个统一的价值函数。</p>
+<p>DQN 把每次交互得到的 Transition 存入 Replay Buffer：</p>
+<div class="equation-card">$$e_t=(s_t,a_t,r_{t+1},s_{t+1},d_t)$$</div>
+<p>训练时从容量有限的 Buffer 中随机抽取 Mini-batch，而不是只训练刚刚发生的那条经验。每条经验可以被重复使用；当 Buffer 填满后，较旧的数据会被新数据逐渐覆盖。</p>
+<div class="dqn-pipeline"><div class="dqn-pipeline-step"><span>01</span><strong>Interact</strong><small>与环境交互，获得 transition</small></div><div class="dqn-pipeline-arrow">→</div><div class="dqn-pipeline-step"><span>02</span><strong>Store</strong><small>写入 Replay Buffer</small></div><div class="dqn-pipeline-arrow">→</div><div class="dqn-pipeline-step"><span>03</span><strong>Sample</strong><small>随机采样 Mini-batch</small></div><div class="dqn-pipeline-arrow">→</div><div class="dqn-pipeline-step"><span>04</span><strong>Learn</strong><small>计算 TD Loss 并更新网络</small></div></div>
+<p>我的笔记还强调了两个实际效果：第一，经验能够被重复利用，减少“必须等一个 Episode 结束才能使用数据”的限制；第二，随机采样削弱了连续样本的相关性。Replay Buffer 并不是简单的永久存档，它通过有限容量和随机抽样改变了训练数据的使用方式。</p>
+<div class="dqn-note"><strong>边界：</strong>Replay Buffer 缓解样本相关性，并不能保证样本独立同分布，也不能自动解决数据分布随策略变化的问题。它是稳定训练的重要组成，而不是对所有非平稳性的彻底消除。</div></section>
+
+<section class="article-section" id="training-loop"><div class="section-index">05 / TRAINING LOOP · P. 93</div><h2>把 DQN 的一次训练循环完整串起来</h2>
+<p>按原稿中的实现思路，可以把交互与参数更新整理成下面的过程。这里的 Buffer 容量和 Batch Size 是笔记中的示例设置，不是 DQN 必须固定采用的超参数。</p>
+<div class="equation-card">$$\text{Replay Buffer capacity}=10{,}000,\qquad \text{batch size}=32$$</div>
+<ol><li>根据当前 Online Network 的输出，以 $\epsilon$-greedy 方式选择行为动作。</li><li>执行动作，获得 $r_{t+1}$、$s_{t+1}$ 和终止标记 $d_t$。</li><li>将 $(s_t,a_t,r_{t+1},s_{t+1},d_t)$ 写入 Replay Buffer。</li><li>当 Buffer 中已有足够样本时，随机抽取一个 Mini-batch。</li><li>用 Target Network 计算批次中每条经验的 TD Target。</li><li>用 Online Network 计算预测值，形成 TD Error 和 Loss。</li><li>通过 Backpropagation 更新 Online Network 参数 $\theta$。</li><li>每隔 $C$ 步将 $\theta$ 复制到 $\theta^-$。</li></ol>
+<div class="equation-card equation-primary">$$y_i=r_i+\gamma(1-d_i)\max_{a'}Q(s_i',a';\theta^-),\qquad L(\theta)=\frac{1}{B}\sum_{i=1}^{B}\left(y_i-Q(s_i,a_i;\theta)\right)^2$$</div>
+<p>这也说明 DQN 并不是“把 Q-Learning 的 Q 表直接替换成神经网络”这么简单。函数近似引入了训练不稳定的来源，因此原始 DQN 同时依赖 Target Network 和 Experience Replay 来控制目标漂移与样本相关性。</p></section>
+
+<section class="article-section" id="family-map"><div class="section-index">06 / DQN FAMILY · P. 94–103</div><h2>DQN 后续改进：每一种方法都是独立章节</h2>
+<p>原稿在 DQN 基础之后，依次转向不同的改进方向。为了不把不同问题与机制混成一段总览，下面每一种方法都单独展开：可以从“它解决什么问题”进入，再沿着公式、结构图和自检继续学习。</p>
+<div class="table-scroll"><table><thead><tr><th>独立章节</th><th>主要解决的问题</th><th>原稿页码</th></tr></thead><tbody>
+<tr><td><a href="./double-dqn.html">Double DQN</a></td><td>动作选择与价值评估分离</td><td>P. 94–95</td></tr>
+<tr><td><a href="./dueling-dqn.html">Dueling DQN</a></td><td>共享特征提取器 + Value / Advantage 双分支</td><td>P. 96–99</td></tr>
+<tr><td><a href="./noisy-dqn.html">NoisyNet DQN</a></td><td>参数噪声驱动探索</td><td>P. 99</td></tr>
+<tr><td><a href="./prioritized-replay.html">Prioritized Experience Replay</a></td><td>优先级采样与 IS 偏差修正</td><td>P. 100</td></tr>
+<tr><td><a href="./categorical-dqn.html">Categorical DQN</a></td><td>离散回报支持点与概率分布</td><td>P. 101–102</td></tr>
+<tr><td><a href="./n-step-dqn.html">N-step Return for DQN</a></td><td>累计多步奖励后再 Bootstrap</td><td>P. 74, 103</td></tr>
+<tr><td><a href="./rainbow-dqn.html">Rainbow DQN</a></td><td>六类互补改进的组合</td><td>P. 103</td></tr>
+</tbody></table></div></section>
+
+<section class="article-section" id="my-understanding"><div class="section-index">07 / MY UNDERSTANDING</div><h2>我的理解：DQN 的关键不只是把 Q 表换成网络</h2>
+<p>DQN 的确把 $Q(s,a)$ 从表格条目变成了参数化函数，但函数近似也带来了新的训练难点：样本之间可能高度相关，TD Target 会随着在线网络参数变化而漂移，神经网络也需要在持续交互中重复利用数据。</p>
+<p>因此原始 DQN 的两个核心稳定化机制有明确分工：Experience Replay 改变训练样本的组织与复用方式；Target Network 则让 Bootstrap 目标在一段时间内保持相对稳定。它们共同支撑了从 Tabular Q-Learning 到 Deep Q-Learning 的过渡。</p>
+<p>后续章节再分别处理 DQN 的其他问题：过估计、状态与动作价值表示、探索、样本优先级、回报分布以及多步奖励传播。它们不是 DQN 页面里的附属小节，而是围绕同一基础方法展开的独立改进。</p></section>
+
+<section class="article-section" id="self-check"><div class="section-index">08 / SELF CHECK</div><h2>检验本章理解</h2>
+<div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>原始 DQN 为什么同时需要 Experience Replay 和 Target Network？</h3><button class="answer-toggle" data-answer="answer-dqn-base">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-dqn-base" hidden>Experience Replay 打散连续样本的相关性并允许经验复用；Target Network 让 TD Target 在一段时间内相对稳定。前者主要作用于数据采样，后者主要作用于学习目标。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./function-approximation.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Function Approximation · 函数近似</strong></a><div class="chapter-switcher-index"><strong>10 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./double-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Double DQN · 双重 DQN</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Deep Q-Network · Pages 91–93</strong><p>本章只整理手写原稿第 91–93 页的 DQN 基础：Q-Network、Bellman Optimality Target、Target Network、Experience Replay 与训练循环。Double DQN 等方法已拆分为后续独立章节。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>

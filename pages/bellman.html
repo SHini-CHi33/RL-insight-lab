@@ -9,6 +9,7 @@
   <title>Bellman Equations | RL Insight Lab</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/bellman.css">
+  <link rel="stylesheet" href="../css/enhancements.css">
 
   <script>
     window.MathJax = {
@@ -23,6 +24,7 @@
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   <script type="module" src="../js/bellman.js"></script>
+  <script type="module" src="../js/i18n.js"></script>
 </head>
 
 <body>
@@ -116,6 +118,12 @@
 
           <div class="article-accent-line"></div>
         </header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./foundations.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Reinforcement Learning Foundations · 强化学习基础</strong></a>
+  <div class="chapter-switcher-index"><strong>02 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./dynamic-programming.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Dynamic Programming · 动态规划</strong></a>
+</nav>
+
 
         <!-- MOTIVATION -->
         <section class="article-section" id="motivation">
@@ -406,7 +414,7 @@
           <h2>Why can value functions be updated recursively?</h2>
 
           <p>
-            在原始笔记第 11、15 页，你使用一个由四个状态构成的循环例子，
+            在原始笔记第 11、15 页，我使用一个由四个状态构成的循环例子，
             展示了 State Value 如何相互依赖。
           </p>
 
@@ -482,7 +490,7 @@
           <p>
             当状态空间有限时，可以把所有状态价值放进一个向量，
             将转移概率整理成状态转移矩阵。
-            这对应你原始笔记第 13–14 页以及第 20–21 页的推导。
+            这对应我的原始笔记第 13–14 页以及第 20–21 页的推导。
           </p>
 
           <h3>6.1 构造向量和矩阵</h3>
@@ -676,7 +684,7 @@
           <h3>7.4 如果 Policy 从来不选择某个动作，它还有 Action Value 吗？</h3>
 
           <p>
-            这是你原始笔记第 24 页提出的问题。
+            这是我在原始笔记第 24 页提出的问题。
             假设当前 Policy 在状态 $s_1$ 下始终选择动作 $a_2$：
           </p>
 
@@ -725,45 +733,50 @@
             它们不是独立于数学内容之外的补充，而是理解 Bellman Equations 的关键。
           </p>
 
-          <div class="insight-record">
-            <span>INSIGHT 01 · RETURN & STATE VALUE</span>
+          <div class="understanding-card insight-summary-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>MY UNDERSTANDING · INSIGHT 01</span></div>
             <h3>Return 是一次轨迹的结果，State Value 是期望。</h3>
             <p>
               即使初始状态相同，策略采样和环境转移也可能产生不同的轨迹，
               所以必须通过期望来定义状态的长期价值。
             </p>
-            <small>ORIGINAL NOTES · P. 11, 16</small>
+            <div class="understanding-takeaway">Return 描述一次实际经历；$V^\pi(s)$ 则对策略 $\pi$ 下可能出现的 Return 求期望。</div>
+            <small class="understanding-source">ORIGINAL NOTES · P. 11, 16</small>
           </div>
 
-          <div class="insight-record">
-            <span>INSIGHT 02 · BELLMAN EQUATION</span>
+          <div class="understanding-card insight-summary-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>MY UNDERSTANDING · INSIGHT 02</span></div>
             <h3>Bellman Equation 是递归关系，不是一个求解算法。</h3>
             <p>
               Policy 和 Environment 给出动作、奖励与状态转移的概率，
               Bellman Equation 则描述这些概率如何共同决定状态价值。
             </p>
-            <small>ORIGINAL NOTES · P. 18</small>
+            <div class="understanding-takeaway">Bellman Equation 定义价值之间的关系；Policy Evaluation、Value Iteration 等方法才利用这种关系求解。</div>
+            <small class="understanding-source">ORIGINAL NOTES · P. 18</small>
           </div>
 
-          <div class="insight-record">
-            <span>INSIGHT 03 · BOOTSTRAPPING</span>
+          <div class="understanding-card insight-summary-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>MY UNDERSTANDING · INSIGHT 03</span></div>
             <h3>当前价值可以通过后续状态价值递归表达。</h3>
             <p>
               价值估计可以作为下一轮更新的组成部分，
               这让我们不必每次都等到完整轨迹结束才更新。
             </p>
-            <small>ORIGINAL NOTES · P. 14–15</small>
+            <div class="understanding-takeaway">Bootstrapping 使用已有的后续状态价值构造当前更新目标，不必等待完整 Episode 结束。</div>
+            <small class="understanding-source">ORIGINAL NOTES · P. 14–15</small>
           </div>
 
-          <div class="insight-record">
-            <span>INSIGHT 04 · ACTION VALUE</span>
+          <div class="understanding-card insight-summary-card">
+            <div class="understanding-heading"><span class="understanding-star">✳</span><span>MY UNDERSTANDING · INSIGHT 04</span></div>
             <h3>评价动作，需要固定当前动作，再考虑之后的策略。</h3>
             <p>
               $Q^\pi(s,a)$ 评价的是在状态 $s$ 下先执行动作 $a$，
               随后按照 $\pi$ 行动时的期望 Return。
             </p>
-            <small>ORIGINAL NOTES · P. 22–24</small>
+            <div class="understanding-takeaway">先固定第一步动作 $a$，从下一状态开始再遵循策略 $\pi$。</div>
+            <small class="understanding-source">ORIGINAL NOTES · P. 22–24</small>
           </div>
+
         </section>
 
         <!-- INTERACTIVE PLAYGROUND -->
@@ -871,7 +884,7 @@
 
         <!-- SELF CHECK -->
         <section class="article-section self-check-section" id="self-check">
-          <div class="section-index">10 / CHECK YOUR UNDERSTANDING</div>
+          <div class="section-index">10 / 检验本节理解</div>
           <h2>Self Check</h2>
 
           <p>
@@ -912,19 +925,15 @@
         </section>
 
         <!-- NEXT CHAPTER -->
-        <section class="next-chapter">
-          <div>
-            <span>NEXT CONCEPT</span>
-            <h2>Bellman Optimality Equation</h2>
-            <p>从给定 Policy 的状态价值，进一步理解最优状态价值与最优策略。</p>
-          </div>
-          <button class="next-placeholder" type="button" disabled>
-            Coming next
-          </button>
-        </section>
 
         <!-- SOURCE -->
-        <footer class="article-source">
+        
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation">
+  <a class="chapter-switcher-link chapter-switcher-prev" href="./foundations.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Reinforcement Learning Foundations · 强化学习基础</strong></a>
+  <div class="chapter-switcher-index"><strong>02 / 09</strong><small>主线学习路径 · LEARNING PATH</small></div>
+  <a class="chapter-switcher-link chapter-switcher-next" href="./dynamic-programming.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Dynamic Programming · 动态规划</strong></a>
+</nav>
+<footer class="article-source">
           <span>ORIGINAL SOURCE</span>
           <strong>强化学习笔记.pdf · Pages 11–24</strong>
           <p>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="NoisyNet DQN · Move exploration noise from the action-selection rule into trainable network parameters.">
+<meta name="theme-color" content="#fbf8f1"><title>NoisyNet DQN | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head>
+<body><div class="article-site">
+<header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part VI · Deep Value-Based Learning</strong></div>
+<main class="article-layout">
+<aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a>
+<a href="#core-mechanism" class="toc-link">02. Core Mechanism</a>
+<a href="#my-understanding" class="toc-link">03. My Understanding</a>
+<a href="#self-check" class="toc-link">04. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>NoisyNet DQN</strong><small>P. 99</small></div></aside>
+<article class="article-content">
+<header class="article-hero"><div class="article-meta"><span class="article-category">PART VI · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>NoisyNet DQN</h1><p class="article-subtitle">Move exploration noise from the action-selection rule into trainable network parameters.</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 99</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./dueling-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Dueling DQN · 对偶网络</strong></a><div class="chapter-switcher-index"><strong>13 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./prioritized-replay.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Prioritized Experience Replay · 优先经验回放</strong></a></nav>
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION · P. 99</div><h2>探索能不能不只依赖 ε-greedy 的随机动作？</h2><p>ε-greedy 在动作选择时，以一定概率随机行动、以其余概率选择当前贪心动作。NoisyNet 改变了注入随机性的层级：不只在动作端切换行为，而是在网络线性层的参数中加入噪声，让网络自身的输出受到参数扰动。</p></section>
+
+<section class="article-section" id="core-mechanism"><div class="section-index">02 / CORE MECHANISM · P. 99</div><h2>NoisyNet：把探索噪声放进网络参数</h2>
+<p>普通 DQN 通常通过 $\epsilon$-greedy 探索：以概率 $\epsilon$ 随机选动作，以 $1-\epsilon$ 的概率选择当前最大 Q 值对应的动作。这种探索在动作层面直接切换随机与贪心行为。</p>
+<p>NoisyNet 的思路不同：在网络的线性层中，对权重和偏置引入可学习的噪声参数。原来的线性层为 $y=Wx+b$，带噪声后写成：</p>
+<div class="equation-card equation-primary">$$\widetilde W=\mu_W+\sigma_W\odot\epsilon_W,\qquad \widetilde b=\mu_b+\sigma_b\odot\epsilon_b$$</div>
+<div class="equation-card">$$y=\widetilde W x+\widetilde b$$</div>
+<p>其中 $\mu$ 表示可学习的参数均值，$\sigma$ 表示可学习的噪声尺度，$\epsilon$ 是采样得到的随机噪声，$\odot$ 表示逐元素乘法。网络不仅学习“参数应该取什么值”，也学习“参数需要多大的探索噪声”。</p>
+<figure class="dqn-figure"><div class="dqn-noisy-flow"><div class="dqn-noisy-column"><span class="dqn-mini-label">TRAINABLE PARAMETERS</span><strong>μ<sub>W</sub>, μ<sub>b</sub></strong><small>参数均值</small></div><div class="dqn-noisy-symbol">+</div><div class="dqn-noisy-column"><span class="dqn-mini-label">LEARNED SCALE × RANDOM NOISE</span><strong>σ ⊙ ε</strong><small>噪声幅度由网络学习，噪声由采样产生</small></div><div class="dqn-noisy-symbol">→</div><div class="dqn-noisy-column dqn-noisy-result"><span class="dqn-mini-label">NOISY LAYER</span><strong>W̃, b̃</strong><small>形成带噪声的 Q-Network</small></div></div><figcaption>图 4. NoisyNet 在参数层注入噪声，而不是只在动作输出端随机替换动作。</figcaption></figure>
+<p>由于噪声改变了网络参数，同一个状态可能得到不同的动作价值排序；探索因此能够由网络自身的参数噪声驱动。与每一步独立地随机挑动作相比，这种参数级扰动可以形成更连贯、与状态输入相关的探索行为。</p>
+<p>原稿提出的理解是：网络的随机性可以承担一部分探索职责，因此可以减少对 $\epsilon$-greedy 的依赖；但在具体任务中，NoisyNet 并不禁止继续配合其他探索机制。</p></section>
+
+<section class="article-section" id="my-understanding"><div class="section-index">03 / MY UNDERSTANDING</div><h2>我的理解：NoisyNet DQN 应该解决哪一个问题？</h2><p>NoisyNet 的核心不是给最终 Q 值随手加一个随机数，而是把权重与偏置写成可学习均值加噪声尺度乘随机变量。网络既学习参数均值，也学习噪声尺度；噪声因此参与策略输出的形成。它可以减少对外部 ε-greedy 的依赖，但不意味着其他探索方式在任何任务中都不能使用。</p></section>
+
+<section class="article-section" id="self-check"><div class="section-index">04 / SELF CHECK</div><h2>检验本章理解</h2><div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>NoisyNet 把噪声加在什么位置？噪声尺度是否由网络学习？</h3><button class="answer-toggle" data-answer="answer-noisy-dqn">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-noisy-dqn" hidden>噪声进入网络的权重和偏置参数；均值 μ 与噪声尺度 σ 都是可学习参数，随机变量 ε 在前向过程中采样。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./dueling-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Dueling DQN · 对偶网络</strong></a><div class="chapter-switcher-index"><strong>13 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./prioritized-replay.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Prioritized Experience Replay · 优先经验回放</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>NoisyNet DQN · Page 99</strong><p>本章按手写原稿 P. 99 整理。原有算法解释、数学公式与结构图从 DQN 综合页中拆出，保留在本章；本页仅讨论 NoisyNet DQN，不再与其他扩展混排。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
