@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Dueling DQN · Separate state value from action advantage while sharing the feature-extraction backbone.">
+<meta name="theme-color" content="#fbf8f1"><title>Dueling DQN | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head>
+<body><div class="article-site">
+<header class="site-header article-header"><a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a><nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab">Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Part VI · Deep Value-Based Learning</strong></div>
+<main class="article-layout">
+<aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link active">01. Motivation</a>
+<a href="#core-mechanism" class="toc-link">02. Core Mechanism</a>
+<a href="#my-understanding" class="toc-link">03. My Understanding</a>
+<a href="#self-check" class="toc-link">04. Self Check</a></nav><div class="toc-source"><span>CHAPTER SOURCE</span><strong>Dueling DQN</strong><small>P. 96–99</small></div></aside>
+<article class="article-content">
+<header class="article-hero"><div class="article-meta"><span class="article-category">PART VI · DEEP VALUE-BASED LEARNING</span><span class="meta-divider">/</span><span>REINFORCEMENT LEARNING</span></div><h1>Dueling DQN</h1><p class="article-subtitle">Separate state value from action advantage while sharing the feature-extraction backbone.</p><div class="article-info"><span>THEORY & DERIVATION</span><span>P. 96–99</span><span>PERSONAL UNDERSTANDING</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./double-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Double DQN · 双重 DQN</strong></a><div class="chapter-switcher-index"><strong>12 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./noisy-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>NoisyNet DQN · 参数噪声探索</strong></a></nav>
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION · P. 96–99</div><h2>为什么一个 Q 输出头可能没有充分表达状态结构？</h2><p>在一些状态下，整体处境本身就很重要，而不同动作之间的相对差别可能很小。若网络只为每个动作直接输出 Q 值，状态整体价值与动作相对优势就混在同一组输出里。Dueling DQN 将这两种信息拆开学习，同时保留共享的前端特征提取器。</p></section>
+
+<section class="article-section" id="core-mechanism"><div class="section-index">02 / CORE MECHANISM · P. 96–99</div><h2>Dueling DQN：把状态价值与动作优势拆开学习</h2>
+<h3>一、为什么要拆成 Value 和 Advantage？</h3>
+<p>普通 DQN 直接为每个动作输出一个 $Q(s,a)$。但在某些状态下，动作之间的差异并不明显：无论选择哪个动作，状态本身可能都处于一个高价值或低价值区域。此时，如果只关心“这个状态整体好不好”，普通 Q 输出头仍然需要分别估计各个动作的价值。</p>
+<p>Dueling DQN 借用了 Advantage Function 的分解思想，将动作价值拆成两部分：</p>
+<div class="equation-card equation-primary">$$A(s,a)=Q(s,a)-V(s)$$</div>
+<p>$V(s)$ 描述状态本身的价值，$A(s,a)$ 描述在状态 $s$ 下选择动作 $a$ 相对于该状态基准的额外优势。它们的关注点不同：一个回答“当前状态总体处境如何”，另一个回答“在这个状态下哪个动作更值得选”。</p>
+<h3>二、从最优价值关系得到聚合公式</h3>
+<p>对最优动作价值函数，有：</p>
+<div class="equation-card">$$V^*(s)=\max_a Q^*(s,a)$$</div>
+<p>因此：</p>
+<div class="equation-card">$$\max_a A^*(s,a)=\max_a\left(Q^*(s,a)-V^*(s)\right)=0$$</div>
+<p>把这条约束代回 $Q=V+A$，就得到原稿采用的最大值归一化聚合形式：</p>
+<div class="equation-card equation-primary">$$Q(s,a;\theta,\alpha,\beta)=V(s;\theta,\beta)+A(s,a;\theta,\alpha)-\max_{a'}A(s,a';\theta,\alpha)$$</div>
+<p>实际训练时，也常见用 Advantage 的动作均值替代最大值：</p>
+<div class="equation-card">$$Q(s,a)=V(s)+A(s,a)-\frac{1}{|\mathcal A|}\sum_{a'}A(s,a')$$</div>
+<p>两种形式都在处理同一个问题：若简单写成 $Q=V+A$，那么把 $V$ 增加一个常数、同时把所有 $A$ 减去同一个常数，最终的 $Q$ 完全不变。网络就无法唯一地区分 Value 与 Advantage。减去最大值或均值可以固定这种自由度，让两个分支的表示更可辨识。</p>
+<h3>三、最关键的网络结构：共享特征提取器 + 双分支</h3>
+<p>这张结构图是 Dueling DQN 最重要的部分。网络并不是把输入复制成两套完全独立的模型：前面的卷积层 / Feature Encoder 是共享的，状态特征 $h(s)$ 在这里被提取一次；之后才分成 Value Stream 和 Advantage Stream。</p>
+<figure class="dqn-figure dqn-architecture-figure"><div class="dqn-figure-scroll"><svg class="dqn-svg dqn-dueling-svg" viewBox="0 0 1040 440" role="img" aria-labelledby="duelingTitle duelingDesc"><title id="duelingTitle">Dueling DQN 共享特征网络与双分支结构图</title><desc id="duelingDesc">状态输入先通过共享卷积特征提取器，得到共同特征 h(s)，然后分成 Value Stream 输出一个 V(s) 标量，Advantage Stream 输出每个动作的 A(s,a)，最后通过减去最大优势值聚合成所有动作的 Q 值。</desc><defs><marker id="dqn-arrow-dueling" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9a805d"/></marker></defs>
+<rect class="dqn-svg-box dqn-svg-input" x="22" y="183" width="112" height="70" rx="12"/><text x="78" y="212" text-anchor="middle">State</text><text class="dqn-svg-sub" x="78" y="234" text-anchor="middle">s</text>
+<path class="dqn-svg-line" d="M134 218 H177" marker-end="url(#dqn-arrow-dueling)"/>
+<rect class="dqn-svg-box dqn-svg-shared" x="188" y="160" width="200" height="116" rx="14"/><text x="288" y="194" text-anchor="middle">Shared Feature</text><text x="288" y="218" text-anchor="middle">Extractor</text><text class="dqn-svg-sub" x="288" y="246" text-anchor="middle">Conv / Encoder</text>
+<path class="dqn-svg-line" d="M388 218 H430" marker-end="url(#dqn-arrow-dueling)"/><circle class="dqn-svg-junction" cx="438" cy="218" r="6"/>
+<path class="dqn-svg-line" d="M438 218 V102 H485" marker-end="url(#dqn-arrow-dueling)"/><path class="dqn-svg-line" d="M438 218 V333 H485" marker-end="url(#dqn-arrow-dueling)"/>
+<rect class="dqn-svg-box dqn-svg-value" x="496" y="60" width="180" height="82" rx="13"/><text x="586" y="94" text-anchor="middle">Value Stream</text><text class="dqn-svg-sub" x="586" y="119" text-anchor="middle">Dense → scalar V(s)</text>
+<rect class="dqn-svg-box dqn-svg-advantage" x="496" y="292" width="180" height="82" rx="13"/><text x="586" y="326" text-anchor="middle">Advantage Stream</text><text class="dqn-svg-sub" x="586" y="351" text-anchor="middle">Dense → A(s,a₁…aₙ)</text>
+<path class="dqn-svg-line" d="M676 101 H728 V169 H767" marker-end="url(#dqn-arrow-dueling)"/><path class="dqn-svg-line" d="M676 333 H728 V271 H767" marker-end="url(#dqn-arrow-dueling)"/>
+<rect class="dqn-svg-box dqn-svg-aggregate" x="778" y="151" width="230" height="137" rx="14"/><text x="893" y="185" text-anchor="middle">Aggregation</text><text class="dqn-svg-sub" x="893" y="213" text-anchor="middle">V(s) + A(s,a) − max A(s,·)</text><path class="dqn-svg-line" d="M893 288 V326" marker-end="url(#dqn-arrow-dueling)"/><text x="893" y="354" text-anchor="middle">Q(s,a₁), …, Q(s,aₙ)</text><text class="dqn-svg-caption" x="520" y="412" text-anchor="middle">共享干路只提取一次状态特征；两个输出分支分别学习状态价值与动作相对优势</text></svg></div><figcaption>图 3. Dueling DQN 的公用网络（Shared Feature Extractor）与 Value / Advantage 双分支。注意：不是两个互不相干的完整网络，而是共享前端后再分流。</figcaption></figure>
+<p>如果输入是图像，共享部分通常由卷积层提取视觉特征；如果输入是向量状态，也可以由全连接层或其他 Encoder 提取特征。两个 Stream 在共享特征之上分别学习：Value Stream 输出一个标量，Advantage Stream 输出与动作数相同的向量。</p>
+<h3>四、为什么这种拆分可能有帮助？</h3>
+<p>假设某个状态已经明显处于高价值区域，但此时不同动作的相对收益差异很小。普通 DQN 需要逐个动作输出相近的高值；Dueling DQN 可以先通过 Value Stream 学习这个状态的整体价值，再由 Advantage Stream 细化动作之间的差别。反过来，如果状态本身价值较低，Value Stream 也能先提供一个共同基准。</p>
+<p>这并不意味着 Advantage 分支可以忽略，也不意味着所有环境都会因此提升。它的价值在于把两个统计上不同的问题分开表示，并通过共享特征保留状态表征的共同信息。</p>
+<div class="dqn-note"><strong>我需要记住的结构顺序：</strong>State → Shared Feature Extractor → 分成 Value / Advantage 两支 → Aggregation → 每个动作的 Q(s,a)。如果只记住 $Q=V+A$ 而忘记共享干路与双分支结构，就没有真正掌握 Dueling DQN。</div></section>
+
+<section class="article-section" id="my-understanding"><div class="section-index">03 / MY UNDERSTANDING</div><h2>我的理解：Dueling DQN 应该解决哪一个问题？</h2><p>这章最重要的结构关系是“共享干路，分叉学习，最后聚合”：输入状态先经过一次共享特征提取；Value Stream 输出一个 V(s)，Advantage Stream 输出各动作的 A(s,a)；随后通过归一化的聚合公式恢复 Q(s,a)。原稿使用减去最大 Advantage 的形式，也讨论了均值归一化这一常见变体。</p></section>
+
+<section class="article-section" id="self-check"><div class="section-index">04 / SELF CHECK</div><h2>检验本章理解</h2><div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>Dueling DQN 的 Value Stream 和 Advantage Stream 前面是不是两套完全独立的网络？</h3><button class="answer-toggle" data-answer="answer-dueling-dqn">Reveal answer <span>＋</span></button><div class="quiz-answer" id="answer-dueling-dqn" hidden>不是。状态先经过共享的 Feature Extractor，之后才分成 Value 与 Advantage 两个分支；前者输出一个状态价值，后者输出每个动作的相对优势。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./double-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Double DQN · 双重 DQN</strong></a><div class="chapter-switcher-index"><strong>12 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./noisy-dqn.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>NoisyNet DQN · 参数噪声探索</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK & REFERENCES</span><strong>Dueling DQN · Pages 96–99</strong><p>本章按手写原稿 P. 96–99 整理。原有算法解释、数学公式与结构图从 DQN 综合页中拆出，保留在本章；本页仅讨论 Dueling DQN，不再与其他扩展混排。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
