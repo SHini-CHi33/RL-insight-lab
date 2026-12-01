@@ -65,7 +65,7 @@ addPanel("gridworld",
           '<div class="grid-vector-operator"><strong id="gridVectorOperator">\\(T^*\\)</strong><span>→</span></div>' +
           '<div class="grid-vector-column"><div class="grid-vector-column-head"><span>OUTPUT VECTOR</span><strong id="gridVectorAfterLabel">\\(V_{k+1}\\)</strong></div><div class="grid-vector-values" id="gridVectorAfter"></div></div>' +
         '</div>' +
-        '<div class="grid-operator-secondary" id="gridOperatorFormula">\\(T^*V(s)=\\max_a\\{r(s,a)+\\gamma V(s\\prime)\\}\\)</div>' +
+        '<div class="grid-operator-secondary" id="gridOperatorFormula">\\(T^*V(s)=\\max_a\\{r(s,a)+\\gamma V(s^{\\prime})\\}\\)</div>' +
         '<div class="grid-policy-improve" id="gridPolicyImproveFormula" hidden>\\(\\pi_{k+1}(s)=\\arg\\max_a\\{r(s,a)+\\gamma V^{\\pi_k}(s\\prime)\\}\\)</div>' +
         '<div class="grid-method-relation" id="gridMethodRelation">Value Iteration applies the optimality operator directly. Its greedy policy is read from the action values after the update.</div>' +
         '<p class="grid-vector-footnote">Vector order: S1–S12 in row-major order, excluding WALL / terminal states. The vector shows the state-value transition produced by the current update.</p>' +
@@ -479,7 +479,7 @@ byId("gridRun")?.addEventListener("click",()=>{
 });
 byId("gridReset")?.addEventListener("click",resetGrid);
 byId("gridMethod")?.addEventListener("change",resetGrid);
-byId("gridFocusState")?.addEventListener("change",renderGridVector);
+byId("gridFocusState")?.addEventListener("change",()=>{renderGridVector();typesetGridMath();});
 bind(["gridGamma","gridReward"],()=>{
   write("gridGammaOut",fmt(read("gridGamma")));
   write("gridRewardOut",fmt(read("gridReward")));
