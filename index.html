@@ -473,6 +473,7 @@
             <button class="filter-button" data-note-filter="planning">Planning</button>
             <button class="filter-button" data-note-filter="model-free">Model-Free</button>
             <button class="filter-button" data-note-filter="supporting-math">Supporting Math</button>
+            <button class="filter-button" data-note-filter="td-learning">Temporal Difference</button>
             <button class="filter-button" data-note-filter="value-approx">Function Approximation</button>
             <button class="filter-button" data-note-filter="deep-rl">Deep Value-Based</button>
             <button class="filter-button" data-note-filter="policy-gradient">Policy Gradient</button>
@@ -518,39 +519,44 @@
             </article>
           </section>
 
-          <section class="notes-group">
+                    <section class="notes-group">
             <div class="notes-group-heading">
               <span class="group-number">III</span>
-              <div><small>PART III</small><h2>Model-Free Learning</h2></div>
-              <span class="group-source">P. 41–46 · 58–80</span>
+              <div><small>PART III</small><h2>Monte Carlo Learning</h2></div>
+              <span class="group-source">P. 41–46</span>
             </div>
-            <article class="note-row" data-category="model-free" data-keywords="monte carlo mc exploring starts epsilon greedy episode return model free">
+            <article class="note-row" data-category="model-free" data-keywords="monte carlo mc exploring starts epsilon greedy episode return first visit every visit model free">
               <span class="note-number">06</span><div class="note-row-main"><h3>Monte Carlo Methods</h3><p>MC Basic · Exploring Starts · First Visit · Every Visit · ε-Greedy</p></div><span class="note-page">P. 41–46</span><button class="note-open" data-open-chapter="monte-carlo">Read <span>→</span></button>
-            </article>
-            </div>
-            <article class="note-row" data-category="model-free" data-keywords="temporal difference td learning td error bootstrapping sarsa q learning expected sarsa">
-              <span class="note-number">07</span><div class="note-row-main"><h3>Temporal-Difference Learning</h3><p>TD Target · TD Error · Bootstrapping · SARSA · Q-Learning · Expected SARSA</p></div><span class="note-page">P. 58–80</span><button class="note-open" data-open-chapter="td-learning">Read <span>→</span></button>
             </article>
           </section>
 
-<section class="notes-group supporting-math-group">
+          <section class="notes-group supporting-math-group">
             <div class="notes-group-heading">
               <span class="group-number">∑</span>
               <div><small>SUPPORTING MATHEMATICS</small><h2>Optimization Foundations</h2></div>
               <span class="group-source">P. 47–57</span>
             </div>
             <article class="note-row" data-category="supporting-math" data-keywords="optimization foundations stochastic approximation robbins monro gradient descent batch gradient descent stochastic gradient descent mini-batch">
-              <span class="note-number">08</span><div class="note-row-main"><h3>Optimization Foundations</h3><p>Stochastic Approximation · Robbins–Monro · Gradient Descent · BGD · SGD · Mini-batch</p></div><span class="note-page">P. 47–57</span><button class="note-open" data-open-chapter="optimization">Read <span>→</span></button>
+              <span class="note-number">07</span><div class="note-row-main"><h3>Optimization Foundations</h3><p>Online Average · Robbins–Monro · GD · BGD · SGD · Mini-batch</p></div><span class="note-page">P. 47–57</span><button class="note-open" data-open-chapter="optimization">Read <span>→</span></button>
             </article>
-            <p class="notes-group-annotation"><strong>注：</strong>本节整理强化学习中常用的支撑性数学工具，为后续函数近似、价值函数优化与策略梯度更新提供基础；它属于数学基础，不是独立的 Model-Free RL 算法。</p>
+            <p class="notes-group-annotation"><strong>注：</strong>本节是强化学习的支撑性数学基础，先于 TD 学习介绍随机近似与参数优化；Robbins–Monro 的求根框架会在下一章用于解释 TD 更新。</p>
           </section>
 
-
-
-                    <section class="notes-group">
+          <section class="notes-group">
             <div class="notes-group-heading">
               <span class="group-number">IV</span>
-              <div><small>PART IV</small><h2>Function Approximation</h2></div>
+              <div><small>PART IV</small><h2>Temporal-Difference Learning</h2></div>
+              <span class="group-source">P. 58–80</span>
+            </div>
+            <article class="note-row" data-category="td-learning" data-keywords="temporal difference td learning stochastic approximation robbins monro td error bootstrapping sarsa expected sarsa n-step q learning on policy off policy">
+              <span class="note-number">08</span><div class="note-row-main"><h3>Temporal-Difference Learning</h3><p>Robbins–Monro Connection · TD(0) · SARSA · Expected SARSA · n-step SARSA · Q-Learning</p></div><span class="note-page">P. 58–80</span><button class="note-open" data-open-chapter="td-learning">Read <span>→</span></button>
+            </article>
+          </section>
+
+<section class="notes-group">
+            <div class="notes-group-heading">
+              <span class="group-number">V</span>
+              <div><small>PART V</small><h2>Function Approximation</h2></div>
               <span class="group-source">P. 82–90</span>
             </div>
             <article class="note-row" data-category="value-approx" data-keywords="function approximation linear feature representation tabular value function">
@@ -560,8 +566,8 @@
 
           <section class="notes-group">
             <div class="notes-group-heading">
-              <span class="group-number">V</span>
-              <div><small>PART V</small><h2>Deep Value-Based Learning</h2></div>
+              <span class="group-number">VI</span>
+              <div><small>PART VI</small><h2>Deep Value-Based Learning</h2></div>
               <span class="group-source">P. 91–103</span>
             </div>
             <article class="note-row" data-category="deep-rl" data-keywords="dqn deep q network replay buffer target network">
@@ -574,8 +580,8 @@
 
           <section class="notes-group">
             <div class="notes-group-heading">
-              <span class="group-number">VI</span>
-              <div><small>PART VI</small><h2>Policy Gradient Methods</h2></div>
+              <span class="group-number">VII</span>
+              <div><small>PART VII</small><h2>Policy Gradient Methods</h2></div>
               <span class="group-source">P. 104–117</span>
             </div>
             <article class="note-row" data-category="policy-gradient" data-keywords="policy gradient objective reinforce baseline importance sampling">
@@ -585,8 +591,8 @@
 
           <section class="notes-group">
             <div class="notes-group-heading">
-              <span class="group-number">VII</span>
-              <div><small>PART VII</small><h2>Actor-Critic Methods</h2></div>
+              <span class="group-number">VIII</span>
+              <div><small>PART VIII</small><h2>Actor-Critic Methods</h2></div>
               <span class="group-source">P. 118–127</span>
             </div>
             <article class="note-row" data-category="actor-critic" data-keywords="actor critic qac a2c advantage off policy actor critic baseline">
@@ -596,8 +602,8 @@
 
           <section class="notes-group">
             <div class="notes-group-heading">
-              <span class="group-number">VIII</span>
-              <div><small>PART VIII</small><h2>Continuous Control</h2></div>
+              <span class="group-number">IX</span>
+              <div><small>PART IX</small><h2>Continuous Control</h2></div>
               <span class="group-source">P. 128–136</span>
             </div>
             <article class="note-row" data-category="continuous-control" data-keywords="deterministic policy gradient ddpg continuous action exploration noise target network">
@@ -610,8 +616,8 @@
 
           <section class="notes-group">
             <div class="notes-group-heading">
-              <span class="group-number">IX</span>
-              <div><small>PART IX</small><h2>Policy Optimization: TRPO → PPO</h2></div>
+              <span class="group-number">X</span>
+              <div><small>PART X</small><h2>Policy Optimization: TRPO → PPO</h2></div>
               <span class="group-source">TRPO P. 152–161 · PPO P. 137–151</span>
             </div>
             <article class="note-row" data-category="policy-optimization" data-keywords="policy optimization trpo trust region policy optimization ppo proximal policy optimization kl divergence surrogate objective natural gradient conjugate gradient line search gae generalized advantage estimation importance sampling probability ratio old new policy clipping clipped objective actor critic entropy">
@@ -623,8 +629,8 @@
 
           <section class="notes-group">
             <div class="notes-group-heading">
-              <span class="group-number">X</span>
-              <div><small>PART X</small><h2>Off-policy Stochastic Control</h2></div>
+              <span class="group-number">+</span>
+              <div><small>SUPPLEMENT</small><h2>Off-policy Stochastic Control</h2></div>
               <span class="group-source">P. 162–173</span>
             </div>
             <article class="note-row" data-category="sac" data-keywords="sac soft actor critic maximum entropy off policy stochastic actor twin q temperature">
