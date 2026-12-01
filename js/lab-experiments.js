@@ -384,9 +384,9 @@ function renderGridVector() {
     write("gridOperatorKicker","POLICY ITERATION · FULL POLICY EVALUATION");
     writeHTML("gridOperatorEquation","\\(V^{\\pi}=r^{\\pi}+\\gamma P^{\\pi}V^{\\pi}\\)");
     write("gridOperatorDescription","Hold the current policy fixed and repeat Tπ backups until the Bellman expectation residual is small; then improve π once.");
-    write("gridVectorBeforeLabel","Vπ · before PE");
-    write("gridVectorAfterLabel","Vπ · evaluated");
-    write("gridVectorOperator","Tπ → fixed point");
+    writeHTML("gridVectorBeforeLabel","\\(V_0^{\\pi_k}\\)");
+    writeHTML("gridVectorAfterLabel","\\(V^{\\pi_k}\\)");
+    writeHTML("gridVectorOperator","\\(T^{\\pi_k}\\)");
     writeHTML("gridOperatorFormula","\\(V_{m+1}^{\\pi}=T^\\pi V_m^\\pi=r^\\pi+\\gamma P^\\pi V_m^\\pi\\)");
     write("gridMethodRelation","Full Policy Iteration evaluates a fixed policy close to its Bellman fixed point before taking a greedy improvement. It is the long-evaluation limit of Truncated Policy Iteration.");
     improvement?.removeAttribute("hidden");
@@ -404,21 +404,21 @@ function renderGridVector() {
     const policyQ=gridActionValue(r,c,policyAction,after);
     const greedy=bestGridAction(r,c,after);
     writeHTML("gridStateComputation",
-      '<strong>Policy Evaluation · '+(isPI?"converged":"truncated")+'</strong><span>Ṽπ(S'+stateId+') at ('+(r+1)+','+(c+1)+') ≈ r + γṼπ(s′) = '+fmt(policyQ,3)+'</span><small>π used during evaluation: '+policyAction.arrow+' · '+policyAction.key+'</small>' +
-      '<strong>Policy Improvement</strong><span>π′(S'+stateId+') = arg maxₐ Qπ(S'+stateId+',a) = '+greedy.best.arrow+'</span>');
+      '<strong>Policy Evaluation · '+(isPI?"converged":"truncated")+'</strong><span>\\(T^{\\pi_k}\\widetilde V_{k+1}(S_{'+stateId+'})\\) = r + γV(s′) = '+fmt(policyQ,3)+'</span><small><span>Policy used during evaluation:</span> '+policyAction.arrow+' <em>'+policyAction.key.toUpperCase()+'</em></small>' +
+      '<strong>Policy Improvement</strong><span>\\(\\pi_{k+1}(S_{'+stateId+'})=\\arg\\max_a Q^{\\pi_k}(S_{'+stateId+'},a)\\)</span><small><span>Greedy action:</span> '+greedy.best.arrow+' <em>'+greedy.best.key.toUpperCase()+'</em></small>');
     writeHTML("gridActionCalculations",greedy.values.map((item)=>{
       const active=item.action.key===greedy.best.key;
-      return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' '+item.action.key+' → ('+(item.next[0]+1)+','+(item.next[1]+1)+')</span><small>r='+fmt(item.reward,2)+' + '+fmt(read("gridGamma"),2)+'×'+fmt(item.bootstrap,2)+'</small><strong>'+fmt(item.value,3)+'</strong></div>';
+      return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' <em>'+item.action.key.toUpperCase()+'</em> → ('+(item.next[0]+1)+','+(item.next[1]+1)+')</span><small>r='+fmt(item.reward,2)+' + '+fmt(read("gridGamma"),2)+'×'+fmt(item.bootstrap,2)+'</small><strong>'+fmt(item.value,3)+'</strong></div>';
     }).join(""));
   } else {
     const base=gridLastOperation==="vi"?before:gridValues;
     const actionValues=bestGridAction(r,c,base);
     const best=actionValues.bestValue;
     writeHTML("gridStateComputation",
-      '<strong>Bellman Optimality Backup</strong><span>Vₖ₊₁(S'+stateId+') at ('+(r+1)+','+(c+1)+') = maxₐ Q(S,a | Vₖ) = '+fmt(best,3)+'</span><small>Each action looks one step ahead and bootstraps from the input vector.</small>');
+      '<strong>Bellman Optimality Backup</strong><span>\\(V_{k+1}(S_{'+stateId+'})\\) at ('+(r+1)+','+(c+1)+') = \\(\\max_a Q(S,a\\mid V_k)\\) = '+fmt(best,3)+'</span><small>Each action looks one step ahead and bootstraps from the input vector.</small>');
     writeHTML("gridActionCalculations",actionValues.values.map((item)=>{
       const active=item.action.key===actionValues.best.key;
-      return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' '+item.action.key+' → ('+(item.next[0]+1)+','+(item.next[1]+1)+')</span><small>r='+fmt(item.reward,2)+' + '+fmt(read("gridGamma"),2)+'×'+fmt(item.bootstrap,2)+'</small><strong>'+fmt(item.value,3)+'</strong></div>';
+      return '<div class="grid-action-value'+(active?' is-best':'')+'"><span>'+item.action.arrow+' <em>'+item.action.key.toUpperCase()+'</em> → ('+(item.next[0]+1)+','+(item.next[1]+1)+')</span><small>r='+fmt(item.reward,2)+' + '+fmt(read("gridGamma"),2)+'×'+fmt(item.bootstrap,2)+'</small><strong>'+fmt(item.value,3)+'</strong></div>';
     }).join(""));
   }
 }
