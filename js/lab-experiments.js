@@ -64,7 +64,7 @@ addPanel("gridworld",
   '<div class="gridworld-lab-layout">' +
     '<div class="gridworld-board-wrap"><div class="gridworld-board" id="gridBoard"></div><div class="gridworld-legend"><span>Goal +1</span><span>Pit −1</span><span>Wall</span><span>Arrows = Greedy Policy</span></div></div>' +
     '<div class="gridworld-right-column">' +
-      '<div class="gridworld-readout"><div class="lab-stat-row"><span>Outer Iteration</span><strong id="gridIter">0</strong></div><div class="lab-stat-row"><span>Max |ΔV|</span><strong id="gridDelta">0.000000</strong></div><div class="lab-stat-row"><span>Status</span><strong id="gridStatus">Ready</strong></div><p id="gridExplain" class="lab-insight-text">Choose an algorithm and run one update to inspect the Bellman-operator transformation.</p></div>' +
+      '<div class="gridworld-readout"><div class="lab-stat-row"><span>Outer Iteration</span><strong id="gridIter">0</strong></div><div class="lab-stat-row"><span>Max |ΔV|</span><strong id="gridDelta">0.000000</strong></div><div class="lab-stat-row"><span>Inner Bellman Sweeps</span><strong id="gridEvalSweeps">0</strong></div><div class="lab-stat-row"><span>Status</span><strong id="gridStatus">Ready</strong></div><p id="gridExplain" class="lab-insight-text">Choose an algorithm and run one update to inspect the Bellman-operator transformation.</p></div>' +
       '<div class="gridworld-vector-panel">' +
         '<div class="grid-operator-heading"><span class="grid-operator-kicker" id="gridOperatorKicker">VALUE ITERATION</span><strong id="gridOperatorEquation">Vₖ₊₁ = T* Vₖ</strong><p id="gridOperatorDescription">Apply the Bellman optimality operator once to the whole value vector.</p></div>' +
         '<div class="grid-vector-transform">' +
@@ -387,6 +387,7 @@ function renderGrid() {
   board.innerHTML=cells.join("");
   write("gridIter",String(gridIteration));
   write("gridDelta",fmt(gridMaxDelta,6));
+  write("gridEvalSweeps",String(gridEvaluationSweeps));
   write("gridGammaOut",fmt(read("gridGamma")));
   write("gridRewardOut",fmt(read("gridReward")));
   write("gridStatus",gridConverged?"Converged":"Learning");
