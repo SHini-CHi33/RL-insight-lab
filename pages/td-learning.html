@@ -234,7 +234,7 @@
           <p>这里的 $\max_{a'}Q(S_{t+1},a')$ 对应贪心 Target Policy。数据本身仍然可以由一个带探索的 Behavior Policy 生成，例如 $\epsilon$-greedy。于是，Q-Learning 不要求实际下一动作一定是贪心动作。</p>
           <h3>Q-Learning 的 Bellman 最优性固定点</h3>
           <p>相应的期望方程可以写成：</p>
-          <div class="equation-card">$g_{s,a}^{*}(Q)=Q(s,a)-\mathbb E\left[R_{t+1}+\gamma\max_{a'}Q(S_{t+1},a')\mid s,a\right]=0$</div>
+          <div class="equation-card equation-primary">$g_{s,a}^{*}(Q)=Q(s,a)-\mathbb E\left[R_{t+1}+\gamma\max_{a'}Q(S_{t+1},a')\mid s,a\right]=0$</div>
           <p>样本估计为当前 $Q(s,a)$ 减去一次 Transition 构造的最优性 Target。用 Robbins–Monro 的 $Q\leftarrow Q-\alpha\widehat g$ 更新，就得到 Q-Learning。与 SARSA 的区别并非是否使用随机近似，而是所逼近的固定点分别来自策略评估方程与 Bellman 最优性方程。</p>
           <h3>为什么它是 Off-policy？</h3>
           <p>因为 Q-Learning 更新时，Behavior Policy 负责收集经验，Target Policy 则通过 $\max_{a'}Q(s',a')$ 指向贪心策略，两者不必相同。实际探索行为可能选择次优动作，但 Q Target 仍然假设下一步采用当前估计下的贪心动作。</p>
