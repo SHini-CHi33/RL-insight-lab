@@ -162,11 +162,12 @@
             <table class="trpo-compare">
               <thead><tr><th>比较维度</th><th>Monte Carlo</th><th>TD(0)</th></tr></thead>
               <tbody>
+                <tr><td>数据更新方式</td><td>通常在 Episode 结束后使用完整轨迹</td><td>Online：每次 Transition 后即可更新</td></tr>
+                <tr><td>任务形式</td><td>自然适用于 Episodic Task；Continuing Task 需截断或另作处理</td><td>可以在 Episodic 或 Continuing Task 中持续进行一步更新</td></tr>
                 <tr><td>Target</td><td>完整采样 Return $G_t$</td><td>$R_{t+1}+\gamma V(S_{t+1})$</td></tr>
-                <tr><td>更新时间</td><td>通常需要 Episode 结束</td><td>每次 Transition 后即可更新</td></tr>
                 <tr><td>Bootstrapping</td><td>不使用</td><td>使用下一状态当前估计</td></tr>
-                <tr><td>Target 偏差与方差</td><td>完整 Return 是无偏样本目标，但方差常较高</td><td>Bootstrap Target 可能有偏，但方差通常较低</td></tr>
-                <tr><td>Continuing Task</td><td>完整 Episode Return 不一定可直接获得</td><td>可以持续进行一步更新</td></tr>
+                <tr><td>估计方差</td><td>通常较高，累积整段未来奖励的不确定性</td><td>通常较低，只引入一步采样与当前估计</td></tr>
+                <tr><td>Target 偏差</td><td>完整 Return 是无偏样本目标</td><td>Bootstrap Target 通常存在估计偏差</td></tr>
                 <tr><td>核心依赖</td><td>实际采样到的未来奖励序列</td><td>一步奖励与当前 Value Estimate</td></tr>
               </tbody>
             </table>
@@ -188,7 +189,7 @@
           <p>关键在于：$A_{t+1}$ 是行为策略实际采样出来的下一动作。SARSA 用它来构造 Target，因此它会评价“当前行为策略实际会采取的后续动作”。</p>
           <h3>把 SARSA 也写成 Robbins–Monro 形式</h3>
           <p>对固定的状态—动作对 $(s,a)$，SARSA 所对应的期望方程为：</p>
-          <div class="equation-card">$g_{s,a}^{\pi}(Q)=Q(s,a)-\mathbb E_\pi[R_{t+1}+\gamma Q(S_{t+1},A_{t+1})\mid s,a]=0$</div>
+          <div class="equation-card equation-primary">$g_{s,a}^{\pi}(Q)=Q(s,a)-\mathbb E_\pi\left[R_{t+1}+\gamma Q(S_{t+1},A_{t+1})\mid s,a\right]=0$</div>
           <p>当前 Transition 提供随机估计 $\widehat g_t=Q_t(S_t,A_t)-[R_{t+1}+\gamma Q_t(S_{t+1},A_{t+1})]$。代入 $Q\leftarrow Q-\alpha\widehat g_t$，就得到上面的 SARSA 增量更新。也就是说，SARSA 仍然是随机近似，只是未知量从 $V(s)$ 变成了 $Q(s,a)$。</p>
           <h3>SARSA 与 On-policy</h3>
           <p>在标准 SARSA 中，生成数据的 Behavior Policy 与被评价、改进的 Target Policy 是同一个策略。若行为策略是 $\epsilon$-greedy，那么即使当前存在贪心动作，也会保留一定概率探索其他动作；SARSA 的更新会把这种探索行为本身考虑进 Target。</p>
