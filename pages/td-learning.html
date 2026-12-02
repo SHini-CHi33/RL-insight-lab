@@ -46,12 +46,13 @@
           <a href="#expected-sarsa" class="toc-link">08. Expected SARSA</a>
           <a href="#n-step-sarsa" class="toc-link">09. n-step SARSA</a>
           <a href="#q-learning" class="toc-link">10. Q-Learning</a>
-          <a href="#policies" class="toc-link">11. Behavior vs Target Policy</a>
-          <a href="#comparison" class="toc-link">12. Algorithm Relationships</a>
-          <a href="#my-understanding" class="toc-link">13. My Understanding</a>
+          <a href="#q-learning-convergence" class="toc-link">11. Q-Learning Convergence</a>
+          <a href="#policies" class="toc-link">12. Behavior vs Target Policy</a>
+          <a href="#comparison" class="toc-link">13. Algorithm Relationships</a>
+          <a href="#my-understanding" class="toc-link">14. My Understanding</a>
           <a href="#self-check" class="toc-link">Self Check</a>
         </nav>
-        <div class="toc-source"><span>ORIGINAL SOURCE</span><strong>Handwritten Notes</strong><small>PDF · Pages 58–80</small></div>
+        <div class="toc-source"><span>ORIGINAL SOURCE</span><strong>Handwritten Notes</strong><small>PDF · Pages 58–81</small></div>
       </aside>
 
       <article class="article-content">
@@ -59,7 +60,7 @@
           <div class="article-meta"><span class="article-category">PART IV · TEMPORAL-DIFFERENCE LEARNING</span><span class="meta-divider">/</span><span>ROBBINS–MONRO · BOOTSTRAPPING · TD CONTROL</span></div>
           <h1>Temporal-Difference <em>Learning</em></h1>
           <p class="article-subtitle">把 Robbins–Monro 随机近似用于 Bellman 期望方程，再从 TD(0) 推进到 SARSA、Expected SARSA 与 Q-Learning。</p>
-          <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 58–80</span><span>POLICY EVALUATION · CONTROL</span></div>
+          <div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF P. 58–81</span><span>POLICY EVALUATION · CONTROL</span></div>
           <div class="article-accent-line"></div>
         </header>
         <nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation">
@@ -241,8 +242,24 @@
           <div class="derivation-note"><strong>Terminal State 处理：</strong><p>如果下一状态已经终止，不应再继续对其动作取最大值；此时 Bootstrap 项按任务定义置为 $0$，Target 就是最后一次即时奖励。</p></div>
         </section>
 
+        <section class="article-section" id="q-learning-convergence">
+          <div class="section-index">11 / Q-LEARNING CONVERGENCE · PDF P. 81</div>
+          <h2>Q-Learning 的随机近似收敛思路</h2>
+          <p>Q-Learning 不只是一个经验更新公式。它也可以从 Robbins–Monro 随机近似角度理解：我们希望找到使 Bellman Optimality Equation 成立的 $Q$ 函数，也就是最优动作价值函数的固定点。</p>
+          <div class="equation-card equation-primary">$Q^*(s,a)=\mathbb E\left[R_{t+1}+\gamma\max_{a'}Q^*(S_{t+1},a')\mid S_t=s,A_t=a\right]$</div>
+          <p>把最优性方程移到等号一侧，定义一个期望残差：</p>
+          <div class="equation-card equation-primary">$g^*_{s,a}(Q)=Q(s,a)-\mathbb E\left[R_{t+1}+\gamma\max_{a'}Q(S_{t+1},a')\mid s,a\right]$</div>
+          <p>目标就是找到 $g^*_{s,a}(Q)=0$ 的解。由于环境期望通常无法直接计算，我们用一次采样 Transition 构造随机估计：</p>
+          <div class="equation-card">$\hat g_t=Q_t(S_t,A_t)-\left[R_{t+1}+\gamma\max_{a'}Q_t(S_{t+1},a')\right]$</div>
+          <p>代入 Robbins–Monro 的更新形式 $Q\leftarrow Q-\alpha_t\hat g_t$：</p>
+          <div class="equation-card equation-primary">$\begin{aligned}Q_{t+1}(S_t,A_t)&=Q_t(S_t,A_t)-\alpha_t\hat g_t\\&=Q_t(S_t,A_t)+\alpha_t\left[R_{t+1}+\gamma\max_{a'}Q_t(S_{t+1},a')-Q_t(S_t,A_t)\right]\end{aligned}$</div>
+          <p>这正是 Q-Learning 更新式。因此，Q-Learning 可以看作使用随机样本逼近 Bellman Optimality Equation 的固定点；它与 SARSA 的差别在于，前者追踪最优性方程，后者评估当前行为策略下的期望方程。</p>
+          <div class="derivation-note"><strong>表格型 Q-Learning 的经典收敛条件：</strong><p>在有限状态、有限动作、奖励有界的条件下，如果每个状态—动作对被访问无限次，并且每个状态—动作对上的学习率满足 Robbins–Monro 条件（例如 $\sum_t\alpha_t=\infty$ 且 $\sum_t\alpha_t^2&lt;\infty$），则标准 Tabular Q-Learning 在适当条件下可收敛到 $Q^*$。仅仅写出更新式并不自动保证收敛，充分探索和步长条件同样重要。</p></div>
+          <div class="derivation-note"><strong>和 DQN 的边界：</strong>这里的经典收敛结论对应表格型 Q-Learning。把 Q 函数换成深度神经网络后，会额外引入函数近似、非线性优化和数据分布变化等问题，不能直接把表格型算法的收敛保证照搬到 DQN。</div>
+        </section>
+
         <section class="article-section" id="policies">
-          <div class="section-index">11 / BEHAVIOR POLICY VS TARGET POLICY · PDF P. 76–78</div>
+          <div class="section-index">12 / BEHAVIOR POLICY VS TARGET POLICY · PDF P. 76–78</div>
           <h2>Behavior Policy 与 Target Policy：On-policy / Off-policy 的分界</h2>
           <p>需要明确区分两个角色：</p>
           <div class="understanding-card">
@@ -266,7 +283,7 @@
         </section>
 
         <section class="article-section" id="comparison">
-          <div class="section-index">12 / ALGORITHM RELATIONSHIPS · PDF P. 78–80</div>
+          <div class="section-index">13 / ALGORITHM RELATIONSHIPS · PDF P. 78–80</div>
           <h2>SARSA、Expected SARSA 与 Q-Learning：看 Target 就能辨别它们</h2>
           <div class="table-scroll" role="region" aria-label="SARSA 系列算法对比" tabindex="0">
             <table class="trpo-compare">
@@ -285,7 +302,7 @@
         </section>
 
         <section class="article-section" id="my-understanding">
-          <div class="section-index">13 / MY UNDERSTANDING</div>
+          <div class="section-index">14 / MY UNDERSTANDING</div>
           <h2>我的理解：一条从 RM 到 TD Control 的主线</h2>
           <div class="understanding-card">
             <div class="understanding-heading"><span class="understanding-star">✳</span><span>INSIGHT 01 · STOCHASTIC APPROXIMATION</span></div>
@@ -308,7 +325,7 @@
         </section>
 
         <section class="article-section" id="self-check">
-          <div class="section-index">14 / SELF CHECK</div>
+          <div class="section-index">15 / SELF CHECK</div>
           <h2>检验本节理解</h2>
           <div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>TD 更新式怎样从 Robbins–Monro 的求根形式得到？</h3><button class="answer-toggle" data-answer="td-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="td-a1" hidden>令 $g_s(V)=V(s)-E[R+\gamma V(S')|S=s]$，再用样本构造 $\hat g=V(S_t)-[R_{t+1}+\gamma V(S_{t+1})]$。代入 $V\leftarrow V-\alpha\hat g$，就得到 $V\leftarrow V+\alpha\delta$。</div></div>
           <div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>为什么固定点处的期望 TD Error 为零，但采样 TD Error 不一定为零？</h3><button class="answer-toggle" data-answer="td-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="td-a2" hidden>固定点满足 Bellman 期望方程，所以条件期望为零；单次 Transition 仍包含随机奖励和下一状态，因此单个样本残差可以为正或负。</div></div>
@@ -324,8 +341,8 @@
         </nav>
         <footer class="article-source">
           <span>ORIGINAL NOTEBOOK · PERSONAL EXPLANATION</span>
-          <strong>强化学习笔记.pdf · Pages 58–80</strong>
-          <p>本章按手写笔记页码整理：P.58 的随机近似求根、P.59–68 的 TD(0) 与收敛分析、P.69–74 的 SARSA 系列，以及 P.75–80 的 Q-Learning、策略关系与多步更新。公式之间的桥接推导为补充解释。</p>
+          <strong>强化学习笔记.pdf · Pages 58–81</strong>
+          <p>本章按手写笔记页码整理：P.58 的随机近似求根、P.59–68 的 TD(0) 与收敛分析、P.69–74 的 SARSA 系列，以及 P.75–81 的 Q-Learning、策略关系、多步更新与随机近似收敛证明。公式之间的桥接推导为补充解释。</p>
           <a href="../index.html#notes">← Back to Learning Notes</a>
         </footer>
       </article>

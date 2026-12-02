@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="从连续动作下的 Deterministic Policy Gradient Theorem 推导 DDPG，并整理动作映射、探索噪声、Replay Buffer 与 Target Networks。"><meta name="theme-color" content="#fbf8f1"><title>Deterministic Policy Gradient & DDPG | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<style>
+.rl-eq{padding:17px 18px;margin:15px 0;border-left:3px solid #b68c61;border-radius:0 7px 7px 0;background:#faf6ee;overflow-x:auto;line-height:1.9}.rl-eq-label{display:block;margin-bottom:8px;color:#9b754b;font-size:9px;font-weight:800;letter-spacing:.8px}
+.rl-note{padding:12px 14px;margin:16px 0;border:1px solid #e8d9c2;border-radius:7px;background:#fffaf1;color:#716a5f;font-size:12px;line-height:1.9}.rl-note strong{color:#9a7043}
+.rl-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}.rl-step{padding:13px 11px;border:1px solid #e9dfd0;border-radius:7px;background:#fffdf8;text-align:center}.rl-step b{display:block;margin-bottom:6px;color:#9b754b;font:700 17px Georgia,serif}.rl-step span{display:block;color:#716d64;font-size:10px;line-height:1.65}
+.rl-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:11px}.rl-table th,.rl-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rl-table th{color:#a27649;font-size:9px;letter-spacing:.6px}.rl-table td:first-child{font-weight:750;color:var(--text)}
+.rl-algorithm{padding:15px 18px;margin:16px 0;border:1px solid #e8e1d7;border-radius:8px;background:#fffdf8}.rl-algorithm ol{margin:8px 0 0;padding-left:20px}.rl-algorithm li{margin:7px 0;line-height:1.8}
+.rl-question{padding:14px 16px;margin:18px 0;border-left:3px solid #8fa5b7;background:#f2f6f8;color:#526171;line-height:1.85}.rl-question strong{display:block;margin-bottom:5px;color:#30465a}
+body.dark .rl-eq,body.dark .rl-step,body.dark .rl-note,body.dark .rl-algorithm,body.dark .rl-question{background:#302d27;border-color:var(--line);color:#d2c8b8}body.dark .rl-eq-label,body.dark .rl-step b,body.dark .rl-table th,body.dark .rl-note strong{color:#d0a574}body.dark .rl-question strong{color:#b7c7d5}
+@media(max-width:760px){.rl-flow{grid-template-columns:1fr}.rl-table{font-size:9px}.rl-table th,.rl-table td{padding:8px 5px}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head><body><div class="article-site"><header class="site-header article-header">
+<a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a>
+<nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab"><span class="nav-lab-dot"></span>Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav><div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Deterministic Policy Gradient & DDPG</strong></div>
+<main class="article-layout"><aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#dpg-motivation" class="toc-link">01. 从随机策略到 Deterministic Policy</a>
+          <a href="#dpg-theorem" class="toc-link">02. Deterministic Policy Gradient Theorem</a>
+          <a href="#ddpg-architecture" class="toc-link">03. DDPG：把 DPG 与 Deep Learning 结合</a>
+          <a href="#action-scaling" class="toc-link">04. 工程技巧 1：动作范围与探索噪声</a>
+          <a href="#target-networks" class="toc-link">05. 工程技巧 3：Target Networks 与 Replay Buffer</a>
+          <a href="#updates" class="toc-link">06. DDPG 的 Critic 与 Actor 更新</a>
+          <a href="#summary" class="toc-link">07. DPG、DDPG 与随机 Actor-Critic 对比</a>
+          <a href="#self-check" class="toc-link">08. Self Check</a></nav><div class="toc-source"><span>ORIGINAL SOURCE</span><strong>Handwritten Notes</strong><small>PDF · 128–135</small></div></aside>
+<article class="article-content"><header class="article-hero"><div class="article-meta"><span class="article-category">PART IX · CONTINUOUS CONTROL</span><span class="meta-divider">/</span><span>DETERMINISTIC POLICY GRADIENT · DEEP DETERMINISTIC ACTOR-CRITIC</span></div><h1>Deterministic Policy Gradient & DDPG</h1><p class="article-subtitle">从连续动作下的 Deterministic Policy Gradient Theorem 推导 DDPG，并整理动作映射、探索噪声、Replay Buffer 与 Target Networks。</p><div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF 128–135</span><span>THEORY · DERIVATION · MECHANISM</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./actor-critic.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Actor-Critic Methods · 演员—评论家</strong></a><div class="chapter-switcher-index"><strong>20 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./td3.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>TD3 · Twin Delayed DDPG</strong></a></nav><section class="article-section" id="dpg-motivation"><div class="section-index">01 / DETERMINISTIC POLICY GRADIENT · PDF P. 128</div><h2>连续动作下，能否让 Policy 直接输出一个动作？</h2>
+<p>随机策略 $\pi_\theta(a\mid s)$ 在离散动作空间中可以给出每个动作的概率；对于连续动作，策略则需要定义一个连续分布，并在更新时对动作空间求期望。动作维度增加后，采样和积分都可能变得昂贵。</p>
+<p>Deterministic Policy Gradient 采用另一种表示：给定状态，策略直接输出一个确定动作：</p><div class="rl-eq"><span class="rl-eq-label">DETERMINISTIC POLICY</span>$$a=\mu_\theta(s)$$</div>
+<p>此时不再显式对动作分布求和或积分，而是让确定性 Actor 产生动作，再由 Critic 的动作价值函数评价这个动作。</p>
+<div class="rl-flow"><div class="rl-step"><b>State</b><span>$s$ 输入 Actor</span></div><div class="rl-step"><b>Actor</b><span>$\mu_\theta(s)$<br>输出连续动作</span></div><div class="rl-step"><b>Critic</b><span>$Q^\mu(s,a)$<br>评价该动作</span></div></div>
+<p>策略目标仍然是最大化从某种初始或状态分布出发的长期回报，只是策略的形式从随机分布改成了确定性映射。</p></section>
+<section class="article-section" id="dpg-theorem"><div class="section-index">02 / DETERMINISTIC POLICY GRADIENT THEOREM · PDF P. 128–129</div><h2>梯度为什么会分解成“Critic 对动作的梯度 × Actor 对参数的梯度”？</h2>
+<p>对确定性策略，状态价值可以写成：</p><div class="rl-eq">$$V^\mu(s)=Q^\mu(s,\mu_\theta(s))$$</div>
+<p>这里动作 $a=\mu_\theta(s)$ 由 Actor 决定。若暂时只看固定状态下的动作选择，对复合函数使用 Chain Rule：</p><div class="rl-eq">$$\nabla_\theta Q^\mu(s,\mu_\theta(s))=\left.\nabla_\theta\mu_\theta(s)\nabla_a Q^\mu(s,a)\right|_{a=\mu_\theta(s)}$$</div>
+<p>其中 $\nabla_a Q^\mu(s,a)$ 表示 Critic 判断“沿哪个动作方向会提高价值”；$\nabla_\theta\mu_\theta(s)$ 则表示 Actor 参数如何改变输出动作。两个梯度相乘，就把 Critic 的评价方向传回 Actor 参数。</p>
+<p>完整的 Deterministic Policy Gradient Theorem 还需要考虑未来状态访问分布。定理将这部分影响整理为状态权重 $\rho^\mu(s)$，最终得到：</p>
+<div class="rl-eq"><span class="rl-eq-label">DETERMINISTIC POLICY GRADIENT</span>$$\boxed{\nabla_\theta J(\mu_\theta)=\mathbb E_{S\sim\rho^\mu}\left[\left.\nabla_\theta\mu_\theta(S)\nabla_a Q^\mu(S,a)\right|_{a=\mu_\theta(S)}\right]}$$</div>
+<p>与随机 Policy Gradient 相比，这里没有对动作分布做期望求和；确定性策略在每个状态只产生一个动作，因此 Critic 只需在 $a=\mu_\theta(s)$ 处提供动作梯度。</p>
+          <p>在有限状态的矩阵表示下，若把状态分布写成行向量，折扣访问分布可以由转移矩阵的几何级数表示：</p>
+          <div class="rl-eq">$\rho_\mu^\top=d_0^\top(I-\gamma P_\mu)^{-1}=d_0^\top\sum_{k=0}^{\infty}(\gamma P_\mu)^k$</div>
+          <p>它与 Policy Gradient 中的状态访问权重有相同的直觉：当前策略会影响未来状态出现的频率。实际 DDPG 更新通常从 Replay Buffer 中采样状态，因此使用行为数据的状态分布来构造可计算的梯度估计；这属于 Off-policy 状态采样框架，不意味着数据中的动作也要直接作为 Actor 的目标动作。</p>
+<div class="rl-note"><strong>不要遗漏状态分布：</strong>上面的 Chain Rule 是理解梯度结构的局部视角。严格的策略梯度定理已经处理了状态访问分布与未来回报的影响。不能把局部复合函数求导误当成完整的目标梯度推导。</div>
+<h3>Off-policy 状态采样</h3><p>Deterministic Policy Gradient 的一个重要结果是，策略更新可以使用由行为策略产生的状态分布进行采样。在实际算法中，可以从 Replay Buffer 中抽取状态 $s$，用 Actor 产生动作，再用 Critic 的动作梯度更新 Actor。这也是 DDPG 能够与 Experience Replay 结合的理论基础之一。</p></section>
+<section class="article-section" id="ddpg-architecture"><div class="section-index">03 / DDPG ARCHITECTURE · PDF P. 130</div><h2>DDPG：Deep Deterministic Policy Gradient</h2>
+<p>Deterministic Policy Gradient 说明了 Actor 应该怎样沿 Critic 提供的动作梯度更新。DDPG 则进一步将 Actor 和 Critic 都参数化为深度神经网络，使其可以处理更高维的状态与连续动作。</p>
+<div class="rl-flow"><div class="rl-step"><b>Actor</b><span>$\mu_\theta(s)$<br>状态到动作</span></div><div class="rl-step"><b>Critic</b><span>$Q_w(s,a)$<br>状态动作到价值</span></div><div class="rl-step"><b>Replay Buffer</b><span>保存交互经验<br>随机抽样训练</span></div></div>
+<p>Actor 负责给出连续动作，Critic 估计该动作的长期价值。Actor 通过最大化 Critic 的估值进行更新；Critic 则通过 TD Target 回归价值函数。</p>
+<p>相较于离散 DQN，DDPG 不需要输出每个离散动作的 Q 值再取最大值。它的 Actor 网络直接输出动作向量，Critic 网络则接收状态和动作的拼接表示。</p></section>
+<section class="article-section" id="action-scaling"><div class="section-index">04 / ACTION SCALING & EXPLORATION · PDF P. 130–131</div><h2>动作边界：先将 Actor 输出映射到环境动作范围</h2>
+<p>神经网络的输出通常不天然满足环境要求的动作边界。一个常见做法，是先让 Actor 的最后一层经过 $\tanh$，把输出压到 $[-1,1]$，然后按环境每个动作维度的上、下界进行缩放：</p>
+<div class="rl-eq">$$u_i=\tanh(z_i)\in[-1,1]$$</div><div class="rl-eq">$$a_i=a_{\min,i}+\frac{u_i+1}{2}(a_{\max,i}-a_{\min,i})$$</div>
+<p>若动作范围对称，即 $[-m_i,m_i]$，则可以简化为 $a_i=m_i u_i$。这样 Actor 的输出范围和环境控制量范围一致，也避免动作越界。</p>
+<h3>工程技巧 2：确定性策略需要额外探索噪声</h3><p>纯确定性策略在给定状态下总会输出同一个动作。如果完全按 $\mu_\theta(s)$ 行动，早期探索可能不足。训练交互时常用带噪声的行为动作：</p>
+<div class="rl-eq"><span class="rl-eq-label">BEHAVIOR ACTION</span>$$a_t=\operatorname{clip}\left(\mu_\theta(s_t)+\epsilon_t,a_{\min},a_{\max}\right)$$</div>
+<p>噪声可以是 Gaussian Noise，也可以采用 Ornstein–Uhlenbeck Noise。后者带时间相关性，在某些控制任务中会产生较平滑的探索扰动。需要注意：噪声只用于训练阶段生成探索行为，Actor 本身仍然是确定性策略。</p>
+<div class="rl-note"><strong>行为策略与目标策略：</strong>与环境交互时用 $\mu_\theta(s)+\epsilon$ 形成 Behavior Policy；计算 Actor 更新目标时仍使用确定性 Actor $\mu_\theta(s)$。不要把探索噪声混进确定性策略梯度的定义中。</div></section>
+<section class="article-section" id="target-networks"><div class="section-index">05 / TARGET NETWORKS & REPLAY BUFFER · PDF P. 132</div><h2>为什么 DDPG 需要 Target Actor 与 Target Critic？</h2>
+<p>如果 Critic 的回归目标也由正在快速变化的 Actor 与 Critic 即时产生，那么预测网络和目标网络会同时移动，训练目标容易不稳定。DDPG 因此为 Actor 和 Critic 各自维护一份 Target Network：</p>
+<div class="rl-flow"><div class="rl-step"><b>Main Actor</b><span>$\mu_\theta(s)$<br>参与 Actor 更新</span></div><div class="rl-step"><b>Target Actor</b><span>$\mu_{\theta'}(s)$<br>产生目标动作</span></div><div class="rl-step"><b>Target Critic</b><span>$Q_{w'}(s,a)$<br>产生 TD Target</span></div></div>
+<p>Target 网络不是独立学习另一套行为，而是 Main Network 的缓慢副本。常用 Soft Update / Polyak Averaging：</p><div class="rl-eq">$$\theta'\leftarrow\tau\theta+(1-\tau)\theta',\qquad w'\leftarrow\tau w+(1-\tau)w'$$</div>
+<p>$\tau$ 通常取较小值，例如 $0.005$。这样目标网络逐步跟随主网络，避免目标在每个梯度步骤中剧烈变化。</p>
+<h3>Replay Buffer</h3><p>DDPG 也使用 Experience Replay。每次与环境交互后，将 Transition 存入缓冲区：</p><div class="rl-eq">$$(s_t,a_t,r_{t+1},s_{t+1},d_t)$$</div>
+<p>其中 $d_t$ 表示 Episode 是否终止。训练时随机抽取 Mini-batch，减少相邻样本高度相关的问题，并允许多次利用过去经验。对于 Off-policy DDPG，Replay Buffer 中的动作可以由过去的带噪声行为策略产生。</p></section>
+<section class="article-section" id="updates"><div class="section-index">06 / DDPG UPDATE · PDF P. 133–135</div><h2>把 TD Learning 与 Deterministic Policy Gradient 接起来</h2>
+<h3>Critic：用 Target Actor 和 Target Critic 构造目标</h3><p>从 Replay Buffer 采样一批 Transition。对于每个下一状态 $s_{t+1}$，先由 Target Actor 产生目标动作，再由 Target Critic 估值：</p>
+<div class="rl-eq"><span class="rl-eq-label">DDPG TD TARGET</span>$$y_t=r_{t+1}+\gamma(1-d_t)Q_{w'}(s_{t+1},\mu_{\theta'}(s_{t+1}))$$</div>
+<p>Critic 的训练目标是使当前网络输出 $Q_w(s_t,a_t)$ 接近 $y_t$：</p><div class="rl-eq">$$L_Q(w)=\mathbb E_{(s,a,r,s',d)\sim\mathcal D}[(Q_w(s,a)-y)^2]$$</div>
+<h3>Actor：沿 Critic 对动作的梯度提高 Q</h3><p>Actor 的目标是最大化当前状态下由 Actor 产生的动作价值：</p><div class="rl-eq">$$J(\theta)=\mathbb E_{s\sim\mathcal D}[Q_w(s,\mu_\theta(s))]$$</div>
+<p>使用 Deterministic Policy Gradient 形式，可以写出 Actor 的梯度：</p><div class="rl-eq">$$\nabla_\theta J\approx\mathbb E_{s\sim\mathcal D}\left[\left.\nabla_aQ_w(s,a)\right|_{a=\mu_\theta(s)}\nabla_\theta\mu_\theta(s)\right]$$</div>
+<p>这里的梯度从 Critic 的动作输入端反向传入 Actor。它不是对离散动作求最大值，而是利用 Critic 对连续动作的局部梯度方向来改进 Actor。</p>
+<h3>DDPG 完整训练循环</h3><div class="rl-algorithm"><strong>DDPG Algorithm</strong><ol><li>初始化 Actor $\mu_\theta$、Critic $Q_w$ 及其 Target Networks。</li><li>初始化 Replay Buffer $\mathcal D$。</li><li>每个环境步，用带探索噪声的 $a_t=\mu_\theta(s_t)+\epsilon_t$ 与环境交互。</li><li>把 $(s_t,a_t,r_{t+1},s_{t+1},d_t)$ 存入 Replay Buffer。</li><li>从 Replay Buffer 随机采样 Mini-batch，计算 TD Target $y_t$。</li><li>最小化 Critic Loss，更新 $w$。</li><li>通过 $\nabla_aQ_w(s,\mu_\theta(s))$ 更新 Actor 参数 $\theta$。</li><li>用 Soft Update 缓慢更新 Target Actor 和 Target Critic。</li></ol></div>
+<div class="rl-note"><strong>三个关键工程部件：</strong>动作范围缩放确保输出合法；探索噪声让确定性 Actor 仍能访问不同动作；Replay Buffer 与 Target Networks 则帮助稳定 Critic 的 TD 学习。三者分别处理动作约束、数据探索与训练稳定性。</div></section>
+<section class="article-section" id="summary"><div class="section-index">07 / METHOD RELATIONSHIPS</div><h2>把 DPG 放进连续控制方法谱系</h2>
+<table class="rl-table"><thead><tr><th>方法</th><th>Actor</th><th>Critic</th><th>关键思想</th></tr></thead><tbody>
+<tr><td>Stochastic Policy Gradient</td><td>$\pi_\theta(a\mid s)$</td><td>Return / $Q$ / Advantage</td><td>对动作分布求期望</td></tr><tr><td>DPG</td><td>$\mu_\theta(s)$</td><td>$Q^\mu(s,a)$</td><td>确定性策略梯度定理</td></tr><tr><td>DDPG</td><td>Deep deterministic Actor</td><td>Deep Critic</td><td>DPG + Replay Buffer + Target Networks</td></tr><tr><td>TD3</td><td>Deterministic Actor</td><td>Twin Critics</td><td>针对 DDPG 的 Q 过估计与更新不稳定</td></tr></tbody></table>
+<div class="rl-question"><strong>本章的主线</strong>DPG 给出连续动作确定性策略的梯度方向；DDPG 用深度网络、经验回放和慢速目标网络将它做成可训练算法。下一章的 TD3 不改变 DPG 的基本 Actor 思想，而是主要修正 Critic 对 Q 的过估计和 Actor-Critic 同步更新造成的不稳定。</div></section>
+<section class="article-section" id="self-check"><div class="section-index">08 / SELF CHECK</div><h2>检验本节理解</h2>
+<div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>DPG 为什么不需要对动作分布求期望？</h3><button class="answer-toggle" data-answer="ddpg-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="ddpg-a1" hidden>确定性策略在每个状态直接输出一个动作 $\mu_\theta(s)$，所以梯度在该动作处计算，不需要对动作随机变量再做积分。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>为什么 Actor 更新需要 Critic 对动作的梯度？</h3><button class="answer-toggle" data-answer="ddpg-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="ddpg-a2" hidden>Critic 提供 $Q(s,a)$ 对动作 $a$ 的变化方向，Actor 再通过 $\nabla_\theta\mu_\theta(s)$ 把这个方向转换成参数更新方向。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>DDPG 中探索噪声属于 Target Policy 还是 Behavior Policy？</h3><button class="answer-toggle" data-answer="ddpg-a3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="ddpg-a3" hidden>它属于产生环境数据的 Behavior Policy。Actor 的确定性映射本身仍为 $\mu_\theta(s)$，目标网络计算 TD Target 时不把训练探索噪声直接加入目标动作。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 04</div><h3>DDPG 为什么需要 Target Actor 与 Target Critic？</h3><button class="answer-toggle" data-answer="ddpg-a4">Reveal answer <span>＋</span></button><div class="quiz-answer" id="ddpg-a4" hidden>它们提供变化较慢的 TD 目标，降低主网络同时变化导致的目标漂移，并通过 Polyak Averaging 平滑跟随主网络。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./actor-critic.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Actor-Critic Methods · 演员—评论家</strong></a><div class="chapter-switcher-index"><strong>20 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./td3.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>TD3 · Twin Delayed DDPG</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK · RECONSTRUCTED EXPLANATION</span><strong>强化学习笔记.pdf · 128–135</strong><p>本章对应手写笔记 P.128–135：Deterministic Policy Gradient、连续动作策略梯度、DDPG 的 Actor-Critic 结构、动作范围映射、探索噪声、Replay Buffer、Target Actor / Critic 和完整 TD 更新。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer></div></body></html>
