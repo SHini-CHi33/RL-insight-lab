@@ -151,7 +151,7 @@ const CHAPTERS = {
     title: "Twin Delayed Deep Deterministic Policy Gradient",
     category: "PART IX · CONTINUOUS CONTROL",
     description: "Twin Critics, delayed policy updates and target policy smoothing.",
-    pages: "ORIGINAL NOTES · PAGES 130–136",
+    pages: "ORIGINAL NOTES · PAGES 134–136",
     url: "./pages/td3.html",
   },
   "policy-optimization": {
