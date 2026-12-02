@@ -1,0 +1,75 @@
+name: Capture RL Insight Lab README preview
+
+on:
+  push:
+    branches:
+      - capture/readme-home-preview
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+
+      - name: Capture the deployed homepage
+        run: |
+          mkdir -p assets
+          node <<'NODE'
+          const { chromium } = require("playwright");
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({
+              viewport: { width: 1600, height: 1050 },
+              deviceScaleFactor: 1
+            });
+            await page.addInitScript(() => {
+              localStorage.setItem("rl-insight-lab-language", "en");
+            });
+            await page.goto("https://shini-chi33.github.io/RL-insight-lab/", {
+              waitUntil: "networkidle",
+              timeout: 120000
+            });
+            await page.waitForTimeout(3500);
+            await page.screenshot({
+              path: "assets/readme-homepage.png",
+              fullPage: false,
+              animations: "disabled"
+            });
+            console.log("Captured:", page.url(), await page.title());
+            await browser.close();
+          })().catch((error) => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
+
+      - name: Upload screenshot for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: rl-insight-lab-readme-homepage
+          path: assets/readme-homepage.png
+          if-no-files-found: error
+
+      - name: Commit screenshot to capture branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/readme-homepage.png
+          git commit -m "Add deployed homepage preview for README"
+          git push origin HEAD:${GITHUB_REF_NAME}
