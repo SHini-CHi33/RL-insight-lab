@@ -39,6 +39,9 @@ body.dark .rl-eq,body.dark .rl-step,body.dark .rl-note,body.dark .rl-algorithm,b
 <p>完整的 Deterministic Policy Gradient Theorem 还需要考虑未来状态访问分布。定理将这部分影响整理为状态权重 $\rho^\mu(s)$，最终得到：</p>
 <div class="rl-eq"><span class="rl-eq-label">DETERMINISTIC POLICY GRADIENT</span>$$\boxed{\nabla_\theta J(\mu_\theta)=\mathbb E_{S\sim\rho^\mu}\left[\left.\nabla_\theta\mu_\theta(S)\nabla_a Q^\mu(S,a)\right|_{a=\mu_\theta(S)}\right]}$$</div>
 <p>与随机 Policy Gradient 相比，这里没有对动作分布做期望求和；确定性策略在每个状态只产生一个动作，因此 Critic 只需在 $a=\mu_\theta(s)$ 处提供动作梯度。</p>
+          <p>在有限状态的矩阵表示下，若把状态分布写成行向量，折扣访问分布可以由转移矩阵的几何级数表示：</p>
+          <div class="rl-eq">$\rho_\mu^\top=d_0^\top(I-\gamma P_\mu)^{-1}=d_0^\top\sum_{k=0}^{\infty}(\gamma P_\mu)^k$</div>
+          <p>它与 Policy Gradient 中的状态访问权重有相同的直觉：当前策略会影响未来状态出现的频率。实际 DDPG 更新通常从 Replay Buffer 中采样状态，因此使用行为数据的状态分布来构造可计算的梯度估计；这属于 Off-policy 状态采样框架，不意味着数据中的动作也要直接作为 Actor 的目标动作。</p>
 <div class="rl-note"><strong>不要遗漏状态分布：</strong>上面的 Chain Rule 是理解梯度结构的局部视角。严格的策略梯度定理已经处理了状态访问分布与未来回报的影响。不能把局部复合函数求导误当成完整的目标梯度推导。</div>
 <h3>Off-policy 状态采样</h3><p>Deterministic Policy Gradient 的一个重要结果是，策略更新可以使用由行为策略产生的状态分布进行采样。在实际算法中，可以从 Replay Buffer 中抽取状态 $s$，用 Actor 产生动作，再用 Critic 的动作梯度更新 Actor。这也是 DDPG 能够与 Experience Replay 结合的理论基础之一。</p></section>
 <section class="article-section" id="ddpg-architecture"><div class="section-index">03 / DDPG ARCHITECTURE · PDF P. 130</div><h2>DDPG：Deep Deterministic Policy Gradient</h2>
