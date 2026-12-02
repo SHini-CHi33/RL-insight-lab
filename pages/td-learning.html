@@ -240,7 +240,11 @@
           <h3>为什么它是 Off-policy？</h3>
           <p>因为 Q-Learning 更新时，Behavior Policy 负责收集经验，Target Policy 则通过 $\max_{a'}Q(s',a')$ 指向贪心策略，两者不必相同。实际探索行为可能选择次优动作，但 Q Target 仍然假设下一步采用当前估计下的贪心动作。</p>
           <div class="derivation-note"><strong>Terminal State 处理：</strong><p>如果下一状态已经终止，不应再继续对其动作取最大值；此时 Bootstrap 项按任务定义置为 $0$，Target 就是最后一次即时奖励。</p></div>
-          <h3>Q-Learning 的随机近似收敛思路 · PDF P. 81</h3>
+        </section>
+
+        <section class="article-section" id="q-learning-convergence">
+          <div class="section-index">11 / Q-LEARNING CONVERGENCE · PDF P. 81</div>
+          <h2>Q-Learning 的随机近似收敛思路</h2>
           <p>Q-Learning 不只是一个经验更新公式。它也可以从 Robbins–Monro 随机近似角度理解：我们希望找到使 Bellman Optimality Equation 成立的 $Q$ 函数，也就是最优动作价值函数的固定点。</p>
           <div class="equation-card equation-primary">$Q^*(s,a)=\mathbb E\left[R_{t+1}+\gamma\max_{a'}Q^*(S_{t+1},a')\mid S_t=s,A_t=a\right]$</div>
           <p>把最优性方程移到等号一侧，定义一个期望残差：</p>
