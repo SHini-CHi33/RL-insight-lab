@@ -513,6 +513,7 @@ const EN_TO_ZH = {
   "THEORY": "理论",
   "EXPERIMENT": "实验",
   "Pages of handwritten notes": "手写笔记页数",
+  "Interactive experiments": "交互实验室",
   "Algorithm and concept chapters": "算法与概念章节",
   "Planned interactive experiments": "计划中的交互实验",
   "Connected learning journey": "连贯的学习路径",
