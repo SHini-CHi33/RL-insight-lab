@@ -24,10 +24,12 @@ RL Insight Lab is a personal learning and visualization project that turns a han
 
 ## Interactive Lab
 
-The current platform contains six browser-based experiments.
+The Interactive Lab contains eight browser-based experiment spaces: two foundational explorers and six focused algorithm labs.
 
-| Lab | What can be explored |
+| Experiment | What can be explored |
 |---|---|
+| **Bellman Equation Explorer** | Adjust immediate reward, discount factor, and next-state value to inspect a Bellman backup and its immediate / discounted-future contributions. |
+| **Return & Discount Explorer** | Change a reward sequence and discount factor to see how each future reward contributes to the discounted Return. |
 | **GridWorld Planning** | Compare Value Iteration, Policy Iteration, and Truncated Policy Iteration. Inspect Bellman backups, state-value vectors, greedy policy changes, and the effect of the truncated evaluation sweep count. |
 | **Monte Carlo vs TD(0)** | Compare full-return estimation with one-step bootstrapping; sample complete episodes, track state-action visits, switch First-Visit / Every-Visit estimation, and inspect ε-greedy policy improvement. |
 | **SARSA vs Q-Learning** | Contrast on-policy and off-policy action-value updates, including the role of the next action and the maximum next-state value. |
