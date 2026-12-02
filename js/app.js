@@ -60,7 +60,7 @@ const CHAPTERS = {
     title: "Temporal-Difference Learning",
     category: "PART IV · TEMPORAL-DIFFERENCE LEARNING",
     description: "Robbins–Monro connection, TD(0), TD Error, convergence, SARSA, Expected SARSA, n-step SARSA and Q-Learning.",
-    pages: "ORIGINAL NOTES · PAGES 58–80",
+    pages: "ORIGINAL NOTES · PAGES 58–81",
     url: "./pages/td-learning.html",
   },
   "function-approximation": {
