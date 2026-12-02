@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="从 Policy Function Approximation、Objective Metrics 与 Policy Gradient Theorem 出发，推导 REINFORCE、Baseline 和 Advantage。"><meta name="theme-color" content="#fbf8f1">
+<title>Policy Gradient & REINFORCE | RL Insight Lab</title>
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/bellman.css"><link rel="stylesheet" href="../css/enhancements.css">
+<style>
+.rl-eq{padding:17px 18px;margin:15px 0;border-left:3px solid #b68c61;border-radius:0 7px 7px 0;background:#faf6ee;overflow-x:auto;line-height:1.9}
+.rl-eq-label{display:block;margin-bottom:8px;color:#9b754b;font-size:9px;font-weight:800;letter-spacing:.8px}
+.rl-note{padding:12px 14px;margin:16px 0;border:1px solid #e8d9c2;border-radius:7px;background:#fffaf1;color:#716a5f;font-size:12px;line-height:1.9}
+.rl-note strong{color:#9a7043}
+.rl-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}
+.rl-step{padding:13px 11px;border:1px solid #e9dfd0;border-radius:7px;background:#fffdf8;text-align:center}
+.rl-step b{display:block;margin-bottom:6px;color:#9b754b;font:700 17px Georgia,serif}
+.rl-step span{display:block;color:#716d64;font-size:10px;line-height:1.65}
+.rl-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:11px}
+.rl-table th,.rl-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rl-table th{color:#a27649;font-size:9px;letter-spacing:.6px}
+.rl-table td:first-child{font-weight:750;color:var(--text)}
+.rl-algorithm{padding:15px 18px;margin:16px 0;border:1px solid #e8e1d7;border-radius:8px;background:#fffdf8}
+.rl-algorithm ol{margin:8px 0 0;padding-left:20px}.rl-algorithm li{margin:7px 0;line-height:1.8}
+.rl-question{padding:14px 16px;margin:18px 0;border-left:3px solid #8fa5b7;background:#f2f6f8;color:#526171;line-height:1.85}
+.rl-question strong{display:block;margin-bottom:5px;color:#30465a}
+body.dark .rl-eq,body.dark .rl-step,body.dark .rl-note,body.dark .rl-algorithm,body.dark .rl-question{background:#302d27;border-color:var(--line);color:#d2c8b8}
+body.dark .rl-eq-label,body.dark .rl-step b,body.dark .rl-table th,body.dark .rl-note strong{color:#d0a574}
+body.dark .rl-question strong{color:#b7c7d5}
+@media(max-width:760px){.rl-flow{grid-template-columns:1fr}.rl-table{font-size:9px}.rl-table th,.rl-table td{padding:8px 5px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script type="module" src="../js/bellman.js"></script><script type="module" src="../js/i18n.js"></script>
+</head>
+<body><div class="article-site">
+<header class="site-header article-header">
+<a class="brand" href="../index.html#home"><span class="brand-mark">RL</span><span class="brand-name"><strong>RL Insight Lab</strong><small>REINFORCEMENT LEARNING NOTEBOOK</small></span></a>
+<nav class="top-navigation"><a class="top-nav-link" href="../index.html#home">Home</a><a class="top-nav-link active" href="../index.html#notes">Learning Notes</a><a class="top-nav-link nav-lab-link" href="../index.html#lab"><span class="nav-lab-dot"></span>Interactive Lab</a><a class="top-nav-link" href="../index.html#about">About</a></nav>
+<div class="header-actions"><button class="theme-button" id="themeToggle" aria-label="Toggle theme">◐</button></div></header>
+<div class="article-breadcrumb"><a href="../index.html#home">Home</a><span>/</span><a href="../index.html#notes">Learning Notes</a><span>/</span><strong>Policy Gradient & REINFORCE</strong></div>
+<main class="article-layout"><aside class="article-toc"><div class="toc-heading">ON THIS PAGE</div><nav id="articleToc"><a href="#motivation" class="toc-link">01. 为什么要直接近似 Policy？</a>
+          <a href="#metrics" class="toc-link">02. 先定义什么叫最优：Objective Metrics</a>
+          <a href="#theorem" class="toc-link">03. Policy Gradient Theorem 推导</a>
+          <a href="#log-trick" class="toc-link">04. Log-Derivative Trick 与采样形式</a>
+          <a href="#reinforce" class="toc-link">05. REINFORCE：用整段 Return 更新策略</a>
+          <a href="#baseline" class="toc-link">06. Baseline 与 Advantage</a>
+          <a href="#summary" class="toc-link">07. 本章小结与方法关系</a>
+          <a href="#self-check" class="toc-link">08. Self Check</a></nav>
+<div class="toc-source"><span>ORIGINAL SOURCE</span><strong>Handwritten Notes</strong><small>PDF · 104–117</small></div></aside>
+<article class="article-content"><header class="article-hero"><div class="article-meta"><span class="article-category">PART VII · POLICY GRADIENT</span><span class="meta-divider">/</span><span>POLICY PARAMETERIZATION · POLICY GRADIENT THEOREM · REINFORCE</span></div>
+<h1>Policy Gradient & REINFORCE</h1><p class="article-subtitle">undefined</p><div class="article-info"><span>PERSONAL DERIVATION</span><span>PDF 104–117</span><span>THEORY · DERIVATION · MECHANISM</span></div><div class="article-accent-line"></div></header>
+<nav class="chapter-switcher chapter-switcher-top" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./rainbow-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Rainbow DQN · 深度价值学习</strong></a><div class="chapter-switcher-index"><strong>18 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./actor-critic.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Actor-Critic Methods · 演员—评论家</strong></a></nav>
+<section class="article-section" id="motivation"><div class="section-index">01 / MOTIVATION · PDF P. 104</div><h2>从 Value Function Approximation 走向 Policy Function Approximation</h2>
+<p>前面的 Value-based 方法通常先学习 $Q(s,a)$，再在每个状态下选择价值最大的动作：</p><div class="rl-eq"><span class="rl-eq-label">GREEDY ACTION SELECTION</span>$$a^*(s)=\arg\max_a Q(s,a)$$</div>
+<p>在有限、离散的动作空间中，这一步往往可以直接枚举。但当动作维度很高，尤其动作是连续向量时，求解这个最大化问题本身就可能非常困难。与此同时，若为每一个状态、动作组合单独保存一个表格，状态空间和动作空间稍大就无法扩展。</p>
+<p>因此，除了近似 Value Function，我们还可以直接近似策略本身。让一个带参数的函数根据状态给出动作分布：</p><div class="rl-eq"><span class="rl-eq-label">PARAMETERIZED POLICY</span>$$\pi_\theta(a\mid s)$$</div>
+<p>对于离散动作，它输出每个动作的概率；对于连续动作，它可以输出一个概率分布的参数，例如 Gaussian Policy 的均值和标准差。这样，策略优化就变成调整参数 $\theta$，而不是每次都显式求解高维 $\arg\max_a$。</p>
+<div class="rl-flow"><div class="rl-step"><b>Value-based</b><span>近似 $Q(s,a)$<br>然后对动作求最大值</span></div><div class="rl-step"><b>Policy-based</b><span>直接近似 $\pi_\theta(a\mid s)$<br>优化策略参数</span></div><div class="rl-step"><b>Actor-Critic</b><span>Policy 与 Value 同时学习<br>后续章节展开</span></div></div>
+<div class="rl-note"><strong>这一转变的重点：</strong>我们不再只把神经网络看成“给每个动作打分的函数”，而是让网络直接表示一个可优化的行为分布。它既能处理大动作空间，也为随机策略和连续控制提供了自然表达方式。</div></section>
+<section class="article-section" id="metrics"><div class="section-index">02 / OBJECTIVE METRICS · PDF P. 105–111</div><h2>先定义优化指标，才有资格讨论 Optimal Policy</h2>
+<p>写出策略参数 $\theta$ 还不够。训练最终要最大化一个标量目标 $J(\theta)$。一个策略会让不同状态的访问频率不同；如果直接对所有状态的 Value 不加区分地比较，就隐含了某种权重选择。因此，需要先回答：我们究竟希望优化哪些状态上的表现？</p>
+<h3>Metric 1：Average State Value</h3><p>对状态空间中的每个状态赋予非负权重 $d(s)$，且权重总和为 1：</p><div class="rl-eq">$$d(s)\geq0,\qquad\sum_{s\in\mathcal S}d(s)=1$$</div>
+<p>用这些权重对状态价值求平均：</p><div class="rl-eq"><span class="rl-eq-label">AVERAGE STATE VALUE</span>$$\bar V_\pi=\sum_{s\in\mathcal S}d(s)V_\pi(s)=\mathbb E_{S\sim d}[V_\pi(S)]$$</div>
+<p>这里的 $d(s)$ 是目标定义的一部分，而不是一个可以随意忽略的常数。不同的 $d$ 代表不同的关注重点：</p><ul><li><strong>Uniform distribution：</strong>所有状态权重相同，更接近对整个状态空间平均评价。</li><li><strong>Initial-state distribution：</strong>权重集中在任务初始时容易出现的状态，直接对应从初始状态出发的表现。</li><li><strong>State-visitation distribution：</strong>根据策略实际访问状态的频率加权，关注策略运行过程中常遇到的状态。</li></ul>
+<p>将权重写成向量 $d$、Value 写成向量 $V_\pi$，则：</p><div class="rl-eq">$$\bar V_\pi=d^\top V_\pi$$</div>
+<h3>Metric 2：Discounted Return 与平均价值</h3><p>若目标从初始状态 $S_0$ 出发，最大化 Discounted Return：</p><div class="rl-eq">$$J(\theta)=\mathbb E_{\pi_\theta}\left[\sum_{t=0}^{\infty}\gamma^tR_{t+1}\right]$$</div>
+<p>则它也可以理解为从初始分布出发的状态价值期望。把初始状态分布记为 $d_0$：</p><div class="rl-eq">$$J(\theta)=\sum_s d_0(s)V_{\pi_\theta}(s)$$</div>
+<p>对持续任务，还可以关注长期稳态下的平均奖励。若链在策略 $\pi$ 下存在稳态状态分布 $d_\pi$，则：</p><div class="rl-eq">$$\bar r_\pi=\sum_s d_\pi(s)r_\pi(s),\quad r_\pi(s)=\sum_a\pi(a\mid s)\sum_r r\,p(r\mid s,a)$$</div>
+<p>稳态分布满足 $d_\pi^\top=d_\pi^\top P_\pi$。因此，折扣回报、初始状态价值平均和稳态平均奖励彼此相关，但它们的关注时间尺度和状态权重并不完全相同。</p>
+<div class="rl-note"><strong>原笔记里的关键提醒：</strong>“最优”必须相对于某个目标指标定义。若只比较单个状态的 Value，可能出现一个策略在部分状态更好、另一个策略在另一些状态更好的情况。选取 $d(s)$，本质上是在说明任务更关心哪些状态。</div>
+<h3>策略梯度需要的状态权重</h3><p>后续推导会出现状态权重 $\eta_\pi(s)$。对折扣任务，它可以理解为从初始分布出发的折扣访问权重；对平均奖励目标，则会出现稳态访问分布。不同目标下常数因子或归一化方式可能不同，但它们都说明：策略梯度会把常访问、或任务定义中权重更高的状态纳入更多考虑。</p></section>
+<section class="article-section" id="theorem"><div class="section-index">03 / POLICY GRADIENT THEOREM · PDF P. 112–114</div><h2>从 Bellman Expectation Equation 推出 Policy Gradient</h2>
+<p>先从状态价值的 Bellman Expectation Equation 出发。固定一个状态 $s$，策略先按 $\pi_\theta(a\mid s)$ 选择动作，再获得即时奖励并转移到下一状态：</p><div class="rl-eq">$$V_{\pi_\theta}(s)=\sum_a\pi_\theta(a\mid s)\left[\sum_r r\,p(r\mid s,a)+\gamma\sum_{s'}p(s'\mid s,a)V_{\pi_\theta}(s')\right]$$</div>
+<p>括号中的部分就是动作价值 $Q_{\pi_\theta}(s,a)$，因此也可以写为：</p><div class="rl-eq">$$V_{\pi_\theta}(s)=\sum_a\pi_\theta(a\mid s)Q_{\pi_\theta}(s,a)$$</div>
+<h3>第一步：对策略参数求导</h3><p>注意 $Q_{\pi_\theta}$ 本身也依赖策略参数，因为未来的动作会继续由当前策略产生。直接求导得到两项：</p><div class="rl-eq">$$\nabla_\theta V_{\pi_\theta}(s)=\sum_a\nabla_\theta\pi_\theta(a\mid s)Q_{\pi_\theta}(s,a)+\sum_a\pi_\theta(a\mid s)\nabla_\theta Q_{\pi_\theta}(s,a)$$</div>
+<p>第一项是当前动作概率变化带来的影响；第二项是未来状态价值也随策略变化的影响。若只保留第一项，就会漏掉策略改变未来访问轨迹所产生的效果。</p>
+<h3>第二步：展开第二项</h3><p>根据 $Q$ 的定义：</p><div class="rl-eq">$$Q_{\pi_\theta}(s,a)=\sum_r r\,p(r\mid s,a)+\gamma\sum_{s'}p(s'\mid s,a)V_{\pi_\theta}(s')$$</div>
+<p>环境奖励分布和状态转移概率不依赖 $\theta$，因此：</p><div class="rl-eq">$$\nabla_\theta Q_{\pi_\theta}(s,a)=\gamma\sum_{s'}p(s'\mid s,a)\nabla_\theta V_{\pi_\theta}(s')$$</div>
+<p>代回前式，并交换求和顺序，可以把状态价值梯度写成递归关系：</p><div class="rl-eq">$$\nabla V=u+\gamma P_\pi\nabla V$$</div>
+<p>其中 $u(s)=\sum_a\nabla_\theta\pi_\theta(a\mid s)Q_{\pi_\theta}(s,a)$，而 $P_\pi$ 是固定策略下的状态转移矩阵。</p>
+<h3>第三步：解这个递归关系</h3><div class="rl-eq">$$\begin{aligned}\nabla V&=(I-\gamma P_\pi)^{-1}u\\&=(I+\gamma P_\pi+\gamma^2P_\pi^2+\cdots)u\end{aligned}$$</div>
+<p>这个级数展开很重要：$u$ 不只影响当前状态，还会通过策略转移矩阵传播到未来可能访问的状态。$P_\pi^k$ 描述经过 $k$ 步后到达各状态的概率，因此求和自然形成状态访问权重。</p>
+<h3>第四步：把状态访问权重合并进目标梯度</h3><p>对 $J(\theta)=\sum_s d_0(s)V_{\pi_\theta}(s)$ 求导，并代入上面的级数形式，可以将所有未来状态的贡献收集到 $\eta_\pi(s)$ 中，得到策略梯度定理：</p><div class="rl-eq"><span class="rl-eq-label">POLICY GRADIENT THEOREM</span>$$\boxed{\nabla_\theta J(\theta)=\sum_s\eta_\pi(s)\sum_a\nabla_\theta\pi_\theta(a\mid s)Q_\pi(s,a)}$$</div>
+<p>最终表达式只需要对策略概率求导，再乘上 Action Value；不需要显式对状态访问分布 $\eta_\pi(s)$ 求导。状态分布随策略变化的影响，已经包含在定理的推导过程中。</p>
+<div class="rl-note"><strong>理解这一页的逻辑：</strong>策略改变会改变动作选择，也会改变未来状态访问。Bellman 递归把未来影响展开成转移矩阵的幂次，最终得到状态访问权重。Policy Gradient Theorem 并不是忽略状态分布变化，而是把它整理进了 $\eta_\pi(s)$。</div></section>
+<section class="article-section" id="log-trick"><div class="section-index">04 / LOG-DERIVATIVE TRICK · PDF P. 112–115</div><h2>把概率的导数改写成可采样的形式</h2>
+<p>Policy Gradient Theorem 中出现了 $\nabla_\theta\pi_\theta(a\mid s)$。为了让公式变成从策略分布采样就能估计的期望，引入 Log-Derivative Trick：</p><div class="rl-eq">$$\nabla_\theta\pi_\theta(a\mid s)=\pi_\theta(a\mid s)\nabla_\theta\log\pi_\theta(a\mid s)$$</div>
+<p>这是因为 $\nabla\log f=(\nabla f)/f$。代入策略梯度公式：</p><div class="rl-eq">$$\begin{aligned}\nabla_\theta J(\theta)&=\sum_s\eta_\pi(s)\sum_a\pi_\theta(a\mid s)\nabla_\theta\log\pi_\theta(a\mid s)Q_\pi(s,a)\\&=\mathbb E_{S\sim\eta_\pi,A\sim\pi_\theta}[\nabla_\theta\log\pi_\theta(A\mid S)Q_\pi(S,A)]\end{aligned}$$</div>
+<p>原来需要遍历所有状态和动作的求和，现在可以通过采样 $(S,A)$ 构造随机梯度。实践中 $Q_\pi(S,A)$ 也通常未知，因此还要用 Monte Carlo Return 或 Critic 估计它。</p>
+<div class="rl-note"><strong>为什么是 log probability？</strong>它把“动作概率的导数”变成“采样动作对应的 log-probability 梯度”。只要采样动作来自当前策略，就可以计算 $\log\pi_\theta(A\mid S)$，并用采样得到的回报或价值估计作为权重。</div></section>
+<section class="article-section" id="reinforce"><div class="section-index">05 / MONTE CARLO POLICY GRADIENT · PDF P. 115</div><h2>REINFORCE：用 Monte Carlo Return 估计 $Q_\pi(s,a)$</h2>
+<p>最直接的办法，是让 Agent 按当前策略与环境交互，得到完整 Episode。若在时刻 $t$ 处于 $S_t$ 并采取 $A_t$，那么该动作之后的 Discounted Return：</p><div class="rl-eq">$$G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots$$</div>
+<p>在给定 $(S_t,A_t)$ 的条件下，$G_t$ 是 $Q_\pi(S_t,A_t)$ 的 Monte Carlo 样本。因此可把 Policy Gradient 中的 $Q$ 替换为 $G_t$：</p><div class="rl-eq"><span class="rl-eq-label">REINFORCE UPDATE</span>$$\boxed{\theta\leftarrow\theta+\alpha_\theta G_t\nabla_\theta\log\pi_\theta(A_t\mid S_t)}$$</div>
+<p>对于一条完整轨迹，通常会对轨迹中每个时刻计算 Return，再累计梯度：</p><div class="rl-eq">$$\theta\leftarrow\theta+\alpha_\theta\sum_{t=0}^{T-1}G_t\nabla_\theta\log\pi_\theta(A_t\mid S_t)$$</div>
+<div class="rl-algorithm"><strong>REINFORCE 的一次迭代</strong><ol><li>初始化策略参数 $\theta$。</li><li>按当前策略 $\pi_\theta$ 与环境交互，采集一条 Episode。</li><li>对轨迹中每个时间步，计算从该时刻开始的 Return $G_t$。</li><li>计算 $\nabla_\theta\log\pi_\theta(A_t\mid S_t)$。</li><li>用 $G_t$ 加权梯度并更新策略参数。</li><li>重复采集新的 Episode，再进行下一轮更新。</li></ol></div>
+<p>REINFORCE 是 On-policy Monte Carlo Policy Gradient：用于更新的样本由当前策略采集；它需要等待 Episode 结束才能获得完整 Return，因此更新有延迟，但 Return 不需要像 TD 那样使用当前 Value Estimate 进行 Bootstrap。</p>
+<p>若采用从初始状态出发的折扣目标，且把时间步折扣从轨迹起点显式写入采样估计，有些教材会在第 $t$ 步的项前加 $\gamma^t$。这取决于目标函数与状态访问权重的具体约定，并不改变 Log-Derivative Trick 的核心结构。</p>
+<div class="rl-note"><strong>REINFORCE 的优势与代价：</strong>它的更新方向有直接的 Monte Carlo 解释，不依赖学习到的 Critic；但整段 Return 的随机性可能很大，梯度方差较高，且通常需要完整 Episode。下一节的 Baseline 就是针对方差问题提出的关键改进。</div></section>
+<section class="article-section" id="baseline"><div class="section-index">06 / BASELINE & ADVANTAGE · PDF P. 116–117</div><h2>Baseline：改变梯度权重，但不改变期望梯度</h2>
+<p>REINFORCE 用 $G_t$ 作为梯度权重。若所有动作的 Return 都因为某个状态本身很容易获得正奖励而偏高，更新可能会把这种“状态本身的好”也归因到刚刚采取的动作上。我们希望权重反映的是：这个动作相对于该状态下的通常水平究竟好多少。</p>
+<p>因此，从 Return 中减去一个只依赖状态的 Baseline $b(s)$：</p><div class="rl-eq">$$\nabla_\theta J(\theta)=\mathbb E[\nabla_\theta\log\pi_\theta(A\mid S)(Q_\pi(S,A)-b(S))]$$</div>
+<h3>为什么减去 Baseline 不会引入偏差？</h3><p>固定状态 $s$，考察被减去的那一项：</p><div class="rl-eq">$$\begin{aligned}\mathbb E_{A\sim\pi_\theta}[\nabla_\theta\log\pi_\theta(A\mid s)b(s)]&=b(s)\sum_a\pi_\theta(a\mid s)\nabla_\theta\log\pi_\theta(a\mid s)\\&=b(s)\sum_a\nabla_\theta\pi_\theta(a\mid s)\\&=b(s)\nabla_\theta\sum_a\pi_\theta(a\mid s)\\&=b(s)\nabla_\theta 1=0\end{aligned}$$</div>
+<p>因为策略在给定状态下的动作概率之和始终为 1，所以任何只依赖状态、不依赖动作的 Baseline，其期望梯度贡献都为零。它不会改变梯度期望，却可以通过调整样本权重降低方差。</p>
+<h3>选择 $b(s)=V_\pi(s)$：得到 Advantage</h3><div class="rl-eq"><span class="rl-eq-label">ADVANTAGE FUNCTION</span>$$A_\pi(s,a)=Q_\pi(s,a)-V_\pi(s)$$</div>
+<p>它比较的是：在状态 $s$ 下采取动作 $a$ 的预期回报，与遵循当前策略时从该状态出发的平均回报相比，有多好或多差。</p>
+<ul><li>$A_\pi(s,a)&gt;0$：该动作比当前策略在该状态下的平均水平更好，梯度倾向于提高它的概率。</li><li>$A_\pi(s,a)&lt;0$：该动作低于平均水平，梯度倾向于降低它的概率。</li><li>$A_\pi(s,a)\approx0$：该动作与当前策略的平均水平接近，更新信号较弱。</li></ul>
+<div class="rl-eq">$$\theta\leftarrow\theta+\alpha_\theta A_\pi(S_t,A_t)\nabla_\theta\log\pi_\theta(A_t\mid S_t)$$</div>
+<div class="rl-note"><strong>这一推导直接引出 Actor-Critic：</strong>REINFORCE 的 Return 来自整段 Episode；若我们训练一个 Critic 来估计 $Q$ 或 $V$，就可以用它构造 Advantage，给 Actor 提供更及时、方差更低的学习信号。</div></section>
+<section class="article-section" id="summary"><div class="section-index">07 / CONNECT THE IDEAS</div><h2>从 Policy Parameterization 到 REINFORCE</h2>
+<table class="rl-table"><thead><tr><th>层次</th><th>解决的问题</th><th>核心表达</th></tr></thead><tbody>
+<tr><td>Policy Approximation</td><td>如何表示一个可优化的策略？</td><td>$\pi_\theta(a\mid s)$</td></tr>
+<tr><td>Objective Metric</td><td>哪些状态的表现需要被优化？</td><td>$J(\theta)=\sum_s d(s)V_\pi(s)$</td></tr>
+<tr><td>Policy Gradient Theorem</td><td>如何将目标梯度写成策略梯度？</td><td>$\eta_\pi(s)\nabla\pi(a\mid s)Q(s,a)$</td></tr>
+<tr><td>REINFORCE</td><td>如何用样本估计 $Q$？</td><td>$G_t\nabla\log\pi(A_t\mid S_t)$</td></tr>
+<tr><td>Baseline / Advantage</td><td>如何降低梯度方差？</td><td>$(Q-b(s))\nabla\log\pi$</td></tr></tbody></table>
+<div class="rl-question"><strong>核心问题</strong>Policy Gradient 并不是“把 Q 网络换成 Policy 网络”这么简单。真正的推导链条是：先定义目标指标，再对期望回报求导，借助 Bellman 递归整理未来状态访问的影响，最后通过 Log-Derivative Trick 得到可采样的梯度估计。</div></section>
+<section class="article-section" id="self-check"><div class="section-index">08 / SELF CHECK</div><h2>检验本节理解</h2>
+<div class="quiz-card"><div class="quiz-number">QUESTION 01</div><h3>为什么直接优化 Policy 可以避免在高维连续动作空间中显式求 $\arg\max_a Q(s,a)$？</h3><button class="answer-toggle" data-answer="pg-a1">Reveal answer <span>＋</span></button><div class="quiz-answer" id="pg-a1" hidden>因为参数化策略直接输出动作分布或动作参数，训练通过调整策略参数改善行为，不需要每个状态下都对连续动作向量做完整的数值最大化。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 02</div><h3>Policy Gradient Theorem 为什么不需要显式计算状态分布对参数的导数？</h3><button class="answer-toggle" data-answer="pg-a2">Reveal answer <span>＋</span></button><div class="quiz-answer" id="pg-a2" hidden>通过对 Bellman 递归求导并展开 $(I-\gamma P_\pi)^{-1}$，未来状态访问的影响被整理到状态访问权重 $\eta_\pi(s)$ 中。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 03</div><h3>为什么减去只依赖状态的 Baseline 不会改变期望策略梯度？</h3><button class="answer-toggle" data-answer="pg-a3">Reveal answer <span>＋</span></button><div class="quiz-answer" id="pg-a3" hidden>因为 $\sum_a\pi(a\mid s)\nabla\log\pi(a\mid s)=\nabla\sum_a\pi(a\mid s)=\nabla1=0$。</div></div>
+<div class="quiz-card"><div class="quiz-number">QUESTION 04</div><h3>Advantage 的正负分别意味着什么？</h3><button class="answer-toggle" data-answer="pg-a4">Reveal answer <span>＋</span></button><div class="quiz-answer" id="pg-a4" hidden>正 Advantage 表示动作价值高于该状态下的策略平均价值，更新倾向提高其概率；负 Advantage 表示低于平均水平，更新倾向降低其概率。</div></div></section>
+<nav class="chapter-switcher chapter-switcher-bottom" aria-label="Learning notes chapter navigation"><a class="chapter-switcher-link chapter-switcher-prev" href="./rainbow-dqn.html"><span class="chapter-switcher-direction">← 上一节 / PREVIOUS</span><strong>Rainbow DQN · 深度价值学习</strong></a><div class="chapter-switcher-index"><strong>18 / 23</strong><small>主线学习路径 · LEARNING PATH</small></div><a class="chapter-switcher-link chapter-switcher-next" href="./actor-critic.html"><span class="chapter-switcher-direction">下一节 / NEXT →</span><strong>Actor-Critic Methods · 演员—评论家</strong></a></nav>
+<footer class="article-source"><span>ORIGINAL NOTEBOOK · RECONSTRUCTED EXPLANATION</span><strong>强化学习笔记.pdf · 104–117</strong><p>本章对应手写笔记 P.104–117：Policy Function Approximation、Objective Metrics、状态访问分布、Policy Gradient Theorem、Log-Derivative Trick、REINFORCE、Baseline 与 Advantage。公式衔接处补充必要的中间推导。</p><a href="../index.html#notes">← Back to Learning Notes</a></footer>
+</article></main><footer class="article-footer"><span>RL INSIGHT LAB</span><span>THEORY · DERIVATION · EXPERIMENT</span><span>Built for understanding.</span></footer>
+</div></body></html>
