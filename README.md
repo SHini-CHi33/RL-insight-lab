@@ -29,7 +29,7 @@ The current platform contains six browser-based experiments.
 | Lab | What can be explored |
 |---|---|
 | **GridWorld Planning** | Compare Value Iteration, Policy Iteration, and Truncated Policy Iteration. Inspect Bellman backups, state-value vectors, greedy policy changes, and the effect of the truncated evaluation sweep count. |
-| **Monte Carlo vs TD(0)** | Compare full-return estimation with one-step bootstrapping and inspect how reward and value parameters affect the targets. |
+| **Monte Carlo vs TD(0)** | Compare full-return estimation with one-step bootstrapping; sample complete episodes, track state-action visits, switch First-Visit / Every-Visit estimation, and inspect ε-greedy policy improvement. |
 | **SARSA vs Q-Learning** | Contrast on-policy and off-policy action-value updates, including the role of the next action and the maximum next-state value. |
 | **DQN & Double DQN** | Inspect online action selection, target-network evaluation, and the construction of the TD target. |
 | **Generalized Advantage Estimation** | Adjust discount and trace parameters to see how TD residuals contribute to the estimated advantage. |
@@ -119,12 +119,13 @@ The page loads MathJax from jsDelivr, so an internet connection is required for 
 
 ## Development Roadmap
 
-The platform is under active development. The next iterations focus on:
+The core learning path and six primary interactive experiments are in place. The Monte Carlo lab now includes complete-episode sampling, state-action visit tracking, First-Visit / Every-Visit estimation, Exploring Starts, and ε-greedy policy improvement.
 
-- Expanding each learning chapter in closer alignment with the original notebook's page order and level of detail.
-- Evolving the Monte Carlo lab from target-value comparison toward episode sampling, state-action visit tracking, First-Visit / Every-Visit estimation, and ε-greedy policy improvement.
-- Adding experiments that connect mathematical derivations to observable algorithm behavior.
-- Improving the project README, screenshots, and short product demonstration.
+The next development cycle focuses on:
+
+- A page-by-page fidelity audit of mathematical derivations, examples, and annotations against the handwritten notebook.
+- Additional experiments for high-value derivations that are not yet directly observable in the current six labs.
+- Improving documentation, screenshots, accessibility, and responsive behavior.
 
 ## Author
 
