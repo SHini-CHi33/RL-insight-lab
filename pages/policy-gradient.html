@@ -56,6 +56,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$
 <p>在有限、离散的动作空间中，这一步往往可以直接枚举。但当动作维度很高，尤其动作是连续向量时，求解这个最大化问题本身就可能非常困难。与此同时，若为每一个状态、动作组合单独保存一个表格，状态空间和动作空间稍大就无法扩展。</p>
 <p>因此，除了近似 Value Function，我们还可以直接近似策略本身。让一个带参数的函数根据状态给出动作分布：</p><div class="rl-eq"><span class="rl-eq-label">PARAMETERIZED POLICY</span>$$\pi_\theta(a\mid s)$$</div>
 <p>对于离散动作，它输出每个动作的概率；对于连续动作，它可以输出一个概率分布的参数，例如 Gaussian Policy 的均值和标准差。这样，策略优化就变成调整参数 $\theta$，而不是每次都显式求解高维 $\arg\max_a$。</p>
+          <p>参数化策略还有两个直接优点。第一是 <strong>Storage</strong>：不必为每个状态—动作组合单独存储策略值，只需保存网络参数。第二是 <strong>Generalization</strong>：相似状态可以共享网络表示，某些状态上学到的规律能够迁移到其他状态，而不是只记住访问过的表格条目。</p>
 <div class="rl-flow"><div class="rl-step"><b>Value-based</b><span>近似 $Q(s,a)$<br>然后对动作求最大值</span></div><div class="rl-step"><b>Policy-based</b><span>直接近似 $\pi_\theta(a\mid s)$<br>优化策略参数</span></div><div class="rl-step"><b>Actor-Critic</b><span>Policy 与 Value 同时学习<br>后续章节展开</span></div></div>
 <div class="rl-note"><strong>这一转变的重点：</strong>我们不再只把神经网络看成“给每个动作打分的函数”，而是让网络直接表示一个可优化的行为分布。它既能处理大动作空间，也为随机策略和连续控制提供了自然表达方式。</div></section>
 <section class="article-section" id="metrics"><div class="section-index">02 / OBJECTIVE METRICS · PDF P. 105–111</div><h2>先定义优化指标，才有资格讨论 Optimal Policy</h2>
