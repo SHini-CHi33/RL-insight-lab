@@ -5,7 +5,13 @@
 > From handwritten derivations to interactive understanding.
 
 <p align="center">
-  <a href="https://shini-chi33.github.io/rl-insight-lab/">Open the Learning Platform</a>
+  <a href="https://shini-chi33.github.io/RL-insight-lab/">
+    <img src="assets/readme-homepage.png" alt="RL Insight Lab homepage preview" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://shini-chi33.github.io/RL-insight-lab/">Open the Learning Platform</a>
   ·
   <a href="https://github.com/SHini-CHi33/rl-insight-lab">GitHub Repository</a>
   ·
