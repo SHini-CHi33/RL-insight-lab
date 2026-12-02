@@ -102,7 +102,7 @@ addPanel("mctd",
   '<div class="lab-comparison-grid"><article class="lab-compare-card"><span class="lab-compare-kicker">MONTE CARLO · FULL RETURN</span><h3 id="mcTarget">G<sub>t</sub> = 3.070</h3><p class="lab-math-inline">\\(G_t=r_1+\\gamma r_2+\\gamma^2r_3\\)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="mcUpdated">1.535</strong></div></article>' +
   '<article class="lab-compare-card"><span class="lab-compare-kicker">TD(0) · ONE-STEP BOOTSTRAP</span><h3 id="tdTarget">Target = 1.720</h3><p class="lab-math-inline">\\(G_t^{\\mathrm{TD}}=r_t+\\gamma V(s_{t+1})\\)</p><div class="lab-compare-result"><span>Updated V(s)</span><strong id="tdUpdated">0.860</strong></div></article></div>' +
   '<div class="lab-math-inline">\\(V(s_t)\\leftarrow V(s_t)+\\alpha\\,[\\text{Target}-V(s_t)]\\)</div><div class="lab-equation-note" id="mcExplain">Both use the same incremental update. The difference is how the Target is constructed.</div>' +
-  '<p class="lab-footnote">Controlled single-sample illustration: MC uses a three-reward sampled suffix; TD(0) uses one reward plus the current next-state estimate.</p>'
+  '<p class="lab-footnote">Controlled single-sample illustration: MC uses a three-reward sampled suffix; TD(0) uses one reward plus the current next-state estimate.</p><style>.mc-episode-section{margin-top:20px;padding:17px;border:1px solid #e9dfd0;border-radius:10px;background:linear-gradient(145deg,#fffdf8,#faf6ef)}.mc-episode-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:13px}.mc-episode-kicker{display:block;color:#a27d4e;font-size:8px;font-weight:850;letter-spacing:1px}.mc-episode-head h3{margin:5px 0;color:#39454b;font:600 20px Georgia,serif}.mc-episode-head p{margin:0;color:#7c7569;font-size:10px;line-height:1.7}.mc-episode-count{flex:none;padding:7px 10px;border:1px solid #e6d9c4;border-radius:20px;color:#82633e;background:#fffaf0;font-size:9px;font-weight:800}.mc-episode-controls{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:13px}.mc-episode-actions{display:flex;align-items:flex-end;gap:7px;flex-wrap:wrap}.mc-action-button{min-height:34px;padding:7px 11px;border:1px solid #b98b58;border-radius:6px;background:#9c7445;color:#fff;font-size:10px;font-weight:800;cursor:pointer}.mc-action-button.secondary{border-color:#ded2c1;background:#fff;color:#665b4c}.mc-episode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mc-episode-card{min-width:0;padding:13px;border:1px solid #e9e1d5;border-radius:8px;background:#fff}.mc-episode-card h4{margin:0 0 9px;color:#4b5558;font-size:11px;font-weight:850}.mc-episode-table{width:100%;border-collapse:collapse;font-size:10px;font-variant-numeric:tabular-nums}.mc-episode-table th,.mc-episode-table td{padding:7px 6px;border-bottom:1px solid #eee8de;text-align:left;vertical-align:top}.mc-episode-table th{color:#8b7b64;font-size:8px;letter-spacing:.3px;font-weight:850}.mc-episode-table td{color:#5d5b55}.mc-episode-table tr:last-child td{border-bottom:0}.mc-used{color:#497052!important;font-weight:800}.mc-not-used{color:#aaa197!important}.mc-episode-note{margin-top:10px;color:#847c70;font-size:9px;line-height:1.65}.mc-policy-wrap{margin-top:12px;padding:13px;border:1px solid #e9e1d5;border-radius:8px;background:#fff}.mc-policy-wrap h4{margin:0 0 8px;color:#4b5558;font-size:11px;font-weight:850}.mc-episode-insight{margin-top:12px;padding:11px 13px;border-left:3px solid #c18c4f;border-radius:0 6px 6px 0;background:#f8f1e6;color:#655d51;font-size:10px;line-height:1.75}@media(max-width:760px){.mc-episode-grid{grid-template-columns:1fr}.mc-episode-controls{grid-template-columns:1fr 1fr}.mc-episode-head{flex-direction:column}}</style><section class="mc-episode-section" aria-label="Monte Carlo episodic sampling and policy improvement"><div class="mc-episode-head"><div><span class="mc-episode-kicker">MONTE CARLO CONTROL · COMPLETE EPISODES</span><h3>Episode Sampling &amp; Policy Improvement</h3><p>从完整轨迹计算 Return，比较 First-Visit / Every-Visit，并用 ε-greedy 将 Q 估计转化为策略</p></div><span class="mc-episode-count" id="mcEpisodeCount">0 Episodes</span></div><div class="lab-method-toolbar compact mc-episode-controls"><div class="lab-method-control"><label for="mcVisitMode">回报聚合方式 · Visit rule</label><select id="mcVisitMode"><option value="first">First-Visit MC</option><option value="every">Every-Visit MC</option></select></div><div class="lab-method-control"><label for="mcStartPair">探索起点 · Exploring Start (S₀,A₀)</label><select id="mcStartPair"><option value="S1|R">S1 · →</option><option value="S1|L">S1 · ←</option><option value="S2|R">S2 · →</option><option value="S2|L">S2 · ←</option><option value="S3|R">S3 · →</option><option value="S3|L">S3 · ←</option><option value="S4|R">S4 · →</option><option value="S4|L">S4 · ←</option></select></div><div class="lab-method-control"><label for="mcEpsilon">Exploration ε <output id="mcEpsilonOut">0.10</output></label><input id="mcEpsilon" type="range" min="0" max="0.50" step="0.01" value="0.10"></div><div class="mc-episode-actions"><button class="mc-action-button" id="mcEpisodeSample" type="button">+ Sample Episode</button><button class="mc-action-button secondary" id="mcEpisodeReset" type="button">Reset</button></div></div><div class="mc-episode-grid"><article class="mc-episode-card"><h4>最近一次完整轨迹 · Latest Episode</h4><div id="mcEpisodeSequence"><p class="mc-episode-note">先选择起始 (s,a)，然后采样一条 Episode。</p></div><p class="mc-episode-note">每一行的 reward 是该动作之后收到的 r<sub>t+1</sub>；轨迹结束后才回溯计算完整 G<sub>t</sub>。</p></article><article class="mc-episode-card"><h4>State–Action Return Samples</h4><div id="mcReturnTable"><p class="mc-episode-note">还没有采样数据。</p></div><p class="mc-episode-note">Q̂(s,a) 是被选中 Return 样本的算术平均；First-Visit 每条 Episode 对同一 pair 只计第一次，Every-Visit 计入全部访问。</p></article></div><article class="mc-policy-wrap"><h4>ε-Greedy Policy Improvement</h4><div id="mcPolicyTable"><p class="mc-episode-note">至少采样到同一 State 下的两种动作后，才可以比较并改进该 State 的策略。</p></div><p class="mc-episode-note">若有两个动作且贪心动作唯一：π(a*|s)=1−ε+ε/2，另一个动作的概率为 ε/2。改变 ε 可以直接观察探索与利用的权衡。</p></article><div class="mc-episode-insight" id="mcEpisodeInsight">Exploring Starts 允许我们指定初始 State–Action Pair。尝试对同一 State 选择两个不同动作，再观察 Q 估计与 ε-greedy policy。</div></section>'
 );
 
 // 05 · SARSA sampled next action vs Q-Learning greedy target.
@@ -508,7 +508,145 @@ function updateMC() {
   write("tdUpdated",fmt(current+alpha*(tdTarget-current),3));
   writeHTML("mcExplain",'MC waits for the complete sampled suffix (<strong>'+fmt(mcTarget,3)+'</strong>). TD(0) bootstraps after one transition (<strong>'+fmt(tdTarget,3)+'</strong>).');
 }
+
 bind(mcIds,updateMC); updateMC();
+
+// Episodic Monte Carlo control: complete-episode returns, visit rules and epsilon-greedy improvement.
+const mcEpisodeHistory = [];
+const mcEpisodeSuffixes = [
+  [
+    {state:"S2",action:"L",reward:1},
+    {state:"S1",action:"R",reward:1},
+    {state:"S3",action:"R",reward:2}
+  ],
+  [
+    {state:"S2",action:"R",reward:0},
+    {state:"S1",action:"R",reward:2},
+    {state:"S4",action:"L",reward:3}
+  ],
+  [
+    {state:"S3",action:"L",reward:-1},
+    {state:"S1",action:"R",reward:1},
+    {state:"S2",action:"L",reward:2}
+  ]
+];
+const mcStates = ["S1","S2","S3","S4"];
+const mcActions = ["L","R"];
+const mcPairLabel = (pair) => pair.action === "L" ? "←" : "→";
+const mcFmt = (value) => Number(value).toFixed(3);
+function renderMCEpisodeLab() {
+  const root = document.getElementById("mcEpisodeSequence");
+  if (!root) return;
+  const gamma = Number(document.getElementById("mcGamma")?.value ?? 0.9);
+  const epsilon = Number(document.getElementById("mcEpsilon")?.value ?? 0.1);
+  const mode = document.getElementById("mcVisitMode")?.value ?? "first";
+  const count = document.getElementById("mcEpisodeCount");
+  const epsOut = document.getElementById("mcEpsilonOut");
+  if (count) count.textContent = mcEpisodeHistory.length + " Episodes";
+  if (epsOut) epsOut.textContent = epsilon.toFixed(2);
+
+  const aggregates = new Map();
+  let usedVisits = 0;
+  const computedEpisodes = mcEpisodeHistory.map((episode) => {
+    const returns = new Array(episode.steps.length);
+    let G = 0;
+    for (let i = episode.steps.length - 1; i >= 0; i--) {
+      G = episode.steps[i].reward + gamma * G;
+      returns[i] = G;
+    }
+    const visited = new Set();
+    const rows = episode.steps.map((step, index) => {
+      const key = step.state + "|" + step.action;
+      const firstVisit = !visited.has(key);
+      visited.add(key);
+      const used = mode === "every" || firstVisit;
+      if (used) {
+        if (!aggregates.has(key)) aggregates.set(key, []);
+        aggregates.get(key).push(returns[index]);
+        usedVisits += 1;
+      }
+      return {step,index,G:returns[index],used,firstVisit};
+    });
+    return {episode,rows};
+  });
+
+  if (computedEpisodes.length === 0) {
+    root.innerHTML = '<p class="mc-episode-note">还没有采样。选择起始 (s,a)，点击 Sample Episode，生成一条完整轨迹。</p>';
+  } else {
+    const latest = computedEpisodes[computedEpisodes.length - 1];
+    const rowHtml = latest.rows.map(({step,index,G,used,firstVisit}) =>
+      '<tr><td>' + index + '</td><td>' + step.state + '</td><td>' + mcPairLabel(step) + '</td><td>' + mcFmt(step.reward) + '</td><td><strong>' + mcFmt(G) + '</strong></td><td class="' + (used ? 'mc-used' : 'mc-not-used') + '">' + (used ? '计入' : (firstVisit ? '—' : '重复访问')) + '</td></tr>'
+    ).join("");
+    root.innerHTML =
+      '<p class="mc-episode-note">Episode #' + latest.episode.number + ' · Start: ' + latest.episode.startState + ' ' + (latest.episode.startAction === "L" ? "←" : "→") + ' · γ = ' + gamma.toFixed(2) + '</p>' +
+      '<div style="overflow-x:auto"><table class="mc-episode-table"><thead><tr><th>t</th><th>State</th><th>Action</th><th>r<sub>t+1</sub></th><th>G<sub>t</sub></th><th>' + (mode === "first" ? "First-Visit" : "Every-Visit") + '</th></tr></thead><tbody>' + rowHtml + '</tbody></table></div>';
+  }
+
+  const qRows = [];
+  mcStates.forEach((state) => mcActions.forEach((action) => {
+    const samples = aggregates.get(state + "|" + action) ?? [];
+    const mean = samples.length ? samples.reduce((sum,value) => sum + value,0) / samples.length : null;
+    qRows.push('<tr><td>' + state + '</td><td>' + (action === "L" ? "←" : "→") + '</td><td>' + samples.length + '</td><td>' + (mean === null ? "—" : mcFmt(mean)) + '</td><td>' + (samples.length ? samples.map(mcFmt).join(", ") : "—") + '</td></tr>');
+  }));
+  const qHost = document.getElementById("mcReturnTable");
+  if (qHost) qHost.innerHTML =
+    '<div style="overflow-x:auto"><table class="mc-episode-table"><thead><tr><th>State</th><th>Action</th><th>N</th><th>Q̂(s,a)</th><th>Return samples</th></tr></thead><tbody>' + qRows.join("") + '</tbody></table></div>';
+
+  const policyRows = mcStates.map((state) => {
+    const left = aggregates.get(state + "|L") ?? [];
+    const right = aggregates.get(state + "|R") ?? [];
+    if (!left.length || !right.length) {
+      return '<tr><td>' + state + '</td><td>' + (left.length ? mcFmt(left.reduce((a,b)=>a+b,0)/left.length) : "—") + '</td><td>' + (right.length ? mcFmt(right.reduce((a,b)=>a+b,0)/right.length) : "—") + '</td><td colspan="3" class="mc-not-used">需要先采样 ← 与 → 两种动作</td></tr>';
+    }
+    const qL = left.reduce((a,b)=>a+b,0)/left.length;
+    const qR = right.reduce((a,b)=>a+b,0)/right.length;
+    if (Math.abs(qL-qR) < 1e-9) {
+      return '<tr><td>' + state + '</td><td>' + mcFmt(qL) + '</td><td>' + mcFmt(qR) + '</td><td>并列</td><td>0.50</td><td>0.50</td></tr>';
+    }
+    const greedy = qL > qR ? "L" : "R";
+    const pGreedy = 1 - epsilon / 2;
+    const pOther = epsilon / 2;
+    const pL = greedy === "L" ? pGreedy : pOther;
+    const pR = greedy === "R" ? pGreedy : pOther;
+    return '<tr><td>' + state + '</td><td>' + mcFmt(qL) + '</td><td>' + mcFmt(qR) + '</td><td>' + (greedy === "L" ? "←" : "→") + '</td><td>' + pL.toFixed(2) + '</td><td>' + pR.toFixed(2) + '</td></tr>';
+  }).join("");
+  const policyHost = document.getElementById("mcPolicyTable");
+  if (policyHost) policyHost.innerHTML =
+    '<div style="overflow-x:auto"><table class="mc-episode-table"><thead><tr><th>State</th><th>Q(s,←)</th><th>Q(s,→)</th><th>Greedy action</th><th>π(←|s)</th><th>π(→|s)</th></tr></thead><tbody>' + policyRows + '</tbody></table></div>';
+
+  const insight = document.getElementById("mcEpisodeInsight");
+  if (insight) {
+    if (!mcEpisodeHistory.length) {
+      insight.textContent = "Exploring Starts 允许指定初始 State–Action Pair。尝试对同一 State 采样两个不同动作，再观察 Q 估计与 ε-greedy policy。";
+    } else {
+      insight.textContent = "已累计 " + mcEpisodeHistory.length + " 条完整 Episode，当前 " + (mode === "first" ? "First-Visit" : "Every-Visit") + " 估计使用 " + usedVisits + " 次 State–Action 访问样本。改变 γ 会重新计算所有 Gt；改变 ε 只改变策略分布，不会改写已采样的 Return。";
+    }
+  }
+}
+document.getElementById("mcEpisodeSample")?.addEventListener("click", () => {
+  const selected = document.getElementById("mcStartPair")?.value ?? "S1|R";
+  const [startState,startAction] = selected.split("|");
+  const episodeIndex = mcEpisodeHistory.length;
+  const suffix = mcEpisodeSuffixes[episodeIndex % mcEpisodeSuffixes.length];
+  const initialRewards = [0,1,-1];
+  const steps = [
+    {state:startState,action:startAction,reward:initialRewards[episodeIndex % initialRewards.length]},
+    ...suffix.map((step) => ({...step}))
+  ];
+  mcEpisodeHistory.push({number:episodeIndex+1,startState,startAction,steps});
+  renderMCEpisodeLab();
+});
+document.getElementById("mcEpisodeReset")?.addEventListener("click", () => {
+  mcEpisodeHistory.length = 0;
+  renderMCEpisodeLab();
+});
+document.getElementById("mcVisitMode")?.addEventListener("change",renderMCEpisodeLab);
+document.getElementById("mcStartPair")?.addEventListener("change",renderMCEpisodeLab);
+document.getElementById("mcEpsilon")?.addEventListener("input",renderMCEpisodeLab);
+document.getElementById("mcGamma")?.addEventListener("input",renderMCEpisodeLab);
+renderMCEpisodeLab();
+
+// SARSA vs Q-Learning.
 
 // SARSA vs Q-Learning.
 const sqIds = ["sqReward","sqGamma","sqAlpha","sqCurrent","sqUp","sqRight","sqDown","sqLeft"];
