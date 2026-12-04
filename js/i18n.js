@@ -1118,24 +1118,18 @@ function arrangeInteractiveLab() {
 }
 
 function initializeLanguage() {
-  buildLanguageDialog();
-  addLanguageControl();
+  // Publish in English for now. Keep the bilingual dictionaries and language
+  // dialog code above intact so the Chinese interface can be re-enabled later.
   arrangeInteractiveLab();
 
-  let savedLanguage = null;
+  // Clear an older saved Chinese/English choice so it cannot affect this mode.
   try {
-    savedLanguage = localStorage.getItem(LANGUAGE_KEY);
+    localStorage.removeItem(LANGUAGE_KEY);
   } catch (error) {
-    console.warn("Could not read language preference:", error);
+    console.warn("Could not clear saved language preference:", error);
   }
 
-  if (savedLanguage === "zh" || savedLanguage === "en") {
-    applyLanguage(savedLanguage);
-  } else {
-    currentLanguage = "en";
-    updateLanguageButton(currentLanguage);
-    openLanguageDialog(true);
-  }
+  applyLanguage("en");
 
   const observer = new MutationObserver((mutations) => {
     if (isTranslating) return;
