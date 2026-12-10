@@ -380,6 +380,13 @@
           <div class="trpo-note">
             <strong>最重要的区分：</strong>$L(\theta\mid\theta_{\mathrm{old}})$ 是 $J(\theta)$ 在旧参数处的一阶局部代理，不是 $J(\theta)$ 的全局等价改写。两者在 $\theta_{\mathrm{old}}$ 处函数值相同、梯度相同，因此沿旧点的局部最大化方向一致；离开该点后，由于真实状态访问分布 $d_\theta$ 与固定的 $d_{\theta_{\mathrm{old}}}$ 逐渐不同，两个目标可以产生偏差。
           </div>
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">FIRST-ORDER LOCAL AGREEMENT</span>
+            $J(\theta)=L(\theta\mid\theta_{\mathrm{old}})
+            +O\left(\|\theta-\theta_{\mathrm{old}}\|^2\right),
+            \qquad \theta\rightarrow\theta_{\mathrm{old}}.$
+          </div>
+
 
           <figure class="trpo-geometry" aria-labelledby="surrogate-geometry-caption">
             <div class="trpo-geometry-heading">
