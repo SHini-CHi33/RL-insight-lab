@@ -424,8 +424,26 @@
             <figcaption id="surrogate-geometry-caption">二维示意：横轴是沿着 $\\theta_{\\mathrm{old}}$ 处共同梯度方向的参数位移，纵轴是目标函数值。两条曲线在旧参数点拥有相同的函数值和切线，因此从该点出发的无穷小最大化方向一致；曲率不同，所以离开局部区域后不必继续重合。图仅表示局部几何关系，不代表实际策略目标一定呈现这些具体曲线形状。</figcaption>
           </figure>
 
-          <h3>5. 为什么还要限制新旧 Policy 的距离？</h3>
-          <p>代理目标把 $d_\theta$ 固定近似为 $d_{\theta_{\mathrm{old}}}$，这在旧参数附近是一阶准确的；但如果策略一次更新得太远，真实目标与代理目标可能产生明显偏差。因此 TRPO 再增加 KL Trust Region，限制新旧策略分布差异；PPO 则进一步使用 Clipped Surrogate Objective，让过大的 Probability Ratio 不再持续获得额外的优化收益。</p>
+          <h3>5. PPO 为什么可以有限复用一批旧策略数据？</h3>
+          <p>在一轮 PPO 更新中，Old Policy 不是每做一次梯度更新就立刻改变。它在这一整批 rollout 的优化过程中保持固定，作为 Probability Ratio 的分母，同时也固定用于计算这批数据的 Advantage：</p>
+          <div class="trpo-flow">
+            <div class="trpo-step"><b>Collect</b><span>用 $\pi_{\theta_{\mathrm{old}}}$<br>采集 rollout</span></div>
+            <div class="trpo-step"><b>Freeze</b><span>固定 Old Policy<br>与 $\hat A_t^{\mathrm{old}}$</span></div>
+            <div class="trpo-step"><b>Optimize</b><span>多轮 Mini-batch<br>更新当前 $\theta$</span></div>
+            <div class="trpo-step"><b>Refresh</b><span>$\theta_{\mathrm{old}}\leftarrow\theta$<br>重新采集数据</span></div>
+          </div>
+          <ol>
+            <li>使用当前旧策略 $\pi_{\theta_{\mathrm{old}}}$ 与环境交互，得到一批近期 rollout。</li>
+            <li>保存这批数据，并基于旧策略对应的 Value / Advantage 估计构造 $\hat A_t^{\mathrm{old}}$。</li>
+            <li>在有限个 Epoch 和 Mini-batch 更新中，分子 $\pi_\theta(a_t|s_t)$ 随当前参数变化，分母 $\pi_{\theta_{\mathrm{old}}}(a_t|s_t)$ 保持不变。</li>
+            <li>这批数据用完后，将更新后的策略设为新的 Old Policy，再采集下一批 rollout。</li>
+          </ol>
+          <div class="trpo-note">
+            <strong>On-policy 不等于每条数据只能用一次。</strong>PPO 会在有限轮数内复用最近策略采集的数据，但不会长期把许多旧行为策略的数据混在 Replay Buffer 中反复训练。Importance Sampling Ratio 让这一轮内的策略变化能够被表达出来；它本身并不会把 PPO 变成 DDPG、TD3 或 SAC 那样的 Off-policy 算法。
+          </div>
+
+          <h3>6. 为什么还要限制新旧 Policy 的距离？</h3>
+          <p>代理目标把 $d_\theta$ 固定近似为 $d_{\theta_{\mathrm{old}}}$，这在旧参数附近一阶准确；但如果策略一次更新得太远，真实目标与代理目标可能产生明显偏差。因此 TRPO 再增加 KL Trust Region，限制新旧策略分布差异；PPO 则进一步使用 Clipped Surrogate Objective，让过大的 Probability Ratio 不再持续获得额外的优化收益。</p>
           <div class="trpo-note">
             <strong>这条逻辑链不要混淆：</strong>Importance Sampling 解决动作期望如何用旧策略样本估计；Surrogate Objective 解决如何用旧策略的数据近似新策略的性能；KL Trust Region / PPO-Clip 则限制局部代理在一次更新中被用到多远。
           </div>
