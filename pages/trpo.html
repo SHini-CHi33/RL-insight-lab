@@ -246,6 +246,18 @@
             \frac{\pi_\theta(a|s)}
             {\pi_{\theta_{\mathrm{old}}}(a|s)}$$
           </div>
+          <p>更一般地，若数据由 Behavior Policy $\beta(a|s)$ 产生，则在固定状态 $s$ 下也可以写成：</p>
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">TARGET POLICY EXPECTATION FROM BEHAVIOR DATA</span>
+            $\mathbb E_{a\sim\pi_\theta}[f(s,a)]
+            =\mathbb E_{a\sim\beta}
+            \left[\frac{\pi_\theta(a|s)}{\beta(a|s)}f(s,a)\right].$
+          </div>
+          <p>对于 Policy Gradient 的采样项，可以令 $f(s,a)=\nabla_\theta\log\pi_\theta(a|s)A(s,a)$。这个动作概率比率只修正给定状态下的动作抽样分布；如果状态本身也来自不同的 Occupancy Distribution，还需要另外处理状态分布差异。</p>
+          <p>使用 Importance Sampling 还要求覆盖条件：只要目标策略可能选择某个动作，Behavior Policy 就必须给这个动作非零概率。否则分母为零，不能靠重要性权重补出从未采到的动作。</p>
+          <div class="trpo-note">
+            <strong>为什么权重可能不稳定？</strong>假设旧策略对某个动作的概率为 $10^{-9}$，新策略提高到 $10^{-5}$，对应 Ratio 就达到 $10^4$。理论上这个大权重可以修正期望，但有限样本中几乎采不到该动作；一旦采到，它又会以极大权重影响估计，因而可能产生很高的方差。这也是后续需要控制策略更新幅度的原因之一。
+          </div>
           <p>因此：</p>
           <ul>
             <li>$r_\theta(s,a)>1$：当前策略比旧策略更倾向于选择这个动作。</li>
