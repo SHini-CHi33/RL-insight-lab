@@ -24,6 +24,20 @@
     .trpo-compare th{color:#a27649;font-size:9px;letter-spacing:.6px}
     .trpo-compare td:first-child{font-weight:750;color:var(--text)}
     .trpo-reference{display:grid;gap:8px;margin:12px 0}
+
+    .trpo-geometry{margin:22px 0;padding:18px 16px;border:1px solid #e8dfd2;border-radius:10px;background:#fffdf8;overflow:hidden}
+    .trpo-geometry-heading{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+    .trpo-geometry-heading span{color:#9b754b;font-size:9px;font-weight:800;letter-spacing:.9px}
+    .trpo-geometry-heading strong{color:#4f4a43;font-size:14px}
+    .trpo-geometry svg{display:block;width:100%;height:auto;overflow:visible}
+    .trpo-geometry-equalities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+    .trpo-geometry-equalities span{padding:9px 10px;border:1px solid #e9dfd0;border-radius:6px;background:#faf6ee;color:#62584b;font-size:10px;line-height:1.65}
+    .trpo-geometry figcaption{margin-top:12px;color:#766f64;font-size:10px;line-height:1.8}
+    body.dark .trpo-geometry{border-color:var(--line);background:#292722}
+    body.dark .trpo-geometry-heading strong{color:#e5d9c8}
+    body.dark .trpo-geometry-equalities span{border-color:var(--line);background:#302d27;color:#d2c8b8}
+    body.dark .trpo-geometry figcaption{color:#b9ad9b}
+
     .trpo-reference a{color:#9b7042;font-size:11px;text-decoration:underline;text-underline-offset:3px}
     body.dark .trpo-equation,body.dark .trpo-step,body.dark .trpo-note{border-color:var(--line);background:#302d27;color:#d2c8b8}
     body.dark .trpo-equation-label,body.dark .trpo-step b,body.dark .trpo-compare th,body.dark .trpo-note strong{color:#d0a574}
@@ -206,13 +220,203 @@
         </section>
 
         <section class="article-section" id="importance-sampling">
-          <div class="section-index">10 / IMPORTANCE SAMPLING</div>
-          <h2>Importance Sampling：Old Policy 与 New Policy</h2>
-          <p>一批 rollout 数据由旧策略 $\pi_{\theta_{\mathrm{old}}}$ 采集，但优化时当前参数已经变成 $\theta$。为了评价当前策略对已采样动作的相对偏好，引入 Probability Ratio：</p>
-          <div class="trpo-equation">$r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)}$</div>
-          <p>$r_t(\theta)>1$ 表示当前策略在状态 $s_t$ 下比旧策略更倾向于动作 $a_t$；小于 1 则表示当前策略降低了该动作的相对概率。这个比率也是 TRPO Surrogate Objective 与 PPO-Clip 的共同基础。</p>
-          <p>我在笔记中还特别追问了：为什么 PPO 可以对同一批数据进行多个 Epoch / Mini-batch 更新？做法是，在这一轮更新中固定 Old Policy 作为分母，反复用当前 Policy 计算新的 Ratio；当这批数据用完后，再用更新后的 Policy 重新采样下一批 rollout。</p>
-          <div class="trpo-note"><strong>On-policy 不等于每条数据只能用一次。</strong>PPO 会在有限轮数内复用最近策略采集的数据，但它不依靠长期 Replay Buffer 持续混合很久以前的行为策略数据。因此，使用 Importance Sampling Ratio 本身并不会让 PPO 变成 DDPG、TD3 或 SAC 那样的 Off-policy 算法。</div>
+          <div class="section-index">10 / IMPORTANCE SAMPLING & SURROGATE OBJECTIVE</div>
+          <h2>Importance Sampling：从旧策略样本构造新策略的代理目标</h2>
+
+          <p>一批 rollout 是由旧策略 $\pi_{\theta_{\mathrm{old}}}$ 采集的，但在优化过程中，当前参数会不断变成新的 $\theta$。因此，同一个动作 $a_t$ 在当前策略下的概率，未必仍等于采集数据时的概率。Importance Sampling 通过概率比率，把“从旧策略采样”的期望改写成“当前策略下的期望”。</p>
+
+          <h3>1. 从期望的采样分布转换到旧策略数据</h3>
+          <p>对固定状态 $s$ 和任意可积函数 $f(s,a)$，离散动作下有：</p>
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">IMPORTANCE SAMPLING IDENTITY</span>
+            $$\begin{aligned}
+            \mathbb E_{a\sim\pi_\theta(\cdot|s)}[f(s,a)]
+            &=\sum_a\pi_\theta(a|s)f(s,a)\\
+            &=\sum_a\pi_{\theta_{\mathrm{old}}}(a|s)
+            \frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}
+            f(s,a)\\
+            &=\mathbb E_{a\sim\pi_{\theta_{\mathrm{old}}}(\cdot|s)}
+            [r_\theta(s,a)f(s,a)].
+            \end{aligned}$$
+          </div>
+          <p>其中 Probability Ratio 为：</p>
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">PROBABILITY RATIO</span>
+            $$r_\theta(s,a)=
+            \frac{\pi_\theta(a|s)}
+            {\pi_{\theta_{\mathrm{old}}}(a|s)}$$
+          </div>
+          <p>因此：</p>
+          <ul>
+            <li>$r_\theta(s,a)>1$：当前策略比旧策略更倾向于选择这个动作。</li>
+            <li>$r_\theta(s,a)<1$：当前策略降低了这个动作的相对概率。</li>
+            <li>$r_\theta(s,a)=1$：当前策略与旧策略对这个动作给出相同概率。</li>
+          </ul>
+          <p>注意，这里的比率直接修正的是<strong>给定状态下的动作采样分布</strong>。它本身并没有把旧策略的状态访问分布 $d_{\theta_{\mathrm{old}}}$ 自动变成新策略的 $d_\theta$；这正是后面构造局部代理目标时需要说明的地方。</p>
+
+          <h3>2. Performance Difference Lemma：真实目标如何变化？</h3>
+          <p>记 $J(\theta)$ 为从相同初始状态分布出发的折扣回报，$d_\theta(s)$ 为归一化的折扣状态访问分布：</p>
+          <div class="trpo-equation">
+            $$d_\theta(s)=(1-\gamma)\sum_{t=0}^{\infty}
+            \gamma^t\Pr(S_t=s\mid\pi_\theta),\qquad
+            \sum_s d_\theta(s)=1.$$
+          </div>
+          <p>把旧策略的 Advantage 固定为 $A_{\theta_{\mathrm{old}}}(s,a)$。Performance Difference Lemma 给出：</p>
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">EXACT PERFORMANCE DIFFERENCE</span>
+            $$\boxed{
+            J(\theta)=J(\theta_{\mathrm{old}})
+            +\frac{1}{1-\gamma}
+            \mathbb E_{\substack{s\sim d_\theta\\a\sim\pi_\theta}}
+            [A_{\theta_{\mathrm{old}}}(s,a)]
+            }$$
+          </div>
+          <p>这条式子是精确关系，但它仍然包含新策略自己的状态访问分布 $d_\theta$。如果每次参数更新都要准确计算 $d_\theta$，就需要处理策略变化对整条未来状态分布的影响，直接优化并不方便。</p>
+
+          <h3>3. 固定旧策略状态分布，定义 Surrogate Objective</h3>
+          <p>TRPO 的关键近似，是把上式中的新状态分布 $d_\theta$ 替换成旧策略的状态分布 $d_{\theta_{\mathrm{old}}}$，而动作分布仍使用候选策略 $\pi_\theta$。定义：</p>
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">SURROGATE OBJECTIVE</span>
+            $$\boxed{
+            L(\theta\mid\theta_{\mathrm{old}})
+            =J(\theta_{\mathrm{old}})
+            +\frac{1}{1-\gamma}
+            \mathbb E_{\substack{s\sim d_{\theta_{\mathrm{old}}}\\a\sim\pi_\theta}}
+            [A_{\theta_{\mathrm{old}}}(s,a)]
+            }$$
+          </div>
+          <p>现在，状态样本和 Advantage 都来自旧策略对应的 rollout；只有动作概率由当前策略参数 $\theta$ 决定。再利用 Importance Sampling，把动作期望也转换成旧策略下的采样形式：</p>
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">OLD-POLICY SAMPLED FORM</span>
+            $$\boxed{
+            L(\theta\mid\theta_{\mathrm{old}})
+            =J(\theta_{\mathrm{old}})
+            +\frac{1}{1-\gamma}
+            \mathbb E_{\substack{s\sim d_{\theta_{\mathrm{old}}}\\
+            a\sim\pi_{\theta_{\mathrm{old}}}}}
+            \left[r_\theta(s,a)A_{\theta_{\mathrm{old}}}(s,a)\right]
+            }$$
+          </div>
+          <p>在有限 rollout 数据上，期望由样本均值近似：</p>
+          <div class="trpo-equation">
+            $$L(\theta\mid\theta_{\mathrm{old}})
+            \approx J(\theta_{\mathrm{old}})
+            +\frac{1}{(1-\gamma)N}
+            \sum_{t=1}^{N}r_t(\theta)\hat A_t^{\mathrm{old}}.$$
+          </div>
+          <p>实际策略优化时，$J(\theta_{\mathrm{old}})$ 是与新参数无关的常数，$1/(1-\gamma)$ 是正的常数因子。因此通常省略它们，使用更简洁的 surrogate term：</p>
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">PRACTICAL SURROGATE TERM</span>
+            $$L^{\mathrm{PG}}(\theta)
+            =\mathbb E_t[r_t(\theta)\hat A_t^{\mathrm{old}}].$$
+          </div>
+
+          <h3>4. 为什么代理目标在旧参数处“函数值相等、梯度也相等”？</h3>
+          <p>这正是这段推导最重要的结论。它不是说两个函数处处相同，而是说：在展开点 $\theta_{\mathrm{old}}$，它们具有相同的函数值和一阶梯度。</p>
+
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">PROPERTY 1 · SAME FUNCTION VALUE</span>
+            <p>首先，当 $\theta=\theta_{\mathrm{old}}$ 时：</p>
+            $$r_{\theta_{\mathrm{old}}}(s,a)
+            =\frac{\pi_{\theta_{\mathrm{old}}}(a|s)}
+            {\pi_{\theta_{\mathrm{old}}}(a|s)}=1.$$
+            <p>并且 Advantage 在旧策略自己的动作分布下，逐状态期望为零：</p>
+            $$\begin{aligned}
+            \mathbb E_{a\sim\pi_{\theta_{\mathrm{old}}}}
+            [A_{\theta_{\mathrm{old}}}(s,a)]
+            &=\sum_a\pi_{\theta_{\mathrm{old}}}(a|s)
+            [Q_{\theta_{\mathrm{old}}}(s,a)-V_{\theta_{\mathrm{old}}}(s)]\\
+            &=V_{\theta_{\mathrm{old}}}(s)-V_{\theta_{\mathrm{old}}}(s)=0.
+            \end{aligned}$$
+            <p>因此：</p>
+            $$\boxed{
+            L(\theta_{\mathrm{old}}\mid\theta_{\mathrm{old}})
+            =J(\theta_{\mathrm{old}})
+            }$$
+          </div>
+
+          <div class="trpo-equation">
+            <span class="trpo-equation-label">PROPERTY 2 · SAME FIRST-ORDER GRADIENT</span>
+            <p>对代理目标关于当前参数 $\theta$ 求梯度。注意：$d_{\theta_{\mathrm{old}}}$ 和 $A_{\theta_{\mathrm{old}}}$ 在这一轮更新中固定不变：</p>
+            $$\begin{aligned}
+            \nabla_\theta L(\theta\mid\theta_{\mathrm{old}})
+            &=\frac{1}{1-\gamma}
+            \mathbb E_{d_{\mathrm{old}},\pi_{\mathrm{old}}}
+            [\nabla_\theta r_\theta(s,a)\,
+            A_{\mathrm{old}}(s,a)].
+            \end{aligned}$$
+            <p>在 $\theta=\theta_{\mathrm{old}}$ 处，$r=1$，并且：</p>
+            $$\begin{aligned}
+            \left.\nabla_\theta r_\theta(s,a)\right|_{\theta_{\mathrm{old}}}
+            &=\left.
+            \frac{\nabla_\theta\pi_\theta(a|s)}
+            {\pi_{\theta_{\mathrm{old}}}(a|s)}
+            \right|_{\theta=\theta_{\mathrm{old}}}\\
+            &=\nabla_\theta\log\pi_\theta(a|s)
+            \big|_{\theta=\theta_{\mathrm{old}}}.
+            \end{aligned}$$
+            <p>于是：</p>
+            $$\boxed{
+            \left.\nabla_\theta L(\theta\mid\theta_{\mathrm{old}})
+            \right|_{\theta=\theta_{\mathrm{old}}}
+            =
+            \left.\nabla_\theta J(\theta)\right|_{\theta=\theta_{\mathrm{old}}}
+            }$$
+          </div>
+          <p>最后一步使用 Policy Gradient Theorem。定理中可以使用 $Q_{\mathrm{old}}$，也可以减去只依赖状态的 baseline $V_{\mathrm{old}}$：因为 $\mathbb E_{a\sim\pi_{\mathrm{old}}}[\nabla\log\pi_{\mathrm{old}}(a|s)V_{\mathrm{old}}(s)]=0$，所以用 Advantage 不改变期望策略梯度。</p>
+
+          <div class="trpo-note">
+            <strong>最重要的区分：</strong>$L(\theta\mid\theta_{\mathrm{old}})$ 是 $J(\theta)$ 在旧参数处的一阶局部代理，不是 $J(\theta)$ 的全局等价改写。两者在 $\theta_{\mathrm{old}}$ 处函数值相同、梯度相同，因此沿旧点的局部最大化方向一致；离开该点后，由于真实状态访问分布 $d_\theta$ 与固定的 $d_{\theta_{\mathrm{old}}}$ 逐渐不同，两个目标可以产生偏差。
+          </div>
+
+          <figure class="trpo-geometry" aria-labelledby="surrogate-geometry-caption">
+            <div class="trpo-geometry-heading">
+              <span>LOCAL GEOMETRY · SAME VALUE & SAME TANGENT</span>
+              <strong>真实目标与代理目标在旧参数点相切</strong>
+            </div>
+            <svg viewBox="0 0 820 390" role="img" aria-labelledby="surrogate-geometry-title surrogate-geometry-desc">
+              <title id="surrogate-geometry-title">真实目标 J(theta) 与代理目标 L(theta | theta old) 的局部二维示意图</title>
+              <desc id="surrogate-geometry-desc">两条目标曲线在 theta old 处具有相同函数值和相同切线，因此在该点的局部最大化方向一致；离开局部区域后曲线可以分离。</desc>
+              <defs>
+                <marker id="surrogate-axis-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#8b8174"></path>
+                </marker>
+                <marker id="surrogate-gradient-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#64748b"></path>
+                </marker>
+              </defs>
+              <rect x="278" y="48" width="190" height="286" rx="9" fill="#d9e6f5" opacity=".34"></rect>
+              <text x="373" y="66" text-anchor="middle" font-size="12" fill="#64748b">local neighborhood</text>
+              <line x1="84" y1="332" x2="770" y2="332" stroke="#8b8174" stroke-width="1.6" marker-end="url(#surrogate-axis-arrow)"></line>
+              <line x1="84" y1="332" x2="84" y2="40" stroke="#8b8174" stroke-width="1.6" marker-end="url(#surrogate-axis-arrow)"></line>
+              <text x="40" y="50" font-size="12" fill="#756b60">Objective</text>
+              <text x="760" y="358" text-anchor="end" font-size="12" fill="#756b60">parameter displacement along the local ascent direction</text>
+              <line x1="373" y1="92" x2="373" y2="332" stroke="#9a8f80" stroke-width="1.2" stroke-dasharray="4 5"></line>
+              <path d="M108 304 C205 292 305 245 373 220 C448 193 535 108 746 129" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"></path>
+              <path d="M108 333 C208 313 305 245 373 220 C448 193 536 192 746 238" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"></path>
+              <line x1="230" y1="274" x2="548" y2="155" stroke="#64748b" stroke-width="2.4" stroke-dasharray="8 6" marker-end="url(#surrogate-gradient-arrow)"></line>
+              <circle cx="373" cy="220" r="6.5" fill="#fff" stroke="#263445" stroke-width="2.4"></circle>
+              <circle cx="373" cy="220" r="2.3" fill="#263445"></circle>
+              <text x="389" y="211" font-size="13" font-weight="700" fill="#263445">θ_old</text>
+              <text x="560" y="147" font-size="12" fill="#64748b">shared local ascent direction</text>
+              <text x="658" y="113" font-size="15" font-weight="700" fill="#2563eb">J(θ)</text>
+              <text x="660" y="260" font-size="15" font-weight="700" fill="#d97706">L(θ | θ_old)</text>
+              <text x="373" y="385" text-anchor="middle" font-size="12" fill="#756b60">J(θ_old) = L(θ_old | θ_old)</text>
+              <text x="102" y="294" font-size="11" fill="#2563eb">true objective</text>
+              <text x="103" y="350" font-size="11" fill="#d97706">surrogate</text>
+            </svg>
+            <div class="trpo-geometry-equalities">
+              <span>Same value: $L(\\theta_{\\mathrm{old}}|\\theta_{\\mathrm{old}})=J(\\theta_{\\mathrm{old}})$</span>
+              <span>Same gradient: $\\nabla L|_{\\theta_{\\mathrm{old}}}=\\nabla J|_{\\theta_{\\mathrm{old}}}$</span>
+            </div>
+            <figcaption id="surrogate-geometry-caption">二维示意：横轴是沿着 $\\theta_{\\mathrm{old}}$ 处共同梯度方向的参数位移，纵轴是目标函数值。两条曲线在旧参数点拥有相同的函数值和切线，因此从该点出发的无穷小最大化方向一致；曲率不同，所以离开局部区域后不必继续重合。图仅表示局部几何关系，不代表实际策略目标一定呈现这些具体曲线形状。</figcaption>
+          </figure>
+
+          <h3>5. 为什么还要限制新旧 Policy 的距离？</h3>
+          <p>代理目标把 $d_\theta$ 固定近似为 $d_{\theta_{\mathrm{old}}}$，这在旧参数附近是一阶准确的；但如果策略一次更新得太远，真实目标与代理目标可能产生明显偏差。因此 TRPO 再增加 KL Trust Region，限制新旧策略分布差异；PPO 则进一步使用 Clipped Surrogate Objective，让过大的 Probability Ratio 不再持续获得额外的优化收益。</p>
+          <div class="trpo-note">
+            <strong>这条逻辑链不要混淆：</strong>Importance Sampling 解决动作期望如何用旧策略样本估计；Surrogate Objective 解决如何用旧策略的数据近似新策略的性能；KL Trust Region / PPO-Clip 则限制局部代理在一次更新中被用到多远。
+          </div>
         </section>
 
         <section class="article-section" id="ppo-clip">
